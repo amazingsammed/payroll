@@ -1,0 +1,53 @@
+syntax = "proto3";
+
+package payroll.data.v1;
+
+option php_namespace = "Payroll\\Contracts\\Data\\V1";
+
+message ImportBatch {
+  int64 id = 1;
+  string type = 2;
+  string original_filename = 3;
+  string status = 4;
+  map<string, string> mapping = 5;
+  int32 rows_total = 6;
+  int32 rows_valid = 7;
+  int32 rows_failed = 8;
+  int32 rows_imported = 9;
+  string created_at = 10;
+}
+
+message ImportPreview {
+  ImportBatch batch = 1;
+  repeated ImportRowPreview preview = 2;
+  repeated ImportRowError errors = 3;
+}
+
+message ImportRowPreview {
+  int32 row_number = 1;
+  map<string, string> values = 2;
+}
+
+message ImportRowError {
+  int32 row_number = 1;
+  string column = 2;
+  string message = 3;
+}
+
+message ExportJob {
+  int64 id = 1;
+  string type = 2;
+  string format = 3;
+  string status = 4;
+  string file_path = 5;
+  int64 row_count = 6;
+  string created_at = 7;
+}
+
+message ExportTemplate {
+  int64 id = 1;
+  string name = 2;
+  string type = 3;
+  repeated string columns = 4;
+  string schedule = 5;
+}

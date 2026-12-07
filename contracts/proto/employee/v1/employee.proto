@@ -1,0 +1,126 @@
+syntax = "proto3";
+
+package payroll.employee.v1;
+
+import "common/v1/common.proto";
+
+option php_namespace = "Payroll\\Contracts\\Employee\\V1";
+
+enum EmploymentStatus {
+  EMPLOYMENT_STATUS_UNSPECIFIED = 0;
+  ACTIVE = 1;
+  PROBATION = 2;
+  CONFIRMED = 3;
+  SUSPENDED = 4;
+  ON_LEAVE = 5;
+  RESIGNED = 6;
+  TERMINATED = 7;
+  RETIRED = 8;
+}
+
+message Employee {
+  int64 id = 1;
+  int64 organization_id = 2;
+  int64 legal_entity_id = 3;
+  string employee_number = 4;
+  string first_name = 5;
+  string middle_name = 6;
+  string last_name = 7;
+  string full_name = 8;
+  string date_of_birth = 9;
+  string gender = 10;
+  string nationality = 11;
+  string ghana_card_number = 12;
+  string phone = 13;
+  string email = 14;
+  string residential_address = 15;
+  map<string, string> next_of_kin = 16;
+  EmploymentStatus employment_status = 17;
+  string employment_type = 18;
+  string contract_type = 19;
+  string employment_date = 20;
+  string job_title = 21;
+  int64 position_id = 22;
+  int64 job_grade_id = 23;
+  int64 salary_step_id = 24;
+  int64 department_id = 25;
+  int64 branch_id = 26;
+  int64 cost_centre_id = 27;
+  int64 business_unit_id = 28;
+  int64 payroll_group_id = 29;
+  int64 supervisor_id = 30;
+  string employee_category = 31;
+  string tin = 32;
+  string ssnit_number = 33;
+  string tax_residency = 34;
+  bool secondary_employment = 35;
+  .payroll.common.v1.Money current_basic_salary = 36;
+  .payroll.common.v1.AuditInfo audit = 37;
+}
+
+message EmployeeProfile {
+  Employee employee = 1;
+  repeated SalaryHistoryEntry salary_history = 2;
+  repeated Contract contracts = 3;
+  repeated EmploymentEvent employment_history = 4;
+  repeated EmployeeEarning earnings = 5;
+  repeated EmployeeDeduction deductions = 6;
+}
+
+message SalaryHistoryEntry {
+  int64 id = 1;
+  int64 employee_id = 2;
+  int64 job_grade_id = 3;
+  int64 salary_step_id = 4;
+  .payroll.common.v1.Money basic_salary = 5;
+  string previous_salary = 6;
+  double adjustment_percentage = 7;
+  string effective_from = 8;
+  string effective_to = 9;
+  string reason = 10;
+  int64 approved_by = 11;
+}
+
+message Contract {
+  int64 id = 1;
+  int64 employee_id = 2;
+  string contract_number = 3;
+  string type = 4;
+  string start_date = 5;
+  string end_date = 6;
+  string probation_end_date = 7;
+  string status = 8;
+  .payroll.common.v1.Money contracted_salary = 9;
+}
+
+message EmploymentEvent {
+  int64 id = 1;
+  int64 employee_id = 2;
+  string event_type = 3;
+  string effective_date = 4;
+  string reason = 5;
+  map<string, string> from_values = 6;
+  map<string, string> to_values = 7;
+}
+
+message EmployeeEarning {
+  int64 id = 1;
+  int64 employee_id = 2;
+  int64 earning_type_id = 3;
+  .payroll.common.v1.Money amount = 4;
+  double percentage = 5;
+  string effective_from = 6;
+  string effective_to = 7;
+  bool is_active = 8;
+}
+
+message EmployeeDeduction {
+  int64 id = 1;
+  int64 employee_id = 2;
+  int64 deduction_type_id = 3;
+  .payroll.common.v1.Money amount = 4;
+  double percentage = 5;
+  string start_date = 6;
+  string end_date = 7;
+  bool is_active = 8;
+}

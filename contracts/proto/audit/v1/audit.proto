@@ -1,0 +1,40 @@
+syntax = "proto3";
+
+package payroll.audit.v1;
+
+option php_namespace = "Payroll\\Contracts\\Audit\\V1";
+
+message AuditLog {
+  int64 id = 1;
+  int64 organization_id = 2;
+  int64 user_id = 3;
+  int64 employee_id = 4;
+  string module = 5;
+  string action = 6;
+  string auditable_type = 7;
+  int64 auditable_id = 8;
+  map<string, string> old_values = 9;
+  map<string, string> new_values = 10;
+  string ip_address = 11;
+  string source = 12;
+  string created_at = 13;
+}
+
+message ApprovalRequest {
+  int64 id = 1;
+  string approvable_type = 2;
+  int64 approvable_id = 3;
+  string status = 4;
+  int32 current_level = 5;
+  int64 requested_by = 6;
+  repeated ApprovalAction actions = 7;
+}
+
+message ApprovalAction {
+  int64 id = 1;
+  int32 level = 2;
+  int64 actor_id = 3;
+  string action = 4;
+  string comments = 5;
+  string acted_at = 6;
+}
