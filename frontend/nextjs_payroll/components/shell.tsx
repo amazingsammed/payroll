@@ -21,6 +21,7 @@ import {
   Wallet,
   X,
 } from "lucide-react";
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
@@ -151,7 +152,13 @@ export function Shell({ children }: { children: ReactNode }) {
         >
           <div className="flex h-16 items-center justify-between gap-2 border-b border-slate-800 px-5">
             <Link href="/dashboard" className="flex items-center gap-2.5">
-              <span className="grid h-8 w-8 place-items-center rounded-lg bg-emerald-500 text-sm font-bold text-slate-950">S</span>
+              <Image
+                src="/logo.png"
+                alt=""
+                width={32}
+                height={32}
+                className="h-8 w-8 rounded-lg object-cover"
+              />
               <span>
                 <span className="block text-sm font-semibold tracking-tight text-white">Sammedtech Payroll</span>
                 <span className="block text-[10px] uppercase tracking-[0.18em] text-slate-500">Workforce Accounting</span>

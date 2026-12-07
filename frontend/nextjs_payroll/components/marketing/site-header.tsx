@@ -1,6 +1,7 @@
 "use client";
 
 import { ArrowRight, Menu, X } from "lucide-react";
+import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
 import { cn } from "@/lib/ui";
@@ -20,9 +21,14 @@ export function SiteHeader() {
     <header className="sticky top-0 z-50 border-b border-slate-900/[0.06] bg-[#faf9f6]/85 backdrop-blur-md">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-5 sm:px-8">
         <Link href="/" className="flex items-center gap-2.5" onClick={() => setOpen(false)}>
-          <span className="grid h-9 w-9 place-items-center rounded-xl bg-[#0c3a2b] text-base font-bold text-emerald-100 shadow-sm ring-1 ring-emerald-900/10">
-            S
-          </span>
+          <Image
+            src="/logo.png"
+            alt=""
+            width={36}
+            height={36}
+            priority
+            className="h-9 w-9 rounded-xl object-cover shadow-sm ring-1 ring-emerald-900/10"
+          />
           <span className="leading-none">
             <span className="block text-[15px] font-semibold tracking-tight text-slate-950">Sammedtech Payroll</span>
             <span className="mt-1 block text-[10px] font-medium uppercase tracking-[0.18em] text-slate-500">Workforce Accounting</span>

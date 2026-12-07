@@ -1,11 +1,11 @@
 {
-    "name": "eakac_payroll_flutter",
-    "short_name": "eakac_payroll_flutter",
+    "name": "Sammedtech Payroll",
+    "short_name": "Sammedtech",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "background_color": "#3652FB",
+    "theme_color": "#3652FB",
+    "description": "Sammedtech Payroll workforce workspace.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

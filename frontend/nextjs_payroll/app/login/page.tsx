@@ -1,6 +1,7 @@
 "use client";
 
 import { ArrowRight, LockKeyhole, Mail, ShieldCheck, Sparkles } from "lucide-react";
+import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { input, label } from "@/lib/ui";
@@ -44,7 +45,14 @@ export default function LoginPage() {
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_20%_20%,rgba(16,185,129,0.22),transparent_45%),radial-gradient(circle_at_80%_70%,rgba(56,189,248,0.14),transparent_45%)]" />
         <div className="relative">
           <div className="flex items-center gap-3">
-            <span className="grid h-10 w-10 place-items-center rounded-xl bg-emerald-500 text-lg font-bold text-slate-950">S</span>
+            <Image
+              src="/logo.png"
+              alt=""
+              width={40}
+              height={40}
+              priority
+              className="h-10 w-10 rounded-xl object-cover"
+            />
             <div>
               <p className="text-sm font-semibold text-white">Sammedtech Payroll</p>
               <p className="text-[10px] uppercase tracking-[0.22em] text-slate-400">Workforce accounting</p>
@@ -85,7 +93,14 @@ export default function LoginPage() {
       <div className="flex items-center justify-center bg-slate-50 px-6 py-12">
         <div className="w-full max-w-md">
           <div className="mb-8 lg:hidden">
-            <span className="grid h-10 w-10 place-items-center rounded-xl bg-emerald-600 text-lg font-bold text-white">S</span>
+            <Image
+              src="/logo.png"
+              alt=""
+              width={40}
+              height={40}
+              priority
+              className="h-10 w-10 rounded-xl object-cover"
+            />
             <h1 className="mt-4 text-xl font-semibold text-slate-900">Sammedtech Payroll</h1>
           </div>
 

@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 
 const columns = [
@@ -46,7 +47,13 @@ export function SiteFooter() {
         <div className="grid grid-cols-1 gap-10 lg:grid-cols-[1.4fr_1fr_1fr_1fr_1fr]">
           <div className="max-w-xs">
             <Link href="/" className="flex items-center gap-2.5">
-              <span className="grid h-9 w-9 place-items-center rounded-xl bg-emerald-500 text-base font-bold text-[#081b15]">S</span>
+              <Image
+                src="/logo.png"
+                alt=""
+                width={36}
+                height={36}
+                className="h-9 w-9 rounded-xl object-cover"
+              />
               <span className="leading-none">
                 <span className="block text-[15px] font-semibold tracking-tight text-white">Sammedtech Payroll</span>
                 <span className="mt-1 block text-[10px] font-medium uppercase tracking-[0.18em] text-slate-500">Workforce Accounting</span>
