@@ -3,16 +3,20 @@
 namespace App\Services\Payroll;
 
 use App\Models\AttendanceRecord;
-use App\Models\Employee;
+use App\Models\DeductionType;
 use App\Models\EarningType;
+use App\Models\Employee;
 use App\Models\LeaveApplication;
 use App\Models\OvertimeRecord;
+use App\Models\PayrollAdjustment;
 use App\Models\PayrollDeduction;
 use App\Models\PayrollEarning;
+use App\Models\PayrollInput;
 use App\Models\PayrollPensionDetail;
 use App\Models\PayrollRun;
 use App\Models\PayrollRunEmployee;
 use App\Models\PayrollTaxDetail;
+use App\Models\StatutoryRuleSet;
 use App\Models\Timesheet;
 use App\Models\User;
 use App\Services\Statutory\GhanaStatutoryService;
@@ -21,7 +25,6 @@ use Carbon\Carbon;
 use Carbon\CarbonInterface;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Str;
 use Throwable;
 
 class PayrollCalculationService
@@ -45,7 +48,7 @@ class PayrollCalculationService
 
         $period = $run->period;
         $ruleSet = $run->statutory_rule_set_id
-            ? \App\Models\StatutoryRuleSet::find($run->statutory_rule_set_id)
+            ? StatutoryRuleSet::find($run->statutory_rule_set_id)
             : $this->statutory->resolveRuleSet($period->end_date->toDateString());
 
         if (! $ruleSet) {
@@ -232,6 +235,9 @@ class PayrollCalculationService
             if (! $type || ! $type->is_active) {
                 continue;
             }
+            if (! $assignment->is_active) {
+                continue;
+            }
             if (! $this->appliesToEmployee($type, $employee)) {
                 continue;
             }
@@ -264,7 +270,7 @@ class PayrollCalculationService
         }
 
         // One-time approved payroll inputs (allowances, bonuses, commissions, arrears).
-        $inputs = \App\Models\PayrollInput::query()
+        $inputs = PayrollInput::query()
             ->where('payroll_period_id', $period->id)
             ->where('employee_id', $employee->id)
             ->where('component_type', 'earning')
@@ -287,6 +293,24 @@ class PayrollCalculationService
                 'is_overtime' => $type->is_overtime,
                 'is_commission' => $type->is_commission,
                 'source' => 'input',
+            ]);
+        }
+
+        // Approved one-time payroll adjustments (arrears, corrections, recovery).
+        $adjustments = PayrollAdjustment::query()
+            ->where('payroll_period_id', $period->id)
+            ->where('employee_id', $employee->id)
+            ->where('status', 'approved')
+            ->get();
+
+        foreach ($adjustments as $adjustment) {
+            if ($adjustment->type === 'deduction') {
+                continue;
+            }
+            $addEarning('ADJ-'.$adjustment->id, 'Payroll adjustment: '.$adjustment->reason, Money::from($adjustment->amount), [
+                'is_taxable' => true,
+                'is_pensionable' => false,
+                'source' => 'adjustment',
             ]);
         }
 
@@ -440,13 +464,15 @@ class PayrollCalculationService
             }
 
             if ($bonusSplit['excess']->isPositive()) {
-                $withExcess = $this->statutory->paye($payeBase->add($bonusSplit['excess']), $ruleSet, $residency);
-                $excessTax = $withExcess['total']->subtract($paye);
-                $paye = $paye->add($excessTax);
+                // payeBase already includes the excess bonus, so the primary PAYE
+                // includes tax on it at the marginal rate. Capture the attributable
+                // amount for reporting without adding it a second time.
+                $withoutExcess = $this->statutory->paye($payeBase->subtract($bonusSplit['excess']), $ruleSet, $residency);
+                $excessTax = $primary['total']->subtract($withoutExcess['total']);
                 $taxDetails[] = [
                     'sequence' => 901,
-                    'bracket_from' => $payeBase->toDecimal(),
-                    'bracket_to' => $payeBase->add($bonusSplit['excess'])->toDecimal(),
+                    'bracket_from' => $payeBase->subtract($bonusSplit['excess'])->toDecimal(),
+                    'bracket_to' => $payeBase->toDecimal(),
                     'rate' => '35.0000',
                     'taxable_amount' => $bonusSplit['excess']->toDecimal(),
                     'tax_amount' => $excessTax->toDecimal(),
@@ -505,6 +531,9 @@ class PayrollCalculationService
             if (! $type || ! $type->is_active) {
                 continue;
             }
+            if (! $assignment->is_active) {
+                continue;
+            }
             if ($assignment->start_date->toDateString() > $today) {
                 continue;
             }
@@ -525,7 +554,7 @@ class PayrollCalculationService
             }
         }
 
-        $deductionInputs = \App\Models\PayrollInput::query()
+        $deductionInputs = PayrollInput::query()
             ->where('payroll_period_id', $period->id)
             ->where('employee_id', $employee->id)
             ->where('component_type', 'deduction')
@@ -533,7 +562,7 @@ class PayrollCalculationService
             ->get();
 
         foreach ($deductionInputs as $input) {
-            $type = \App\Models\DeductionType::find($input->component_id);
+            $type = DeductionType::find($input->component_id);
             if (! $type) {
                 continue;
             }
@@ -541,6 +570,16 @@ class PayrollCalculationService
                 'deduction_type_id' => $type->id,
                 'priority' => (int) $type->priority,
                 'source' => 'input',
+            ]);
+        }
+
+        foreach ($adjustments as $adjustment) {
+            if ($adjustment->type !== 'deduction') {
+                continue;
+            }
+            $addDeduction('ADJ-'.$adjustment->id, 'Payroll recovery: '.$adjustment->reason, Money::from($adjustment->amount), [
+                'priority' => 90,
+                'source' => 'adjustment',
             ]);
         }
 
@@ -606,6 +645,7 @@ class PayrollCalculationService
             $desired = $row['amount'];
             if (! $available->isPositive()) {
                 $unapplied = $unapplied->add($desired);
+
                 continue;
             }
             $amount = $desired->min($available);

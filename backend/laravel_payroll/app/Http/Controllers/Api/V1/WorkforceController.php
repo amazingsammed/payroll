@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Resources\TimesheetResource;
+use App\Models\AttendanceDevice;
 use App\Models\AttendanceRecord;
 use App\Models\Employee;
 use App\Models\OvertimeRecord;
@@ -385,6 +386,74 @@ class WorkforceController extends ApiController
     public function shifts(): JsonResponse
     {
         return $this->ok(Shift::query()->orderBy('name')->get());
+    }
+
+    public function devices(): JsonResponse
+    {
+        return $this->ok(AttendanceDevice::query()->with('branch')->orderBy('name')->get());
+    }
+
+    public function storeDevice(Request $request): JsonResponse
+    {
+        $data = $request->validate([
+            'name' => ['required', 'string', 'max:96'],
+            'serial_number' => ['required', 'string', 'max:96', 'unique:attendance_devices,serial_number'],
+            'device_type' => ['sometimes', Rule::in(['biometric', 'qr', 'gps', 'mobile', 'api'])],
+            'branch_id' => ['nullable', 'integer', 'exists:branches,id'],
+            'ip_address' => ['nullable', 'ip'],
+        ]);
+
+        $apiKey = bin2hex(random_bytes(24));
+        $device = AttendanceDevice::query()->create(array_merge($data, [
+            'api_key_hash' => hash('sha256', $apiKey),
+            'status' => 'active',
+        ]));
+
+        return $this->created(['device' => $device, 'api_key' => $apiKey], 'Device registered. Store the API key securely; it is shown only once.');
+    }
+
+    public function syncDevice(Request $request, AttendanceDevice $device): JsonResponse
+    {
+        $data = $request->validate([
+            'records' => ['required', 'array', 'min:1'],
+            'records.*.employee_number' => ['required', 'string'],
+            'records.*.attendance_date' => ['required', 'date'],
+            'records.*.clock_in' => ['nullable', 'date'],
+            'records.*.clock_out' => ['nullable', 'date'],
+            'records.*.status' => ['nullable', 'string', 'max:24'],
+        ]);
+
+        $imported = 0;
+        $errors = [];
+
+        foreach ($data['records'] as $index => $record) {
+            $employee = Employee::query()->where('employee_number', $record['employee_number'])->first();
+            if (! $employee) {
+                $errors[] = 'Record '.($index + 1).': unknown employee '.$record['employee_number'];
+
+                continue;
+            }
+
+            AttendanceRecord::query()->updateOrCreate(
+                [
+                    'employee_id' => $employee->id,
+                    'attendance_date' => $record['attendance_date'],
+                    'clock_in' => $record['clock_in'] ?? null,
+                ],
+                [
+                    'organization_id' => $employee->organization_id,
+                    'clock_out' => $record['clock_out'] ?? null,
+                    'status' => $record['status'] ?? 'present',
+                    'source' => 'biometric',
+                    'device_id' => $device->serial_number,
+                ]
+            );
+            $imported++;
+        }
+
+        $device->forceFill(['last_sync_at' => now()])->save();
+
+        return $this->ok(['imported' => $imported, 'failed' => count($errors), 'errors' => $errors], 'Biometric attendance synchronized.');
     }
 
     public function storeShift(Request $request): JsonResponse

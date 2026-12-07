@@ -20,7 +20,7 @@ class _LoginScreenState extends State<LoginScreen> {
   @override
   void initState() {
     super.initState();
-    controller = Get.put(AuthController());
+    controller = Get.isRegistered<AuthController>() ? Get.find<AuthController>() : Get.put(AuthController());
     _emailController = TextEditingController(text: controller.email.value);
     _passwordController = TextEditingController(text: controller.password.value);
   }

@@ -76,7 +76,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     const Icon(Icons.cloud_off_rounded, size: 18, color: Color(0xFFB45309)),
                     const SizedBox(width: 8),
                     Expanded(child: Text('${controller.offlinePending.value} timesheet draft(s) waiting to sync', style: const TextStyle(fontSize: 11, color: Color(0xFF92400E)))),
-                    TextButton(onPressed: () => Get.find<TimesheetController>().syncOffline(), child: const Text('Sync')),
+                    TextButton(onPressed: controller.refreshDashboard, child: const Text('Sync')),
                   ],
                 ),
               ),

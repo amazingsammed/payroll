@@ -9,8 +9,8 @@ use App\Models\AnalysisDimensionValue;
 use App\Models\Branch;
 use App\Models\BusinessUnit;
 use App\Models\CostCentre;
-use App\Models\Department;
 use App\Models\DeductionType;
+use App\Models\Department;
 use App\Models\EarningType;
 use App\Models\Employee;
 use App\Models\EmployeeDeduction;
@@ -32,8 +32,8 @@ use App\Models\Role;
 use App\Models\SalaryStep;
 use App\Models\Shift;
 use App\Models\User;
+use Carbon\Carbon;
 use Illuminate\Database\Seeder;
-use Illuminate\Support\Facades\Hash;
 
 class DemoSeeder extends Seeder
 {
@@ -271,7 +271,7 @@ class DemoSeeder extends Seeder
 
             for ($step = 1; $step <= 5; $step++) {
                 SalaryStep::query()->updateOrCreate(
-                    ['job_grade_id' => $grade->id, 'step_number' => $step, 'effective_from' => \Carbon\Carbon::parse('2026-01-01')],
+                    ['job_grade_id' => $grade->id, 'step_number' => $step, 'effective_from' => Carbon::parse('2026-01-01')],
                     ['organization_id' => $org->id, 'code' => $code.'-S'.$step, 'name' => 'Step '.$step, 'basic_salary' => $min + (($max - $min) / 4) * ($step - 1), 'currency' => 'GHS', 'is_active' => true]
                 );
             }
@@ -432,7 +432,7 @@ class DemoSeeder extends Seeder
             $employeeModels[] = $employee;
 
             EmployeeSalaryHistory::query()->updateOrCreate(
-                ['employee_id' => $employee->id, 'effective_from' => \Carbon\Carbon::parse('2026-01-01')],
+                ['employee_id' => $employee->id, 'effective_from' => Carbon::parse('2026-01-01')],
                 [
                     'organization_id' => $org->id,
                     'job_grade_id' => $gradeModels[$gradeCode]->id,
@@ -594,7 +594,7 @@ class DemoSeeder extends Seeder
             'hr_officer' => ['employee.create', 'employee.view', 'employee.update', 'employee.bank.view', 'contract.manage', 'leave.apply', 'timesheet.approve', 'attendance.manage'],
             'finance_manager' => ['employee.view', 'payroll.view', 'payroll.review', 'payroll.approve', 'payroll.post', 'payroll.export', 'accounting.journal.post', 'accounting.journal.reverse', 'accounting.report.view', 'budget.manage', 'report.view', 'export.manage'],
             'supervisor' => ['employee.view', 'timesheet.approve', 'leave.approve', 'overtime.approve', 'report.view'],
-            'employee' => ['payslip.view', 'timesheet.submit', 'leave.apply', 'attendance.manage'],
+            'employee' => ['payslip.view', 'timesheet.submit', 'leave.apply'],
             'auditor' => ['payroll.view', 'report.view', 'audit.view', 'accounting.report.view'],
         ];
 

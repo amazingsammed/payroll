@@ -2,10 +2,19 @@
 
 use App\Models\AnalysisDimension;
 use App\Models\AnalysisDimensionValue;
+use App\Models\DeductionType;
+use App\Models\EarningType;
 use App\Models\Employee;
 use App\Models\EmployeeAnalysisAllocation;
+use App\Models\EmployeeDeduction;
+use App\Models\EmployeeLoan;
+use App\Models\Journal;
 use App\Models\LeaveApplication;
 use App\Models\LeaveType;
+use App\Models\LoanRepayment;
+use App\Models\Organization;
+use App\Models\PayrollGroup;
+use App\Models\PayrollInput;
 use App\Models\PayrollPeriod;
 use App\Models\PayrollRun;
 use App\Models\Payslip;
@@ -15,12 +24,14 @@ use App\Services\Payroll\PayrollCalculationService;
 use App\Services\Payroll\PayrollLifecycleService;
 use App\Support\Money;
 use App\Support\TenantContext;
+use Database\Seeders\DemoSeeder;
+use Database\Seeders\StatutorySeeder;
 
 beforeEach(function () {
-    $this->seed(\Database\Seeders\StatutorySeeder::class);
-    $this->seed(\Database\Seeders\DemoSeeder::class);
+    $this->seed(StatutorySeeder::class);
+    $this->seed(DemoSeeder::class);
 
-    $this->org = \App\Models\Organization::query()->firstOrFail();
+    $this->org = Organization::query()->firstOrFail();
     app(TenantContext::class)->set($this->org->id);
 
     $this->run = PayrollRun::query()->firstOrFail();
@@ -107,9 +118,9 @@ it('posts payroll once, generates payslips, applies loans and blocks duplicate p
     expect($journal)->not->toBeNull()
         ->and($journal->status)->toBe('posted');
 
-    $loan = \App\Models\EmployeeLoan::query()->firstOrFail();
+    $loan = EmployeeLoan::query()->firstOrFail();
     expect(Money::from($loan->balance)->toDecimal())->not->toBe('9000.00')
-        ->and(\App\Models\LoanRepayment::query()->where('employee_loan_id', $loan->id)->count())->toBe(1);
+        ->and(LoanRepayment::query()->where('employee_loan_id', $loan->id)->count())->toBe(1);
 
     expect(fn () => $this->lifecycle->post($posted->fresh()))
         ->toThrow(RuntimeException::class);
@@ -125,7 +136,7 @@ it('reverses a posted payroll with a balanced reversing journal', function () {
 
     expect($reversed->status)->toBe('reversed');
 
-    $reversal = \App\Models\Journal::query()->where('reversal_of_id', $posted->journal->id)->firstOrFail();
+    $reversal = Journal::query()->where('reversal_of_id', $posted->journal->id)->firstOrFail();
     expect($reversal->status)->toBe('posted')
         ->and(Money::from($reversal->total_debit)->toDecimal())->toBe(Money::from($posted->journal->total_credit)->toDecimal())
         ->and(Money::from($reversal->total_credit)->toDecimal())->toBe(Money::from($posted->journal->total_debit)->toDecimal());
@@ -201,7 +212,7 @@ it('prorates basic pay for approved unpaid leave', function () {
 });
 
 it('uses the statutory schedule effective for historical payroll periods', function () {
-    $group = \App\Models\PayrollGroup::query()->firstOrFail();
+    $group = PayrollGroup::query()->firstOrFail();
 
     $period = PayrollPeriod::query()->create([
         'organization_id' => $this->org->id,
@@ -228,11 +239,37 @@ it('uses the statutory schedule effective for historical payroll periods', funct
     expect(StatutoryRuleSet::find($calculated->statutory_rule_set_id)->code)->toBe('GH-PAYE-2025');
 });
 
+it('taxes the qualifying portion of a bonus at five percent and excess at marginal rates', function () {
+    $employee = Employee::query()->where('employee_number', 'EMP001')->firstOrFail();
+    $bonusType = EarningType::query()->where('organization_id', $this->org->id)->where('code', 'BONUS')->firstOrFail();
+
+    PayrollInput::query()->create([
+        'organization_id' => $this->org->id,
+        'payroll_period_id' => $this->run->payroll_period_id,
+        'employee_id' => $employee->id,
+        'component_type' => 'earning',
+        'component_id' => $bonusType->id,
+        'amount' => 30000,
+        'description' => 'Annual performance bonus',
+        'status' => 'approved',
+        'submitted_by' => null,
+    ]);
+
+    $run = $this->calculator->calculate($this->run->fresh());
+    $result = $run->employeeResults->first(fn ($row) => $row->employee_id === $employee->id);
+
+    // Annual basic 174,000: qualifying headroom 26,100 (15%); 3,900 is excess.
+    expect(Money::from($result->bonus_earnings)->toDecimal())->toBe('30000.00')
+        ->and(Money::from($result->qualifying_bonus)->toDecimal())->toBe('26100.00')
+        ->and(Money::from($result->bonus_tax)->toDecimal())->toBe('1305.00')
+        ->and(Money::from($result->paye)->toDecimal())->toBe('5727.69');
+});
+
 it('prevents negative net pay by deferring lower priority deductions', function () {
     $employee = Employee::query()->where('employee_number', 'EMP009')->firstOrFail();
-    $deduction = \App\Models\DeductionType::query()->where('organization_id', $this->org->id)->where('code', 'COOP')->firstOrFail();
+    $deduction = DeductionType::query()->where('organization_id', $this->org->id)->where('code', 'COOP')->firstOrFail();
 
-    \App\Models\EmployeeDeduction::query()->create([
+    EmployeeDeduction::query()->create([
         'organization_id' => $this->org->id,
         'employee_id' => $employee->id,
         'deduction_type_id' => $deduction->id,

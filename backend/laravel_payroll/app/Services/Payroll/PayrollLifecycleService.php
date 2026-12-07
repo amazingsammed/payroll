@@ -9,6 +9,7 @@ use App\Models\PayrollDeduction;
 use App\Models\PayrollRun;
 use App\Models\PayrollRunEmployee;
 use App\Models\Payslip;
+use App\Notifications\PayslipPublished;
 use App\Services\Accounting\JournalService;
 use App\Services\Accounting\PayrollJournalBuilder;
 use App\Support\Money;
@@ -236,10 +237,24 @@ class PayrollLifecycleService
 
     public function publishPayslips(PayrollRun $run): int
     {
-        return Payslip::query()
+        $published = 0;
+
+        Payslip::query()
             ->whereIn('payroll_run_employee_id', $run->employeeResults()->pluck('id'))
             ->whereNull('published_at')
-            ->update(['published_at' => now()]);
+            ->with('employee.user')
+            ->chunkById(100, function ($payslips) use (&$published) {
+                foreach ($payslips as $payslip) {
+                    $payslip->forceFill(['published_at' => now()])->save();
+                    $published++;
+
+                    if ($payslip->employee?->user) {
+                        $payslip->employee->user->notify(new PayslipPublished($payslip));
+                    }
+                }
+            });
+
+        return $published;
     }
 
     private function applyLoanRepayments(PayrollRun $run): void

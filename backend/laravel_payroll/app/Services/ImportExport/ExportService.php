@@ -5,8 +5,8 @@ namespace App\Services\ImportExport;
 use App\Models\AnalysisDimension;
 use App\Models\Employee;
 use App\Models\ExportJob;
-use App\Models\Journal;
 use App\Models\JournalLine;
+use App\Models\PayrollBudget;
 use App\Models\PayrollRun;
 use App\Support\Money;
 use Illuminate\Support\Facades\DB;
@@ -59,7 +59,7 @@ class ExportService
                 'rows' => $data['rows'],
             ], JSON_PRETTY_PRINT));
         } else {
-            $spreadsheet = new Spreadsheet();
+            $spreadsheet = new Spreadsheet;
             $sheet = $spreadsheet->getActiveSheet();
             $sheet->fromArray($data['headers'], null, 'A1');
             $sheet->fromArray($data['rows'], null, 'A2');
@@ -83,7 +83,7 @@ class ExportService
 
     private function payrollRegister(int $orgId, array $filters): array
     {
-        $run = PayrollRun::query()->where('organization_id', $orgId)->findOrFail($filters['payroll_run_id'] ?? 0);
+        $run = $this->run($orgId, $filters);
 
         $rows = DB::table('payroll_run_employees')
             ->join('employees', 'employees.id', '=', 'payroll_run_employees.employee_id')
@@ -103,7 +103,7 @@ class ExportService
 
     private function payeSchedule(int $orgId, array $filters): array
     {
-        $run = PayrollRun::query()->where('organization_id', $orgId)->findOrFail($filters['payroll_run_id'] ?? 0);
+        $run = $this->run($orgId, $filters);
         $rows = DB::table('payroll_run_employees')
             ->join('employees', 'employees.id', '=', 'payroll_run_employees.employee_id')
             ->where('payroll_run_employees.payroll_run_id', $run->id)
@@ -119,7 +119,7 @@ class ExportService
 
     private function ssnitSchedule(int $orgId, array $filters): array
     {
-        $run = PayrollRun::query()->where('organization_id', $orgId)->findOrFail($filters['payroll_run_id'] ?? 0);
+        $run = $this->run($orgId, $filters);
         $rows = DB::table('payroll_run_employees')
             ->join('employees', 'employees.id', '=', 'payroll_run_employees.employee_id')
             ->where('payroll_run_employees.payroll_run_id', $run->id)
@@ -240,7 +240,7 @@ class ExportService
 
     private function budgetVariance(int $orgId, array $filters): array
     {
-        $budget = \App\Models\PayrollBudget::query()->where('organization_id', $orgId)->with('lines')->findOrFail($filters['payroll_budget_id'] ?? 0);
+        $budget = PayrollBudget::query()->where('organization_id', $orgId)->with('lines')->findOrFail($filters['payroll_budget_id'] ?? 0);
         $budgeted = Money::from($budget->lines->sum('amount'));
         $actual = Money::from(DB::table('payroll_runs')->where('organization_id', $orgId)->whereYear('created_at', $budget->year)->whereIn('status', ['posted', 'paid'])->sum('total_employer_cost'));
 
@@ -249,5 +249,22 @@ class ExportService
             'rows' => [[$budget->year, $budget->name, $budgeted->toDecimal(), $actual->toDecimal(), $budgeted->subtract($actual)->toDecimal()]],
             'filename' => 'budget-variance-'.$budget->year,
         ];
+    }
+
+    private function run(int $orgId, array $filters): PayrollRun
+    {
+        $query = PayrollRun::query()->where('organization_id', $orgId);
+
+        if (! empty($filters['payroll_run_id'])) {
+            return $query->findOrFail($filters['payroll_run_id']);
+        }
+
+        $run = $query->orderByDesc('id')->first();
+
+        if (! $run) {
+            throw new \RuntimeException('No payroll run exists for this organization. Calculate a payroll run before exporting.');
+        }
+
+        return $run;
     }
 }

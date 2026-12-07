@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 
 import '../../../core/session_store.dart';
+import '../controllers/ess_controllers.dart';
 import 'approvals_screen.dart';
 import 'dashboard_screen.dart';
 import 'leave_screen.dart';
@@ -23,6 +25,9 @@ class _PayrollShellState extends State<PayrollShell> {
   @override
   void initState() {
     super.initState();
+    if (!Get.isRegistered<AuthController>()) {
+      Get.put(AuthController());
+    }
     final session = SessionStore.instance;
     final approver = session.can('timesheet.approve') || session.can('leave.approve');
 

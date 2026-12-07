@@ -2,17 +2,22 @@
 
 namespace App\Http\Controllers\Api\V1;
 
+use App\Http\Resources\JournalResource;
 use App\Http\Resources\PayrollRunEmployeeResource;
 use App\Http\Resources\PayrollRunResource;
 use App\Jobs\CalculatePayrollRun;
 use App\Models\Employee;
+use App\Models\LeaveApplication;
 use App\Models\PaymentBatch;
 use App\Models\PaymentBatchItem;
+use App\Models\PayrollAdjustment;
 use App\Models\PayrollGroup;
+use App\Models\PayrollInput;
 use App\Models\PayrollPeriod;
 use App\Models\PayrollRun;
 use App\Models\PayrollRunEmployee;
 use App\Models\StatutoryRuleSet;
+use App\Models\Timesheet;
 use App\Services\Accounting\PayrollJournalBuilder;
 use App\Services\Payroll\PayrollLifecycleService;
 use App\Support\Money;
@@ -244,7 +249,58 @@ class PayrollController extends ApiController
             return $this->fail($exception->getMessage(), 422);
         }
 
-        return $this->created(new \App\Http\Resources\JournalResource($journal), 'Draft payroll journal generated.');
+        return $this->created(new JournalResource($journal), 'Draft payroll journal generated.');
+    }
+
+    public function adjustments(Request $request): JsonResponse
+    {
+        $query = PayrollAdjustment::query()->with(['employee', 'period']);
+
+        foreach (['payroll_period_id', 'employee_id', 'status', 'type'] as $filter) {
+            if ($request->filled($filter)) {
+                $query->where($filter, $request->input($filter));
+            }
+        }
+
+        return $this->ok($query->orderByDesc('id')->paginate(50));
+    }
+
+    public function storeAdjustment(Request $request): JsonResponse
+    {
+        $data = $request->validate([
+            'employee_id' => ['required', 'integer', 'exists:employees,id'],
+            'payroll_period_id' => ['required', 'integer', 'exists:payroll_periods,id'],
+            'type' => ['required', Rule::in(['earning', 'deduction', 'arrears', 'bonus', 'correction'])],
+            'amount' => ['required', 'numeric', 'min:0.01'],
+            'reason' => ['required', 'string', 'max:255'],
+        ]);
+
+        $period = PayrollPeriod::query()->findOrFail($data['payroll_period_id']);
+        if ($period->status === 'closed') {
+            return $this->fail('Payroll adjustments cannot be added to a closed period.', 422);
+        }
+
+        $adjustment = PayrollAdjustment::query()->create([
+            'organization_id' => $period->organization_id,
+            'employee_id' => $data['employee_id'],
+            'payroll_period_id' => $period->id,
+            'type' => $data['type'],
+            'amount' => $data['amount'],
+            'reason' => $data['reason'],
+            'status' => 'pending',
+        ]);
+
+        return $this->created($adjustment->load(['employee', 'period']), 'Payroll adjustment submitted for approval.');
+    }
+
+    public function approveAdjustment(Request $request, PayrollAdjustment $adjustment): JsonResponse
+    {
+        $adjustment->forceFill([
+            'status' => 'approved',
+            'approved_by' => $request->user()->id,
+        ])->save();
+
+        return $this->ok($adjustment->fresh(['employee', 'period']), 'Payroll adjustment approved; it will be included in the next calculation.');
     }
 
     public function dashboard(Request $request): JsonResponse
@@ -278,9 +334,9 @@ class PayrollController extends ApiController
             ] : null,
             'department_cost' => $departmentCost,
             'pending' => [
-                'leave_applications' => \App\Models\LeaveApplication::query()->where('status', 'pending')->count(),
-                'timesheets' => \App\Models\Timesheet::query()->whereIn('status', ['submitted', 'review'])->count(),
-                'payroll_inputs' => \App\Models\PayrollInput::query()->where('status', 'pending')->count(),
+                'leave_applications' => LeaveApplication::query()->where('status', 'pending')->count(),
+                'timesheets' => Timesheet::query()->whereIn('status', ['submitted', 'review'])->count(),
+                'payroll_inputs' => PayrollInput::query()->where('status', 'pending')->count(),
                 'payroll_runs' => PayrollRun::query()->whereIn('status', ['calculated', 'validated', 'review', 'approved'])->count(),
             ],
             'recent_runs' => PayrollRunResource::collection($runs),
@@ -353,7 +409,7 @@ class PayrollController extends ApiController
             return $this->fail('There are no payable items in this batch.', 422);
         }
 
-        $lines = ["Employee Number,Employee Name,Bank,Branch,Account Number,Amount,Reference"];
+        $lines = ['Employee Number,Employee Name,Bank,Branch,Account Number,Amount,Reference'];
         foreach ($items as $item) {
             $lines[] = implode(',', [
                 $item->employee->employee_number,
@@ -396,7 +452,7 @@ class PayrollController extends ApiController
             'items.*.failure_reason' => ['nullable', 'string'],
         ]);
 
-        DB::transaction(function () use ($batch, $data, $request) {
+        DB::transaction(function () use ($batch, $data) {
             foreach ($data['items'] as $itemData) {
                 $item = $batch->items()->findOrFail($itemData['id']);
                 $item->forceFill([
@@ -406,7 +462,7 @@ class PayrollController extends ApiController
                 ])->save();
             }
 
-            $allPaid = ! $batch->items()->where('status', 'pending')->exists();
+            $allPaid = ! $batch->items()->whereIn('status', ['pending', 'invalid'])->exists();
 
             $batch->forceFill([
                 'status' => $allPaid ? 'confirmed' : 'partially_paid',

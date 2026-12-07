@@ -146,6 +146,12 @@ Route::prefix('v1')->group(function () {
         Route::post('overtime/{overtime}/reject', [WorkforceController::class, 'rejectOvertime'])->middleware('permission:overtime.approve');
         Route::get('shifts', [WorkforceController::class, 'shifts']);
         Route::post('shifts', [WorkforceController::class, 'storeShift'])->middleware('permission:attendance.manage');
+        Route::get('attendance-devices', [WorkforceController::class, 'devices'])->middleware('permission:attendance.manage');
+        Route::post('attendance-devices', [WorkforceController::class, 'storeDevice'])->middleware('permission:attendance.manage');
+        Route::post('attendance-devices/{device}/sync', [WorkforceController::class, 'syncDevice'])->middleware('permission:attendance.manage');
+        Route::get('payroll-adjustments', [PayrollController::class, 'adjustments'])->middleware('permission:payroll.view');
+        Route::post('payroll-adjustments', [PayrollController::class, 'storeAdjustment'])->middleware('permission:payroll.review');
+        Route::post('payroll-adjustments/{adjustment}/approve', [PayrollController::class, 'approveAdjustment'])->middleware('permission:payroll.approve');
 
         // Leave
         Route::get('leave/types', [LeaveController::class, 'types']);

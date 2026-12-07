@@ -6,9 +6,7 @@ class SessionStore {
   SessionStore._();
 
   static final SessionStore instance = SessionStore._();
-  static const _storage = FlutterSecureStorage(
-    aOptions: AndroidOptions(encryptedSharedPreferences: true),
-  );
+  static const _storage = FlutterSecureStorage();
 
   String? token;
   int? organizationId;
