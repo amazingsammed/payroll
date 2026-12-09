@@ -10,7 +10,7 @@ return new class extends Migration
     {
         Schema::create('positions', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('organization_id')->constrained()->cascadeOnDelete();
+            $table->foreignId('bus_id')->constrained('businesses')->cascadeOnDelete();
             $table->foreignId('department_id')->nullable()->constrained()->nullOnDelete();
             $table->string('title');
             $table->string('code', 32);
@@ -18,12 +18,12 @@ return new class extends Migration
             $table->unsignedInteger('approved_headcount')->nullable();
             $table->string('status', 24)->default('active');
             $table->timestamps();
-            $table->unique(['organization_id', 'code']);
+            $table->unique(['bus_id', 'code']);
         });
 
         Schema::create('job_grades', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('organization_id')->constrained()->cascadeOnDelete();
+            $table->foreignId('bus_id')->constrained('businesses')->cascadeOnDelete();
             $table->string('code', 32);
             $table->string('name');
             $table->text('description')->nullable();
@@ -39,13 +39,13 @@ return new class extends Migration
             $table->string('status', 24)->default('active');
             $table->timestamps();
             $table->softDeletes();
-            $table->unique(['organization_id', 'code']);
-            $table->index(['organization_id', 'effective_from']);
+            $table->unique(['bus_id', 'code']);
+            $table->index(['bus_id', 'effective_from']);
         });
 
         Schema::create('salary_steps', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('organization_id')->constrained()->cascadeOnDelete();
+            $table->foreignId('bus_id')->constrained('businesses')->cascadeOnDelete();
             $table->foreignId('job_grade_id')->constrained()->cascadeOnDelete();
             $table->string('code', 32)->nullable();
             $table->unsignedSmallInteger('step_number');
@@ -57,15 +57,28 @@ return new class extends Migration
             $table->boolean('is_active')->default(true);
             $table->timestamps();
             $table->unique(['job_grade_id', 'step_number', 'effective_from'], 'salary_step_unique');
-            $table->index(['organization_id', 'job_grade_id']);
+            $table->index(['bus_id', 'job_grade_id']);
+        });
+
+        Schema::create('salary_grades', function (Blueprint $table) {
+            $table->id();
+            $table->foreignId('bus_id')->constrained('businesses')->cascadeOnDelete();
+            $table->string('code', 32);
+            $table->string('name');
+            $table->json('steps');
+            $table->boolean('is_active')->default(true);
+            $table->timestamps();
+            $table->softDeletes();
+            $table->unique(['bus_id', 'code']);
         });
 
         Schema::create('employees', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('organization_id')->constrained()->cascadeOnDelete();
+            $table->foreignId('bus_id')->constrained('businesses')->cascadeOnDelete();
             $table->foreignId('legal_entity_id')->nullable()->constrained()->nullOnDelete();
             $table->foreignId('user_id')->nullable()->constrained()->nullOnDelete();
             $table->string('employee_number', 32);
+            $table->string('code', 48)->nullable();
             $table->string('first_name');
             $table->string('middle_name')->nullable();
             $table->string('last_name');
@@ -92,6 +105,8 @@ return new class extends Migration
             $table->foreignId('position_id')->nullable()->constrained()->nullOnDelete();
             $table->foreignId('job_grade_id')->nullable()->constrained()->nullOnDelete();
             $table->foreignId('salary_step_id')->nullable()->constrained()->nullOnDelete();
+            $table->foreignId('salary_grade_id')->nullable()->constrained('salary_grades')->nullOnDelete();
+            $table->unsignedSmallInteger('salary_step')->nullable();
             $table->foreignId('department_id')->nullable()->constrained()->nullOnDelete();
             $table->foreignId('branch_id')->nullable()->constrained()->nullOnDelete();
             $table->foreignId('location_id')->nullable()->constrained()->nullOnDelete();
@@ -124,11 +139,11 @@ return new class extends Migration
             $table->foreignId('created_by')->nullable()->constrained('users')->nullOnDelete();
             $table->timestamps();
             $table->softDeletes();
-            $table->unique(['organization_id', 'employee_number']);
-            $table->index(['organization_id', 'employment_status']);
-            $table->index(['organization_id', 'department_id']);
-            $table->index(['organization_id', 'payroll_group_id']);
-            $table->index(['organization_id', 'ssnit_number']);
+            $table->unique(['bus_id', 'employee_number']);
+            $table->index(['bus_id', 'employment_status']);
+            $table->index(['bus_id', 'department_id']);
+            $table->index(['bus_id', 'payroll_group_id']);
+            $table->index(['bus_id', 'ssnit_number']);
         });
 
         Schema::table('departments', function (Blueprint $table) {
@@ -137,10 +152,13 @@ return new class extends Migration
 
         Schema::create('employee_salary_history', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('organization_id')->constrained()->cascadeOnDelete();
+            $table->foreignId('bus_id')->constrained('businesses')->cascadeOnDelete();
             $table->foreignId('employee_id')->constrained()->cascadeOnDelete();
+            $table->string('code', 48)->nullable();
             $table->foreignId('job_grade_id')->nullable()->constrained()->nullOnDelete();
             $table->foreignId('salary_step_id')->nullable()->constrained()->nullOnDelete();
+            $table->foreignId('salary_grade_id')->nullable()->constrained('salary_grades')->nullOnDelete();
+            $table->unsignedSmallInteger('salary_step')->nullable();
             $table->decimal('basic_salary', 15, 2);
             $table->string('currency', 3)->default('GHS');
             $table->decimal('previous_salary', 15, 2)->nullable();
@@ -159,9 +177,10 @@ return new class extends Migration
 
         Schema::create('employment_contracts', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('organization_id')->constrained()->cascadeOnDelete();
+            $table->foreignId('bus_id')->constrained('businesses')->cascadeOnDelete();
             $table->foreignId('employee_id')->constrained()->cascadeOnDelete();
             $table->string('contract_number', 48);
+            $table->string('code', 48)->nullable();
             $table->string('type', 24)->default('indefinite');
             $table->date('start_date');
             $table->date('end_date')->nullable();
@@ -177,8 +196,9 @@ return new class extends Migration
 
         Schema::create('employee_employment_history', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('organization_id')->constrained()->cascadeOnDelete();
+            $table->foreignId('bus_id')->constrained('businesses')->cascadeOnDelete();
             $table->foreignId('employee_id')->constrained()->cascadeOnDelete();
+            $table->string('code', 48)->nullable();
             $table->string('event_type', 32);
             $table->date('effective_date');
             $table->json('from_values')->nullable();
@@ -192,8 +212,9 @@ return new class extends Migration
 
         Schema::create('employee_documents', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('organization_id')->constrained()->cascadeOnDelete();
+            $table->foreignId('bus_id')->constrained('businesses')->cascadeOnDelete();
             $table->foreignId('employee_id')->constrained()->cascadeOnDelete();
+            $table->string('code', 48)->nullable();
             $table->string('document_type', 48);
             $table->string('name');
             $table->string('file_path');
@@ -206,7 +227,7 @@ return new class extends Migration
 
         Schema::create('tax_reliefs', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('organization_id')->constrained()->cascadeOnDelete();
+            $table->foreignId('bus_id')->constrained('businesses')->cascadeOnDelete();
             $table->string('code', 32);
             $table->string('name');
             $table->decimal('monthly_amount', 15, 2)->default(0);
@@ -216,13 +237,14 @@ return new class extends Migration
             $table->date('effective_to')->nullable();
             $table->boolean('is_active')->default(true);
             $table->timestamps();
-            $table->unique(['organization_id', 'code']);
+            $table->unique(['bus_id', 'code']);
         });
 
         Schema::create('employee_tax_reliefs', function (Blueprint $table) {
             $table->id();
             $table->foreignId('employee_id')->constrained()->cascadeOnDelete();
             $table->foreignId('tax_relief_id')->constrained()->cascadeOnDelete();
+            $table->string('code', 48)->nullable();
             $table->decimal('amount', 15, 2)->nullable();
             $table->date('effective_from');
             $table->date('effective_to')->nullable();
@@ -242,6 +264,7 @@ return new class extends Migration
             $table->dropForeign(['manager_employee_id']);
         });
         Schema::dropIfExists('employees');
+        Schema::dropIfExists('salary_grades');
         Schema::dropIfExists('salary_steps');
         Schema::dropIfExists('job_grades');
         Schema::dropIfExists('positions');

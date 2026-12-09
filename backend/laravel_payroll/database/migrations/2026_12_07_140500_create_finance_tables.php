@@ -10,9 +10,10 @@ return new class extends Migration
     {
         Schema::create('employee_loans', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('organization_id')->constrained()->cascadeOnDelete();
+            $table->foreignId('bus_id')->constrained('businesses')->cascadeOnDelete();
             $table->foreignId('employee_id')->constrained()->cascadeOnDelete();
             $table->string('loan_number', 48);
+            $table->string('code', 48)->nullable();
             $table->string('type', 32)->default('staff_loan');
             $table->decimal('principal', 15, 2);
             $table->decimal('interest_rate', 8, 4)->default(0);
@@ -30,8 +31,8 @@ return new class extends Migration
             $table->timestamp('disbursed_at')->nullable();
             $table->foreignId('created_by')->nullable()->constrained('users')->nullOnDelete();
             $table->timestamps();
-            $table->unique(['organization_id', 'loan_number']);
-            $table->index(['organization_id', 'employee_id', 'status']);
+            $table->unique(['bus_id', 'loan_number']);
+            $table->index(['bus_id', 'employee_id', 'status']);
         });
 
         Schema::create('loan_repayments', function (Blueprint $table) {
@@ -52,7 +53,7 @@ return new class extends Migration
 
         Schema::create('accounts', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('organization_id')->constrained()->cascadeOnDelete();
+            $table->foreignId('bus_id')->constrained('businesses')->cascadeOnDelete();
             $table->foreignId('parent_id')->nullable()->constrained('accounts')->nullOnDelete();
             $table->string('code', 32);
             $table->string('name');
@@ -63,15 +64,16 @@ return new class extends Migration
             $table->boolean('is_active')->default(true);
             $table->text('description')->nullable();
             $table->timestamps();
-            $table->unique(['organization_id', 'code']);
+            $table->unique(['bus_id', 'code']);
         });
 
         Schema::create('journals', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('organization_id')->constrained()->cascadeOnDelete();
+            $table->foreignId('bus_id')->constrained('businesses')->cascadeOnDelete();
             $table->foreignId('legal_entity_id')->nullable()->constrained()->nullOnDelete();
             $table->foreignId('accounting_period_id')->nullable()->constrained()->nullOnDelete();
             $table->string('journal_number', 64);
+            $table->string('code', 64)->nullable();
             $table->string('type', 32)->default('payroll');
             $table->string('source_type')->nullable();
             $table->unsignedBigInteger('source_id')->nullable();
@@ -91,8 +93,8 @@ return new class extends Migration
             $table->foreignId('reversed_by_id')->nullable()->constrained('journals')->nullOnDelete();
             $table->json('metadata')->nullable();
             $table->timestamps();
-            $table->unique(['organization_id', 'journal_number']);
-            $table->index(['organization_id', 'status']);
+            $table->unique(['bus_id', 'journal_number']);
+            $table->index(['bus_id', 'status']);
             $table->index(['source_type', 'source_id']);
         });
 
@@ -117,7 +119,7 @@ return new class extends Migration
 
         Schema::create('analysis_dimensions', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('organization_id')->constrained()->cascadeOnDelete();
+            $table->foreignId('bus_id')->constrained('businesses')->cascadeOnDelete();
             $table->unsignedTinyInteger('slot_number');
             $table->string('code', 32);
             $table->string('name');
@@ -126,13 +128,13 @@ return new class extends Migration
             $table->boolean('is_required')->default(false);
             $table->unsignedSmallInteger('sort_order')->default(0);
             $table->timestamps();
-            $table->unique(['organization_id', 'slot_number']);
-            $table->unique(['organization_id', 'code']);
+            $table->unique(['bus_id', 'slot_number']);
+            $table->unique(['bus_id', 'code']);
         });
 
         Schema::create('analysis_dimension_values', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('organization_id')->constrained()->cascadeOnDelete();
+            $table->foreignId('bus_id')->constrained('businesses')->cascadeOnDelete();
             $table->foreignId('analysis_dimension_id')->constrained()->cascadeOnDelete();
             $table->foreignId('parent_id')->nullable()->constrained('analysis_dimension_values')->nullOnDelete();
             $table->string('code', 64);
@@ -155,7 +157,8 @@ return new class extends Migration
 
         Schema::create('payroll_account_mappings', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('organization_id')->constrained()->cascadeOnDelete();
+            $table->foreignId('bus_id')->constrained('businesses')->cascadeOnDelete();
+            $table->string('code', 48)->nullable();
             $table->foreignId('payroll_group_id')->nullable()->constrained()->nullOnDelete();
             $table->string('employee_category', 32)->nullable();
             $table->string('component_type', 24);
@@ -165,12 +168,13 @@ return new class extends Migration
             $table->unsignedSmallInteger('priority')->default(100);
             $table->boolean('is_active')->default(true);
             $table->timestamps();
-            $table->index(['organization_id', 'component_type', 'component_id'], 'payroll_mapping_lookup');
+            $table->index(['bus_id', 'component_type', 'component_id'], 'payroll_mapping_lookup');
         });
 
         Schema::create('payroll_component_analysis_rules', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('organization_id')->constrained()->cascadeOnDelete();
+            $table->foreignId('bus_id')->constrained('businesses')->cascadeOnDelete();
+            $table->string('code', 48)->nullable();
             $table->string('component_type', 24);
             $table->unsignedBigInteger('component_id')->nullable();
             $table->foreignId('analysis_dimension_id')->constrained()->cascadeOnDelete();
@@ -178,13 +182,14 @@ return new class extends Migration
             $table->decimal('percentage', 8, 4)->default(100);
             $table->unsignedSmallInteger('priority')->default(100);
             $table->timestamps();
-            $table->index(['organization_id', 'component_type', 'component_id'], 'component_analysis_lookup');
+            $table->index(['bus_id', 'component_type', 'component_id'], 'component_analysis_lookup');
         });
 
         Schema::create('employee_analysis_allocations', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('organization_id')->constrained()->cascadeOnDelete();
+            $table->foreignId('bus_id')->constrained('businesses')->cascadeOnDelete();
             $table->foreignId('employee_id')->constrained()->cascadeOnDelete();
+            $table->string('code', 48)->nullable();
             $table->foreignId('analysis_dimension_id')->constrained()->cascadeOnDelete();
             $table->foreignId('analysis_dimension_value_id')->constrained()->cascadeOnDelete();
             $table->decimal('percentage', 8, 4);
@@ -195,9 +200,10 @@ return new class extends Migration
 
         Schema::create('payroll_budgets', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('organization_id')->constrained()->cascadeOnDelete();
+            $table->foreignId('bus_id')->constrained('businesses')->cascadeOnDelete();
             $table->unsignedSmallInteger('year');
             $table->string('name');
+            $table->string('code', 48)->nullable();
             $table->string('status', 24)->default('draft');
             $table->decimal('total_amount', 15, 2)->default(0);
             $table->json('scenario')->nullable();
@@ -205,7 +211,7 @@ return new class extends Migration
             $table->foreignId('approved_by')->nullable()->constrained('users')->nullOnDelete();
             $table->timestamp('approved_at')->nullable();
             $table->timestamps();
-            $table->unique(['organization_id', 'year', 'name']);
+            $table->unique(['bus_id', 'year', 'name']);
         });
 
         Schema::create('payroll_budget_lines', function (Blueprint $table) {
@@ -225,8 +231,9 @@ return new class extends Migration
 
         Schema::create('import_batches', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('organization_id')->constrained()->cascadeOnDelete();
+            $table->foreignId('bus_id')->constrained('businesses')->cascadeOnDelete();
             $table->string('type', 48);
+            $table->string('code', 48)->nullable();
             $table->string('original_filename');
             $table->string('stored_path');
             $table->string('status', 24)->default('uploaded');
@@ -239,7 +246,7 @@ return new class extends Migration
             $table->foreignId('created_by')->nullable()->constrained('users')->nullOnDelete();
             $table->timestamp('completed_at')->nullable();
             $table->timestamps();
-            $table->index(['organization_id', 'type', 'status']);
+            $table->index(['bus_id', 'type', 'status']);
         });
 
         Schema::create('import_errors', function (Blueprint $table) {
@@ -255,19 +262,21 @@ return new class extends Migration
 
         Schema::create('import_mappings', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('organization_id')->constrained()->cascadeOnDelete();
+            $table->foreignId('bus_id')->constrained('businesses')->cascadeOnDelete();
             $table->string('name');
+            $table->string('code', 48)->nullable();
             $table->string('type', 48);
             $table->json('mapping');
             $table->boolean('is_default')->default(false);
             $table->timestamps();
-            $table->unique(['organization_id', 'type', 'name']);
+            $table->unique(['bus_id', 'type', 'name']);
         });
 
         Schema::create('export_jobs', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('organization_id')->constrained()->cascadeOnDelete();
+            $table->foreignId('bus_id')->constrained('businesses')->cascadeOnDelete();
             $table->string('type', 48);
+            $table->string('code', 48)->nullable();
             $table->string('format', 16)->default('csv');
             $table->json('filters')->nullable();
             $table->string('status', 24)->default('queued');
@@ -276,20 +285,21 @@ return new class extends Migration
             $table->foreignId('created_by')->nullable()->constrained('users')->nullOnDelete();
             $table->timestamp('completed_at')->nullable();
             $table->timestamps();
-            $table->index(['organization_id', 'type', 'status']);
+            $table->index(['bus_id', 'type', 'status']);
         });
 
         Schema::create('export_templates', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('organization_id')->constrained()->cascadeOnDelete();
+            $table->foreignId('bus_id')->constrained('businesses')->cascadeOnDelete();
             $table->string('name');
+            $table->string('code', 48)->nullable();
             $table->string('type', 48);
             $table->json('columns');
             $table->json('filters')->nullable();
             $table->string('schedule', 32)->nullable();
             $table->boolean('is_active')->default(true);
             $table->timestamps();
-            $table->unique(['organization_id', 'type', 'name']);
+            $table->unique(['bus_id', 'type', 'name']);
         });
     }
 

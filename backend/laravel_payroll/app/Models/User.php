@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\TenantContext;
 use Database\Factories\UserFactory;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -10,6 +11,8 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Laravel\Fortify\Contracts\PasskeyUser;
 use Laravel\Fortify\PasskeyAuthenticatable;
@@ -29,7 +32,7 @@ use Laravel\Sanctum\HasApiTokens;
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  */
-#[Fillable(['name', 'email', 'password', 'organization_id', 'phone', 'is_active', 'locale'])]
+#[Fillable(['name', 'code', 'email', 'password', 'bus_id', 'phone', 'is_active', 'locale'])]
 #[Hidden(['password', 'two_factor_secret', 'two_factor_recovery_codes', 'remember_token'])]
 class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
 {
@@ -63,9 +66,9 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
             : $initials;
     }
 
-    public function organizations()
+    public function businesses()
     {
-        return $this->belongsToMany(Organization::class, 'organization_user')
+        return $this->belongsToMany(Business::class, 'business_user', 'user_id', 'bus_id')
             ->withPivot(['is_default', 'status'])
             ->withTimestamps();
     }
@@ -73,7 +76,7 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
     public function roles()
     {
         return $this->belongsToMany(Role::class, 'role_user')
-            ->withPivot(['organization_id'])
+            ->withPivot(['bus_id'])
             ->withTimestamps();
     }
 
@@ -82,24 +85,24 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
         return $this->hasOne(Employee::class);
     }
 
-    public function currentOrganizationId(): ?int
+    public function currentBusinessId(): ?int
     {
-        return app(\App\Support\TenantContext::class)->id() ?? $this->organization_id;
+        return app(TenantContext::class)->id() ?? $this->bus_id;
     }
 
-    public function rolesForOrganization(?int $organizationId = null): \Illuminate\Support\Collection
+    public function rolesForBusiness(?int $businessId = null): Collection
     {
-        $organizationId ??= $this->currentOrganizationId();
+        $businessId ??= $this->currentBusinessId();
 
         return $this->roles
-            ->where('pivot.organization_id', $organizationId)
+            ->where('pivot.bus_id', $businessId)
             ->values();
     }
 
-    public function hasPermission(string $permission, ?int $organizationId = null): bool
+    public function hasPermission(string $permission, ?int $businessId = null): bool
     {
-        $organizationId ??= $this->currentOrganizationId();
-        $roles = $this->rolesForOrganization($organizationId);
+        $businessId ??= $this->currentBusinessId();
+        $roles = $this->rolesForBusiness($businessId);
 
         if ($roles->contains(fn (Role $role) => $role->slug === 'super_admin')) {
             return true;
@@ -107,23 +110,23 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
 
         $roleIds = $roles->pluck('id');
 
-        return \Illuminate\Support\Facades\DB::table('permission_role')
+        return DB::table('permission_role')
             ->join('permissions', 'permissions.id', '=', 'permission_role.permission_id')
             ->whereIn('permission_role.role_id', $roleIds)
             ->where('permissions.slug', $permission)
             ->exists();
     }
 
-    public function permissionSlugs(?int $organizationId = null): array
+    public function permissionSlugs(?int $businessId = null): array
     {
-        $organizationId ??= $this->currentOrganizationId();
-        $roles = $this->rolesForOrganization($organizationId);
+        $businessId ??= $this->currentBusinessId();
+        $roles = $this->rolesForBusiness($businessId);
 
         if ($roles->contains(fn (Role $role) => $role->slug === 'super_admin')) {
             return Permission::query()->pluck('slug')->all();
         }
 
-        return \Illuminate\Support\Facades\DB::table('permission_role')
+        return DB::table('permission_role')
             ->join('permissions', 'permissions.id', '=', 'permission_role.permission_id')
             ->whereIn('permission_role.role_id', $roles->pluck('id'))
             ->distinct()
