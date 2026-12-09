@@ -24,7 +24,7 @@ class AuthController extends GetxController {
       await session.save(
         token: data['token'] as String,
         user: user,
-        organizationId: int.tryParse(user['organization_id']?.toString() ?? '') ?? 0,
+        businessId: int.tryParse(user['bus_id']?.toString() ?? '') ?? 0,
       );
       return true;
     } on ApiException catch (exception) {

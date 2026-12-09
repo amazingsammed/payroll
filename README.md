@@ -20,7 +20,7 @@ php artisan migrate --seed
 php artisan serve --host=127.0.0.1 --port=8000
 ```
 
-The seed creates the demonstration organization, chart of accounts, ten analytic dimensions, Ghana statutory
+The seed creates the demonstration business, chart of accounts, ten analytic dimensions, Ghana statutory
 versions (2025 and 2026), 10 employees and a December 2026 payroll run.
 
 Optional for background jobs and cache:
@@ -63,7 +63,7 @@ Override with `--dart-define=API_BASE_URL=http://host:8000/api/v1`.
 
 ## What is implemented
 
-- Multi-organization foundation with tenant isolation and permission-based RBAC
+- Multi-business foundation with tenant isolation and permission-based RBAC
 - Employee master data, effective-dated salary history, contracts, lifecycle, documents
 - Configurable salary grades/steps, earnings, deductions and payroll inputs
 - Effective-dated Ghana PAYE, three-tier SSNIT, bonus, overtime and casual-worker rules

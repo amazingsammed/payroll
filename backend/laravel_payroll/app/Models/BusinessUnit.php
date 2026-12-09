@@ -3,9 +3,9 @@
 namespace App\Models;
 
 use App\Models\Concerns\Auditable;
-use App\Models\Concerns\BelongsToOrganization;
+use App\Models\Concerns\BelongsToBusiness;
 
 class BusinessUnit extends BaseModel
 {
-    use Auditable, BelongsToOrganization;
+    use Auditable, BelongsToBusiness;
 }

@@ -56,7 +56,7 @@ export default function NewEmployeePage() {
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
-    apiData<Meta>("/organization/meta").then(setMeta).catch((exception) => setError(exception.message));
+    apiData<Meta>("/business/meta").then(setMeta).catch((exception) => setError(exception.message));
   }, []);
 
   const codes = useMemo(() => new Map((meta?.analysis_codes ?? []).map((code) => [code.code, code])), [meta]);
@@ -113,7 +113,7 @@ export default function NewEmployeePage() {
       <PageHeader
         eyebrow="Human resources"
         title="Register employee"
-        description="Create the employee record, organizational placement and opening salary from the configured lookup lists."
+        description="Create the employee record, businessal placement and opening salary from the configured lookup lists."
         actions={<Link href="/employees" className={buttonSecondary}>Back to employees</Link>}
       />
 
@@ -139,7 +139,7 @@ export default function NewEmployeePage() {
           </div>
         </Panel>
 
-        <Panel title="Employment and organization">
+        <Panel title="Employment and business">
           <div className="grid gap-4 p-5 sm:grid-cols-2 lg:grid-cols-3">
             <Field label="Employment date"><input className={input} type="date" required value={form.employment_date} onChange={(event) => set("employment_date", event.target.value)} /></Field>
             <Field label="Employment status">

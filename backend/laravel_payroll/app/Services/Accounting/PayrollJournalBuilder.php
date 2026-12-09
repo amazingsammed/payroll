@@ -26,7 +26,7 @@ class PayrollJournalBuilder
     {
         $run->loadMissing([
             'period',
-            'employeeResults.employee.organization',
+            'employeeResults.employee.business',
             'employeeResults.employee.legalEntity',
             'employeeResults.employee.branch',
             'employeeResults.employee.department',
@@ -42,10 +42,10 @@ class PayrollJournalBuilder
             throw new RuntimeException('The payroll run has no calculated employee results. Calculate the run before generating journals.');
         }
 
-        $organisationId = $run->organization_id;
+        $organisationId = $run->bus_id;
 
         $existing = Journal::query()
-            ->where('organization_id', $organisationId)
+            ->where('bus_id', $organisationId)
             ->where('source_type', $run->getMorphClass())
             ->where('source_id', $run->id)
             ->first();
@@ -69,7 +69,7 @@ class PayrollJournalBuilder
 
         return DB::transaction(function () use ($run, $organisationId, $lines) {
             $journal = Journal::query()->create([
-                'organization_id' => $organisationId,
+                'bus_id' => $organisationId,
                 'legal_entity_id' => $run->period?->payrollGroup?->legal_entity_id,
                 'accounting_period_id' => $run->period?->accounting_period_id,
                 'journal_number' => $this->journalNumber($run),
@@ -126,7 +126,7 @@ class PayrollJournalBuilder
     {
         $run->loadMissing([
             'period',
-            'employeeResults.employee.organization',
+            'employeeResults.employee.business',
             'employeeResults.employee.legalEntity',
             'employeeResults.employee.branch',
             'employeeResults.employee.department',
@@ -237,7 +237,7 @@ class PayrollJournalBuilder
 
         if (! $debit->equals($credit)) {
             $difference = $debit->subtract($credit);
-            $account = $this->accounts->byCode($run->organization_id, '5999');
+            $account = $this->accounts->byCode($run->bus_id, '5999');
             $isDebit = $difference->isPositive();
             $lines[] = [
                 'account_id' => $account->id,

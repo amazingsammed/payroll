@@ -29,7 +29,7 @@ class PayrollPeriodController extends ApiController
         $data['payroll_group_id'] = $data['payroll_group_id']
             ?? PayrollGroup::query()->orderBy('id')->value('id')
             ?? PayrollGroup::query()->create([
-                'organization_id' => app(TenantContext::class)->requireId(),
+                'bus_id' => app(TenantContext::class)->requireId(),
                 'name' => 'Default Monthly',
                 'code' => 'DEFAULT',
                 'frequency' => 'monthly',

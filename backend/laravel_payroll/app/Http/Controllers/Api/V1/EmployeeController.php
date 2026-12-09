@@ -57,7 +57,7 @@ class EmployeeController extends ApiController
 
             $employee = Employee::query()->create(array_merge(
                 collect($data)->except(['basic_salary', 'salary_effective_from', 'salary_reason'])->all(),
-                ['organization_id' => app(TenantContext::class)->requireId(), 'created_by' => $request->user()->id]
+                ['bus_id' => app(TenantContext::class)->requireId(), 'created_by' => $request->user()->id]
             ));
 
             if ($salaryData) {
@@ -65,7 +65,7 @@ class EmployeeController extends ApiController
             }
 
             EmployeeEmploymentHistory::query()->create([
-                'organization_id' => $employee->organization_id,
+                'bus_id' => $employee->bus_id,
                 'employee_id' => $employee->id,
                 'event_type' => 'hired',
                 'effective_date' => $employee->employment_date,
@@ -190,7 +190,7 @@ class EmployeeController extends ApiController
             }
 
             $history = $employee->salaryHistory()->create([
-                'organization_id' => $employee->organization_id,
+                'bus_id' => $employee->bus_id,
                 'salary_grade_id' => $grade?->id ?? $employee->salary_grade_id,
                 'salary_step' => $data['salary_step'] ?? $employee->salary_step,
                 'job_grade_id' => $data['job_grade_id'] ?? $employee->job_grade_id,
@@ -218,7 +218,7 @@ class EmployeeController extends ApiController
             ])->save();
 
             EmployeeEmploymentHistory::query()->create([
-                'organization_id' => $employee->organization_id,
+                'bus_id' => $employee->bus_id,
                 'employee_id' => $employee->id,
                 'event_type' => 'salary_adjustment',
                 'effective_date' => $effectiveFrom,
@@ -259,7 +259,7 @@ class EmployeeController extends ApiController
         unset($data['document']);
 
         $contract = $employee->contracts()->create(array_merge($data, [
-            'organization_id' => $employee->organization_id,
+            'bus_id' => $employee->bus_id,
             'status' => 'active',
             'approved_by' => $request->user()->id,
         ]));
@@ -308,7 +308,7 @@ class EmployeeController extends ApiController
             $employee->update($updates);
 
             EmployeeEmploymentHistory::query()->create([
-                'organization_id' => $employee->organization_id,
+                'bus_id' => $employee->bus_id,
                 'employee_id' => $employee->id,
                 'event_type' => $data['event_type'],
                 'effective_date' => $data['effective_date'],
@@ -346,7 +346,7 @@ class EmployeeController extends ApiController
         $path = $file->store('employees/'.$employee->id.'/documents', 'local');
 
         $document = EmployeeDocument::query()->create([
-            'organization_id' => $employee->organization_id,
+            'bus_id' => $employee->bus_id,
             'employee_id' => $employee->id,
             'document_type' => $data['document_type'],
             'name' => $data['name'],
@@ -405,7 +405,7 @@ class EmployeeController extends ApiController
     private function recordSalary(Employee $employee, array $salary, string $defaultReason): void
     {
         $employee->salaryHistory()->create([
-            'organization_id' => $employee->organization_id,
+            'bus_id' => $employee->bus_id,
             'salary_grade_id' => $salary['salary_grade_id'] ?? null,
             'salary_step' => $salary['salary_step'] ?? null,
             'job_grade_id' => $salary['job_grade_id'] ?? null,

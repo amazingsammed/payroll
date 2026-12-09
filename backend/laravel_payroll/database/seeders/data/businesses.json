@@ -1,5 +1,5 @@
 {
-  "organizations": [
+  "businesses": [
     {
       "code": "SammedPay",
       "name": "Sammed Tech",
@@ -16,7 +16,7 @@
   ],
   "legal_entities": [
     {
-      "organization": "SammedPay",
+      "business": "SammedPay",
       "code": "ACME",
       "name": "Sammed Tech",
       "tin": "C0001234567",
@@ -32,7 +32,7 @@
   ],
   "branches": [
     {
-      "organization": "SammedPay",
+      "business": "SammedPay",
       "legal_entity": "ACME",
       "code": "ACC",
       "name": "Accra Head Office",
@@ -42,7 +42,7 @@
       "status": "active"
     },
     {
-      "organization": "SammedPay",
+      "business": "SammedPay",
       "legal_entity": "ACME",
       "code": "KUM",
       "name": "Kumasi Branch",
@@ -54,28 +54,28 @@
   ],
   "departments": [
     {
-      "organization": "SammedPay",
+      "business": "SammedPay",
       "branch": "ACC",
       "code": "FIN",
       "name": "Finance",
       "status": "active"
     },
     {
-      "organization": "SammedPay",
+      "business": "SammedPay",
       "branch": "ACC",
       "code": "OPS",
       "name": "Operations",
       "status": "active"
     },
     {
-      "organization": "SammedPay",
+      "business": "SammedPay",
       "branch": "ACC",
       "code": "HR",
       "name": "Human Resources",
       "status": "active"
     },
     {
-      "organization": "SammedPay",
+      "business": "SammedPay",
       "branch": "KUM",
       "code": "SAL",
       "name": "Sales",
@@ -84,28 +84,28 @@
   ],
   "cost_centres": [
     {
-      "organization": "SammedPay",
+      "business": "SammedPay",
       "branch": "ACC",
       "department": "FIN",
       "code": "CC-FIN",
       "name": "Finance Cost Centre"
     },
     {
-      "organization": "SammedPay",
+      "business": "SammedPay",
       "branch": "ACC",
       "department": "OPS",
       "code": "CC-OPS",
       "name": "Operations Cost Centre"
     },
     {
-      "organization": "SammedPay",
+      "business": "SammedPay",
       "branch": "ACC",
       "department": "HR",
       "code": "CC-HR",
       "name": "HR Cost Centre"
     },
     {
-      "organization": "SammedPay",
+      "business": "SammedPay",
       "branch": "KUM",
       "department": "SAL",
       "code": "CC-SAL",
@@ -114,19 +114,19 @@
   ],
   "business_units": [
     {
-      "organization": "SammedPay",
+      "business": "SammedPay",
       "code": "RES",
       "name": "Residential Division"
     },
     {
-      "organization": "SammedPay",
+      "business": "SammedPay",
       "code": "COM",
       "name": "Commercial Division"
     }
   ],
   "projects": [
     {
-      "organization": "SammedPay",
+      "business": "SammedPay",
       "branch": "ACC",
       "code": "PRJ-001",
       "name": "Accra Estates Phase 1",
@@ -134,7 +134,7 @@
       "status": "active"
     },
     {
-      "organization": "SammedPay",
+      "business": "SammedPay",
       "branch": "KUM",
       "code": "PRJ-002",
       "name": "Kumasi Commercial Centre",

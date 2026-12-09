@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api\V1;
 use App\Models\AccountingPeriod;
 use App\Models\AnalysisCode;
 use App\Models\Branch;
+use App\Models\Business;
 use App\Models\BusinessUnit;
 use App\Models\CostCentre;
 use App\Models\Currency;
@@ -13,7 +14,6 @@ use App\Models\Employee;
 use App\Models\JobGrade;
 use App\Models\LegalEntity;
 use App\Models\Location;
-use App\Models\Organization;
 use App\Models\PayrollGroup;
 use App\Models\PayrollPeriod;
 use App\Models\Project;
@@ -24,7 +24,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 
-class OrganizationController extends ApiController
+class BusinessController extends ApiController
 {
     private const TYPES = [
         'legal-entities' => LegalEntity::class,
@@ -42,14 +42,14 @@ class OrganizationController extends ApiController
 
     public function show(Request $request): JsonResponse
     {
-        $org = Organization::query()->with(['legalEntities', 'branches'])->findOrFail(app(TenantContext::class)->requireId());
+        $org = Business::query()->with(['legalEntities', 'branches'])->findOrFail(app(TenantContext::class)->requireId());
 
         return $this->ok($org);
     }
 
     public function update(Request $request): JsonResponse
     {
-        $org = Organization::query()->findOrFail(app(TenantContext::class)->requireId());
+        $org = Business::query()->findOrFail(app(TenantContext::class)->requireId());
         $data = $request->validate([
             'name' => ['sometimes', 'string', 'max:160'],
             'base_currency' => ['sometimes', 'string', 'size:3'],
@@ -60,7 +60,7 @@ class OrganizationController extends ApiController
 
         $org->update($data);
 
-        return $this->ok($org->fresh(), 'Organization updated.');
+        return $this->ok($org->fresh(), 'Business updated.');
     }
 
     public function meta(Request $request): JsonResponse
@@ -68,7 +68,7 @@ class OrganizationController extends ApiController
         $orgId = app(TenantContext::class)->requireId();
 
         return $this->ok([
-            'organization' => Organization::query()->findOrFail($orgId),
+            'business' => Business::query()->findOrFail($orgId),
             'legal_entities' => LegalEntity::query()->orderBy('name')->get(),
             'branches' => Branch::query()->orderBy('name')->get(),
             'departments' => Department::query()->with('parent')->orderBy('name')->get(),
@@ -149,7 +149,7 @@ class OrganizationController extends ApiController
     {
         $data['payroll_group_id'] ??= PayrollGroup::query()->orderBy('id')->value('id')
             ?? PayrollGroup::query()->create([
-                'organization_id' => app(TenantContext::class)->requireId(),
+                'bus_id' => app(TenantContext::class)->requireId(),
                 'name' => 'Default Monthly',
                 'code' => 'DEFAULT',
                 'frequency' => 'monthly',
@@ -186,7 +186,7 @@ class OrganizationController extends ApiController
     private function model(string $type): string
     {
         if (! isset(self::TYPES[$type])) {
-            abort(404, "Unknown organization resource [{$type}].");
+            abort(404, "Unknown business resource [{$type}].");
         }
 
         return self::TYPES[$type];
@@ -199,7 +199,7 @@ class OrganizationController extends ApiController
         return match ($type) {
             'legal-entities' => [
                 'name' => [$required, 'string', 'max:160'],
-                'code' => [$required, 'string', 'max:32', Rule::unique('legal_entities', 'code')->where('organization_id', app(TenantContext::class)->id())->ignore(request()->route('id'))],
+                'code' => [$required, 'string', 'max:32', Rule::unique('legal_entities', 'code')->where('bus_id', app(TenantContext::class)->id())->ignore(request()->route('id'))],
                 'tin' => ['nullable', 'string', 'max:32'],
                 'ssnit_employer_number' => ['nullable', 'string', 'max:32'],
                 'address' => ['nullable', 'string'],

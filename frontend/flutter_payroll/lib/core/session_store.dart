@@ -9,9 +9,9 @@ class SessionStore {
   static const _storage = FlutterSecureStorage();
 
   String? token;
-  int? organizationId;
+  int? businessId;
   Map<String, dynamic>? user;
-  List<int> organizationIds = const [];
+  List<int> businessIds = const [];
   List<String> permissions = const [];
   List<String> roles = const [];
 
@@ -21,8 +21,8 @@ class SessionStore {
 
   Future<void> load() async {
     token = await _storage.read(key: 'token');
-    final organization = await _storage.read(key: 'organization');
-    organizationId = organization == null ? null : int.tryParse(organization);
+    final business = await _storage.read(key: 'business');
+    businessId = business == null ? null : int.tryParse(business);
     final rawUser = await _storage.read(key: 'user');
     if (rawUser != null) {
       user = jsonDecode(rawUser) as Map<String, dynamic>;
@@ -30,14 +30,14 @@ class SessionStore {
     }
   }
 
-  Future<void> save({required String token, required Map<String, dynamic> user, required int organizationId}) async {
+  Future<void> save({required String token, required Map<String, dynamic> user, required int businessId}) async {
     this.token = token;
-    this.organizationId = organizationId;
+    this.businessId = businessId;
     this.user = user;
     _hydrate(user);
 
     await _storage.write(key: 'token', value: token);
-    await _storage.write(key: 'organization', value: '$organizationId');
+    await _storage.write(key: 'business', value: '$businessId');
     await _storage.write(key: 'user', value: jsonEncode(user));
   }
 
@@ -49,9 +49,9 @@ class SessionStore {
 
   Future<void> clear() async {
     token = null;
-    organizationId = null;
+    businessId = null;
     user = null;
-    organizationIds = const [];
+    businessIds = const [];
     permissions = const [];
     roles = const [];
     await _storage.deleteAll();
@@ -63,8 +63,8 @@ class SessionStore {
         .map((role) => (role as Map<String, dynamic>)['slug']?.toString() ?? '')
         .where((slug) => slug.isNotEmpty)
         .toList();
-    organizationIds = (user['organizations'] as List<dynamic>? ?? []).map((value) => int.tryParse(value.toString()) ?? 0).toList();
-    organizationId ??= int.tryParse(user['organization_id']?.toString() ?? '');
+    businessIds = (user['businesses'] as List<dynamic>? ?? []).map((value) => int.tryParse(value.toString()) ?? 0).toList();
+    businessId ??= int.tryParse(user['bus_id']?.toString() ?? '');
   }
 
   String get displayName => user?['name']?.toString() ?? 'Employee';

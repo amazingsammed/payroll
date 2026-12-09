@@ -44,7 +44,7 @@ posting remains a separate authorized action.
 - Department/branch/grade/project/cost centre/leave type/component/period code resolution.
 - Numeric and hour bounds.
 - Balanced journal references.
-- Imported journal account codes must resolve within the organization.
+- Imported journal account codes must resolve within the business.
 
 ## Export workflow
 

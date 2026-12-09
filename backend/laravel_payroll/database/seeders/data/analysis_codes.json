@@ -75,7 +75,7 @@
   {
     "code": "department",
     "name": "Department",
-    "description": "Mirrors the organization departments for form dropdowns.",
+    "description": "Mirrors the business departments for form dropdowns.",
     "dimensions": [
       { "code": "FIN", "name": "Finance" },
       { "code": "OPS", "name": "Operations" },
@@ -86,7 +86,7 @@
   {
     "code": "branch",
     "name": "Branch",
-    "description": "Mirrors the organization branches for form dropdowns.",
+    "description": "Mirrors the business branches for form dropdowns.",
     "dimensions": [
       { "code": "ACC", "name": "Accra Head Office" },
       { "code": "KUM", "name": "Kumasi Branch" }

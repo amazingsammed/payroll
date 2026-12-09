@@ -14,7 +14,7 @@ export async function GET() {
     headers: {
       Accept: "application/json",
       Authorization: `Bearer ${token}`,
-      "X-Organization-Id": store.get("payroll_org")?.value ?? "",
+      "X-Business-Id": store.get("payroll_business")?.value ?? "",
     },
     cache: "no-store",
   });

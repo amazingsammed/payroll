@@ -39,7 +39,7 @@ export default function PayrollPage() {
 
   useEffect(load, [page]);
   useEffect(() => {
-    Promise.all([apiData<Meta>("/organization/meta"), apiData<{ id: number; code: string; name: string }[]>("/statutory/rule-sets").catch(() => [])])
+    Promise.all([apiData<Meta>("/business/meta"), apiData<{ id: number; code: string; name: string }[]>("/statutory/rule-sets").catch(() => [])])
       .then(([metaData, ruleSets]) => setMeta({ ...metaData, statutory_rule_sets: ruleSets }))
       .catch(() => undefined);
   }, []);

@@ -9,7 +9,7 @@ import { useEffect, useState } from "react";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 
 type Meta = {
-  organization: { id: number; name: string; code: string; base_currency: string; country_code: string; timezone: string; status: string };
+  business: { id: number; name: string; code: string; base_currency: string; country_code: string; timezone: string; status: string };
   legal_entities: { id: number; name: string; code: string; tin?: string; currency: string; status: string }[];
   branches: { id: number; name: string; code: string; city?: string; region?: string; is_head_office: boolean }[];
   departments: { id: number; name: string; code: string; branch_id?: number }[];
@@ -17,14 +17,14 @@ type Meta = {
   payroll_groups: { id: number; name: string; code: string; frequency: string; currency: string; status: string }[];
 };
 
-export default function OrganizationPage() {
+export default function BusinessPage() {
   const [meta, setMeta] = useState<Meta | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [modal, setModal] = useState<"branch" | "department" | null>(null);
   const [saving, setSaving] = useState(false);
 
   function load() {
-    apiData<Meta>("/organization/meta").then(setMeta).catch((exception) => setError(exception.message));
+    apiData<Meta>("/business/meta").then(setMeta).catch((exception) => setError(exception.message));
   }
 
   useEffect(load, []);
@@ -34,7 +34,7 @@ export default function OrganizationPage() {
     setSaving(true);
     const data = new FormData(event.currentTarget);
     try {
-      await api("/organization/branches", { method: "POST", body: JSON.stringify({ name: data.get("name"), code: data.get("code"), city: data.get("city"), region: data.get("region") }) });
+      await api("/business/branches", { method: "POST", body: JSON.stringify({ name: data.get("name"), code: data.get("code"), city: data.get("city"), region: data.get("region") }) });
       setModal(null);
       load();
     } catch (exception) {
@@ -49,7 +49,7 @@ export default function OrganizationPage() {
     setSaving(true);
     const data = new FormData(event.currentTarget);
     try {
-      await api("/organization/departments", {
+      await api("/business/departments", {
         method: "POST",
         body: JSON.stringify({ name: data.get("name"), code: data.get("code"), branch_id: data.get("branch_id") || null }),
       });
@@ -62,13 +62,13 @@ export default function OrganizationPage() {
     }
   }
 
-  if (!meta) return error ? <ErrorBanner message={error} /> : <Loading label="Loading organization" />;
+  if (!meta) return error ? <ErrorBanner message={error} /> : <Loading label="Loading business" />;
 
   return (
     <div>
       <PageHeader
         eyebrow="System administration"
-        title="Organization management"
+        title="Business management"
         description="Legal entities, branches, departments, cost centres and payroll groups define the statutory and analytic structure of the tenant."
         actions={
           <div className="flex gap-2">
@@ -80,7 +80,7 @@ export default function OrganizationPage() {
 
       {error ? <div className="mb-4"><ErrorBanner message={error} /></div> : null}
 
-      <Panel title={meta.organization.name} subtitle={`${meta.organization.code} · ${meta.organization.country_code} · ${meta.organization.base_currency} · ${meta.organization.timezone}`}>
+      <Panel title={meta.business.name} subtitle={`${meta.business.code} · ${meta.business.country_code} · ${meta.business.base_currency} · ${meta.business.timezone}`}>
         <div className="grid gap-4 p-5 sm:grid-cols-2 lg:grid-cols-4">
           {[
             ["Legal entities", meta.legal_entities.length],

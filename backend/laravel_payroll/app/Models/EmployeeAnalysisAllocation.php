@@ -2,11 +2,11 @@
 
 namespace App\Models;
 
-use App\Models\Concerns\BelongsToOrganization;
+use App\Models\Concerns\BelongsToBusiness;
 
 class EmployeeAnalysisAllocation extends BaseModel
 {
-    use BelongsToOrganization;
+    use BelongsToBusiness;
 
     public function dimension()
     {

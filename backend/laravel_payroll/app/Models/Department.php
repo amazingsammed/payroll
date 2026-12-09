@@ -3,15 +3,15 @@
 namespace App\Models;
 
 use App\Models\Concerns\Auditable;
-use App\Models\Concerns\BelongsToOrganization;
+use App\Models\Concerns\BelongsToBusiness;
 
 class Department extends BaseModel
 {
-    use Auditable, BelongsToOrganization;
+    use Auditable, BelongsToBusiness;
 
-    public function organization()
+    public function business()
     {
-        return $this->belongsTo(Organization::class);
+        return $this->belongsTo(Business::class, 'bus_id');
     }
 
     public function branch()

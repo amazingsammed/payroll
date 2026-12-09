@@ -93,7 +93,7 @@ export default function DocumentationPage() {
           </h1>
           <p className="mt-4 max-w-2xl text-[15px] leading-relaxed text-slate-600">
             Start with the tour, follow the payroll cycle, and use the module sections when you need the detail. Each area follows the
-            active organization and your role permissions.
+            active business and your role permissions.
           </p>
           <div className="mt-6 flex flex-wrap gap-2">
             {["Getting started", "Payroll cycle", "Statutory", "Reports", "FAQ"].map((label) => {
@@ -148,18 +148,18 @@ export default function DocumentationPage() {
             <Section
               id="getting-started"
               title="Getting started"
-              intro="Your administrator creates the account and assigns the organizations and roles you can use. From there, a first payroll takes four steps."
+              intro="Your administrator creates the account and assigns the businesses and roles you can use. From there, a first payroll takes four steps."
             >
               <Steps
                 items={[
-                  "Sign in with the account you were given, then choose the organization you are working in. Every screen is scoped to that organization.",
+                  "Sign in with the account you were given, then choose the business you are working in. Every screen is scoped to that business.",
                   "Add employees, compensation and payment details, or import them from a CSV template. Check contracts and statutory categories as you go.",
                   "Review the statutory rules for the period. PAYE bands and SSNIT tiers are effective-dated, so confirm the version that applies.",
                   "Create the first payroll run, calculate it, review the figures and move it through approval. Posting writes the ledger entry.",
                 ]}
               />
-              <Callout title="A note on organizations">
-                The organization selector sits in the workspace header. Switching organizations changes the records, reports and
+              <Callout title="A note on businesses">
+                The business selector sits in the workspace header. Switching businesses changes the records, reports and
                 permissions you see; it never changes the data itself.
               </Callout>
             </Section>
@@ -308,7 +308,7 @@ export default function DocumentationPage() {
             >
               <ul className="space-y-2">
                 {[
-                  "Create a run for a period and organization, then include the employees it covers.",
+                  "Create a run for a period and business, then include the employees it covers.",
                   "Calculation produces gross pay, statutory contributions, deductions and net pay per employee.",
                   "The review screen compares the run with the previous period and highlights variances.",
                   "Approval locks the figures. Posting writes balanced entries to the ledger.",
@@ -424,11 +424,11 @@ export default function DocumentationPage() {
             <Section
               id="reports"
               title="Reports"
-              intro="Six views cover the period from the individual payslip to the trial balance. Every report follows the active organization, the period and your permissions."
+              intro="Six views cover the period from the individual payslip to the trial balance. Every report follows the active business, the period and your permissions."
             >
               <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
                 {[
-                  ["Payroll register", "Every payslip in the period, by organization and department."],
+                  ["Payroll register", "Every payslip in the period, by business and department."],
                   ["Statutory returns", "PAYE and SSNIT contributions ready to file."],
                   ["Employee cost", "Gross pay, employer contributions and headcount by period."],
                   ["Trial balance", "Debits and credits per account after posting."],
@@ -463,9 +463,9 @@ export default function DocumentationPage() {
               <ul className="space-y-2">
                 {[
                   "Viewing, creating, updating and deleting are separate permissions.",
-                  "Scopes limit a permission to the organization or records a role should reach.",
+                  "Scopes limit a permission to the business or records a role should reach.",
                   "Navigation only shows modules a user may use.",
-                  "Users are linked to the organizations they can open.",
+                  "Users are linked to the businesses they can open.",
                   "Administrators assign roles and can revoke access without touching payroll data.",
                 ].map((item) => (
                   <li key={item} className="flex items-start gap-2.5">
@@ -491,16 +491,16 @@ export default function DocumentationPage() {
             <Section
               id="faq"
               title="Frequently asked questions"
-              intro="Quick answers about accounts, organizations and the way the system fits together."
+              intro="Quick answers about accounts, businesses and the way the system fits together."
             >
               <div className="space-y-2.5">
                 {[
-                  ["Do we need to install anything?", "No. The workspace runs in a modern browser. Sign in and choose an organization."],
-                  ["Can one account see several organizations?", "Yes, if your administrator links them. The organization selector switches the whole workspace."],
+                  ["Do we need to install anything?", "No. The workspace runs in a modern browser. Sign in and choose an business."],
+                  ["Can one account see several businesses?", "Yes, if your administrator links them. The business selector switches the whole workspace."],
                   ["Is payroll posted to accounting?", "Yes. Posting a run writes balanced double-entry lines, which then appear in the trial balance."],
                   ["Can we change a posted run?", "Reverse it with a reason and create a corrected run. The original stays in the audit trail."],
                   ["Does it handle Ghanaian statutory rules?", "Yes. PAYE and SSNIT are effective-dated rules, and returns are generated from approved runs."],
-                  ["Who creates accounts?", "Your business administrator. They assign roles and organizations to each user."],
+                  ["Who creates accounts?", "Your business administrator. They assign roles and businesses to each user."],
                 ].map(([question, answer]) => (
                   <details key={question} className="group rounded-xl border border-slate-200 bg-white px-4 py-1">
                     <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-3 text-[13px] font-semibold text-slate-900 [&::-webkit-details-marker]:hidden">
@@ -522,7 +522,7 @@ export default function DocumentationPage() {
                 {[
                   [
                     "An employee is missing from a run",
-                    "Confirm the employee is active, belongs to the organization you are working in and has an effective compensation record for the period.",
+                    "Confirm the employee is active, belongs to the business you are working in and has an effective compensation record for the period.",
                   ],
                   [
                     "A statutory figure looks wrong",
@@ -534,7 +534,7 @@ export default function DocumentationPage() {
                   ],
                   [
                     "A report is empty",
-                    "Reports follow the active organization and period. Switch to the right organization and widen the date range.",
+                    "Reports follow the active business and period. Switch to the right business and widen the date range.",
                   ],
                   [
                     "An import is rejected",
@@ -555,7 +555,7 @@ export default function DocumentationPage() {
                   </span>
                   <div>
                     <p className="text-[13px] font-semibold text-slate-900">Still stuck?</p>
-                    <p className="text-[12px] text-slate-500">Your administrator can check roles, organization access and the audit trail.</p>
+                    <p className="text-[12px] text-slate-500">Your administrator can check roles, business access and the audit trail.</p>
                   </div>
                 </div>
                 <Link

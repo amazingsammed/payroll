@@ -5,8 +5,8 @@ namespace Database\Seeders;
 use App\Models\AnalysisCode;
 use App\Models\AnalysisCodeDimension;
 use App\Models\Branch;
+use App\Models\Business;
 use App\Models\Department;
-use App\Models\Organization;
 use Database\Seeders\Concerns\LoadsSeedData;
 use Illuminate\Database\Seeder;
 
@@ -16,11 +16,11 @@ class AnalysisCodeSeeder extends Seeder
 
     public function run(): void
     {
-        $org = Organization::query()->orderBy('id')->firstOrFail();
+        $org = Business::query()->orderBy('id')->firstOrFail();
 
         foreach ($this->loadSeedData('analysis_codes.json') as $row) {
             $code = AnalysisCode::query()->updateOrCreate(
-                ['organization_id' => $org->id, 'code' => $row['code']],
+                ['bus_id' => $org->id, 'code' => $row['code']],
                 [
                     'name' => $row['name'],
                     'description' => $row['description'] ?? null,
@@ -32,7 +32,7 @@ class AnalysisCodeSeeder extends Seeder
                 AnalysisCodeDimension::query()->updateOrCreate(
                     ['analysis_code_id' => $code->id, 'code' => $dimension['code']],
                     [
-                        'organization_id' => $org->id,
+                        'bus_id' => $org->id,
                         'name' => $dimension['name'],
                         'sort_order' => $dimension['sort_order'] ?? $index,
                         'is_active' => $dimension['is_active'] ?? true,
@@ -44,15 +44,15 @@ class AnalysisCodeSeeder extends Seeder
     }
 
     /**
-     * Link mirrored dropdown values back to their organization records.
+     * Link mirrored dropdown values back to their business records.
      *
      * @return array<string, int>|null
      */
-    private function metadataFor(Organization $org, string $code, string $valueCode): ?array
+    private function metadataFor(Business $org, string $code, string $valueCode): ?array
     {
         if ($code === 'department') {
             $department = Department::query()
-                ->where('organization_id', $org->id)
+                ->where('bus_id', $org->id)
                 ->where('code', $valueCode)
                 ->first();
 
@@ -61,7 +61,7 @@ class AnalysisCodeSeeder extends Seeder
 
         if ($code === 'branch') {
             $branch = Branch::query()
-                ->where('organization_id', $org->id)
+                ->where('bus_id', $org->id)
                 ->where('code', $valueCode)
                 ->first();
 

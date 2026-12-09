@@ -7,6 +7,7 @@ use App\Models\AccountingPeriod;
 use App\Models\AnalysisDimension;
 use App\Models\AnalysisDimensionValue;
 use App\Models\Branch;
+use App\Models\Business;
 use App\Models\BusinessUnit;
 use App\Models\CostCentre;
 use App\Models\DeductionType;
@@ -21,7 +22,6 @@ use App\Models\EmployeeSalaryHistory;
 use App\Models\JobGrade;
 use App\Models\LeaveType;
 use App\Models\LegalEntity;
-use App\Models\Organization;
 use App\Models\PayrollGroup;
 use App\Models\PayrollPeriod;
 use App\Models\PayrollRun;
@@ -53,23 +53,23 @@ class PayrollDemoSeeder extends Seeder
             RoleSeeder::class,
         ]);
 
-        $org = Organization::query()->where('code', 'SammedPay')->firstOrFail();
-        $entity = LegalEntity::query()->where('organization_id', $org->id)->where('code', 'ACME')->firstOrFail();
+        $org = Business::query()->where('code', 'SammedPay')->firstOrFail();
+        $entity = LegalEntity::query()->where('bus_id', $org->id)->where('code', 'ACME')->firstOrFail();
 
-        $accra = Branch::query()->where('organization_id', $org->id)->where('code', 'ACC')->firstOrFail();
-        $kumasi = Branch::query()->where('organization_id', $org->id)->where('code', 'KUM')->firstOrFail();
-        $finance = Department::query()->where('organization_id', $org->id)->where('code', 'FIN')->firstOrFail();
-        $operations = Department::query()->where('organization_id', $org->id)->where('code', 'OPS')->firstOrFail();
-        $humanResources = Department::query()->where('organization_id', $org->id)->where('code', 'HR')->firstOrFail();
-        $sales = Department::query()->where('organization_id', $org->id)->where('code', 'SAL')->firstOrFail();
-        $ccFinance = CostCentre::query()->where('organization_id', $org->id)->where('code', 'CC-FIN')->firstOrFail();
-        $ccOperations = CostCentre::query()->where('organization_id', $org->id)->where('code', 'CC-OPS')->firstOrFail();
-        $ccHumanResources = CostCentre::query()->where('organization_id', $org->id)->where('code', 'CC-HR')->firstOrFail();
-        $ccSales = CostCentre::query()->where('organization_id', $org->id)->where('code', 'CC-SAL')->firstOrFail();
-        $residential = BusinessUnit::query()->where('organization_id', $org->id)->where('code', 'RES')->firstOrFail();
-        $commercial = BusinessUnit::query()->where('organization_id', $org->id)->where('code', 'COM')->firstOrFail();
-        $projectA = Project::query()->where('organization_id', $org->id)->where('code', 'PRJ-001')->firstOrFail();
-        $projectB = Project::query()->where('organization_id', $org->id)->where('code', 'PRJ-002')->firstOrFail();
+        $accra = Branch::query()->where('bus_id', $org->id)->where('code', 'ACC')->firstOrFail();
+        $kumasi = Branch::query()->where('bus_id', $org->id)->where('code', 'KUM')->firstOrFail();
+        $finance = Department::query()->where('bus_id', $org->id)->where('code', 'FIN')->firstOrFail();
+        $operations = Department::query()->where('bus_id', $org->id)->where('code', 'OPS')->firstOrFail();
+        $humanResources = Department::query()->where('bus_id', $org->id)->where('code', 'HR')->firstOrFail();
+        $sales = Department::query()->where('bus_id', $org->id)->where('code', 'SAL')->firstOrFail();
+        $ccFinance = CostCentre::query()->where('bus_id', $org->id)->where('code', 'CC-FIN')->firstOrFail();
+        $ccOperations = CostCentre::query()->where('bus_id', $org->id)->where('code', 'CC-OPS')->firstOrFail();
+        $ccHumanResources = CostCentre::query()->where('bus_id', $org->id)->where('code', 'CC-HR')->firstOrFail();
+        $ccSales = CostCentre::query()->where('bus_id', $org->id)->where('code', 'CC-SAL')->firstOrFail();
+        $residential = BusinessUnit::query()->where('bus_id', $org->id)->where('code', 'RES')->firstOrFail();
+        $commercial = BusinessUnit::query()->where('bus_id', $org->id)->where('code', 'COM')->firstOrFail();
+        $projectA = Project::query()->where('bus_id', $org->id)->where('code', 'PRJ-001')->firstOrFail();
+        $projectB = Project::query()->where('bus_id', $org->id)->where('code', 'PRJ-002')->firstOrFail();
 
         $this->seedAccounts($org);
         $this->seedAnalysisDimensions(
@@ -82,26 +82,26 @@ class PayrollDemoSeeder extends Seeder
         );
 
         $accountingPeriod = AccountingPeriod::query()->updateOrCreate(
-            ['organization_id' => $org->id, 'code' => '2026-12'],
+            ['bus_id' => $org->id, 'code' => '2026-12'],
             ['legal_entity_id' => $entity->id, 'name' => 'December 2026', 'start_date' => '2026-12-01', 'end_date' => '2026-12-31', 'status' => 'open']
         );
         AccountingPeriod::query()->updateOrCreate(
-            ['organization_id' => $org->id, 'code' => '2026-11'],
+            ['bus_id' => $org->id, 'code' => '2026-11'],
             ['legal_entity_id' => $entity->id, 'name' => 'November 2026', 'start_date' => '2026-11-01', 'end_date' => '2026-11-30', 'status' => 'open']
         );
 
         $group = PayrollGroup::query()->updateOrCreate(
-            ['organization_id' => $org->id, 'code' => 'MONTHLY'],
+            ['bus_id' => $org->id, 'code' => 'MONTHLY'],
             ['legal_entity_id' => $entity->id, 'branch_id' => $accra->id, 'name' => 'Monthly Staff', 'frequency' => 'monthly', 'currency' => 'GHS', 'payment_day' => 28, 'employee_selection_rule' => 'all', 'status' => 'active']
         );
 
         $period = PayrollPeriod::query()->updateOrCreate(
-            ['organization_id' => $org->id, 'payroll_group_id' => $group->id, 'code' => '2026-12'],
+            ['bus_id' => $org->id, 'payroll_group_id' => $group->id, 'code' => '2026-12'],
             ['accounting_period_id' => $accountingPeriod->id, 'name' => 'December 2026', 'start_date' => '2026-12-01', 'end_date' => '2026-12-31', 'payment_date' => '2026-12-28', 'status' => 'open', 'working_days' => 23, 'settings' => ['pay_frequency' => 'monthly']]
         );
         PayrollPeriod::query()->updateOrCreate(
-            ['organization_id' => $org->id, 'payroll_group_id' => $group->id, 'code' => '2026-11'],
-            ['accounting_period_id' => AccountingPeriod::query()->where('organization_id', $org->id)->where('code', '2026-11')->value('id'), 'name' => 'November 2026', 'start_date' => '2026-11-01', 'end_date' => '2026-11-30', 'payment_date' => '2026-11-27', 'status' => 'closed', 'working_days' => 21, 'settings' => ['pay_frequency' => 'monthly']]
+            ['bus_id' => $org->id, 'payroll_group_id' => $group->id, 'code' => '2026-11'],
+            ['accounting_period_id' => AccountingPeriod::query()->where('bus_id', $org->id)->where('code', '2026-11')->value('id'), 'name' => 'November 2026', 'start_date' => '2026-11-01', 'end_date' => '2026-11-30', 'payment_date' => '2026-11-27', 'status' => 'closed', 'working_days' => 21, 'settings' => ['pay_frequency' => 'monthly']]
         );
 
         $this->seedCompensation(
@@ -117,7 +117,7 @@ class PayrollDemoSeeder extends Seeder
         $this->call(UserSeeder::class);
     }
 
-    private function seedAccounts(Organization $org): void
+    private function seedAccounts(Business $org): void
     {
         $accounts = [
             ['1000', 'Assets', 'asset', 'debit', true, null],
@@ -154,13 +154,13 @@ class PayrollDemoSeeder extends Seeder
         $byCode = [];
         foreach ($accounts as [$code, $name, $type, $normal, $isGroup, $parentCode]) {
             $byCode[$code] = Account::query()->updateOrCreate(
-                ['organization_id' => $org->id, 'code' => $code],
+                ['bus_id' => $org->id, 'code' => $code],
                 ['name' => $name, 'type' => $type, 'normal_balance' => $normal, 'is_group' => $isGroup, 'parent_id' => $parentCode ? ($byCode[$parentCode]->id ?? null) : null, 'currency' => 'GHS', 'is_active' => true]
             );
         }
     }
 
-    private function seedAnalysisDimensions(Organization $org, array $branches, array $departments, array $costCentres, array $units, array $projects): void
+    private function seedAnalysisDimensions(Business $org, array $branches, array $departments, array $costCentres, array $units, array $projects): void
     {
         $dimensions = [
             [1, 'AN01', 'Legal Entity', 'legal_entity', 'ACME', 'Sammed Tech'],
@@ -177,14 +177,14 @@ class PayrollDemoSeeder extends Seeder
 
         foreach ($dimensions as [$slot, $code, $name, $type, $valueCode, $valueName]) {
             $dimension = AnalysisDimension::query()->updateOrCreate(
-                ['organization_id' => $org->id, 'slot_number' => $slot],
+                ['bus_id' => $org->id, 'slot_number' => $slot],
                 ['code' => $code, 'name' => $name, 'dimension_type' => $type, 'is_active' => true, 'is_required' => false, 'sort_order' => $slot]
             );
 
             if ($valueCode) {
                 AnalysisDimensionValue::query()->updateOrCreate(
                     ['analysis_dimension_id' => $dimension->id, 'code' => $valueCode],
-                    ['organization_id' => $org->id, 'name' => $valueName, 'is_active' => true]
+                    ['bus_id' => $org->id, 'name' => $valueName, 'is_active' => true]
                 );
             }
 
@@ -192,7 +192,7 @@ class PayrollDemoSeeder extends Seeder
                 foreach ($branches as $branch) {
                     AnalysisDimensionValue::query()->updateOrCreate(
                         ['analysis_dimension_id' => $dimension->id, 'code' => $branch->code],
-                        ['organization_id' => $org->id, 'name' => $branch->name, 'is_active' => true]
+                        ['bus_id' => $org->id, 'name' => $branch->name, 'is_active' => true]
                     );
                 }
             }
@@ -201,7 +201,7 @@ class PayrollDemoSeeder extends Seeder
                 foreach ($departments as $department) {
                     AnalysisDimensionValue::query()->updateOrCreate(
                         ['analysis_dimension_id' => $dimension->id, 'code' => $department->code],
-                        ['organization_id' => $org->id, 'name' => $department->name, 'is_active' => true]
+                        ['bus_id' => $org->id, 'name' => $department->name, 'is_active' => true]
                     );
                 }
             }
@@ -210,7 +210,7 @@ class PayrollDemoSeeder extends Seeder
                 foreach ($costCentres as $costCentre) {
                     AnalysisDimensionValue::query()->updateOrCreate(
                         ['analysis_dimension_id' => $dimension->id, 'code' => $costCentre->code],
-                        ['organization_id' => $org->id, 'name' => $costCentre->name, 'is_active' => true]
+                        ['bus_id' => $org->id, 'name' => $costCentre->name, 'is_active' => true]
                     );
                 }
             }
@@ -219,7 +219,7 @@ class PayrollDemoSeeder extends Seeder
                 foreach ($units as $unit) {
                     AnalysisDimensionValue::query()->updateOrCreate(
                         ['analysis_dimension_id' => $dimension->id, 'code' => $unit->code],
-                        ['organization_id' => $org->id, 'name' => $unit->name, 'is_active' => true]
+                        ['bus_id' => $org->id, 'name' => $unit->name, 'is_active' => true]
                     );
                 }
             }
@@ -228,7 +228,7 @@ class PayrollDemoSeeder extends Seeder
                 foreach ($projects as $project) {
                     AnalysisDimensionValue::query()->updateOrCreate(
                         ['analysis_dimension_id' => $dimension->id, 'code' => $project->code],
-                        ['organization_id' => $org->id, 'name' => $project->name, 'is_active' => true]
+                        ['bus_id' => $org->id, 'name' => $project->name, 'is_active' => true]
                     );
                 }
             }
@@ -237,14 +237,14 @@ class PayrollDemoSeeder extends Seeder
                 foreach ([['MGMT', 'Management Staff'], ['SUPPORT', 'Support Staff']] as [$codeValue, $nameValue]) {
                     AnalysisDimensionValue::query()->updateOrCreate(
                         ['analysis_dimension_id' => $dimension->id, 'code' => $codeValue],
-                        ['organization_id' => $org->id, 'name' => $nameValue, 'is_active' => true]
+                        ['bus_id' => $org->id, 'name' => $nameValue, 'is_active' => true]
                     );
                 }
             }
         }
     }
 
-    private function seedCompensation(Organization $org, PayrollGroup $group, PayrollPeriod $period, array $departments, array $branches, array $costCentres, array $units): void
+    private function seedCompensation(Business $org, PayrollGroup $group, PayrollPeriod $period, array $departments, array $branches, array $costCentres, array $units): void
     {
         $grades = [
             ['A1', 'Grade A1 - Support', 1800, 3200, 2500],
@@ -257,7 +257,7 @@ class PayrollDemoSeeder extends Seeder
         $gradeModels = [];
         foreach ($grades as [$code, $name, $min, $max, $mid]) {
             $grade = JobGrade::query()->updateOrCreate(
-                ['organization_id' => $org->id, 'code' => $code],
+                ['bus_id' => $org->id, 'code' => $code],
                 ['name' => $name, 'min_salary' => $min, 'max_salary' => $max, 'midpoint_salary' => $mid, 'currency' => 'GHS', 'salary_frequency' => 'monthly', 'effective_from' => '2026-01-01', 'status' => 'active', 'employee_categories' => ['junior', 'senior']]
             );
             $gradeModels[$code] = $grade;
@@ -265,13 +265,13 @@ class PayrollDemoSeeder extends Seeder
             for ($step = 1; $step <= 5; $step++) {
                 SalaryStep::query()->updateOrCreate(
                     ['job_grade_id' => $grade->id, 'step_number' => $step, 'effective_from' => Carbon::parse('2026-01-01')],
-                    ['organization_id' => $org->id, 'code' => $code.'-S'.$step, 'name' => 'Step '.$step, 'basic_salary' => $min + (($max - $min) / 4) * ($step - 1), 'currency' => 'GHS', 'is_active' => true]
+                    ['bus_id' => $org->id, 'code' => $code.'-S'.$step, 'name' => 'Step '.$step, 'basic_salary' => $min + (($max - $min) / 4) * ($step - 1), 'currency' => 'GHS', 'is_active' => true]
                 );
             }
         }
 
         $salaryGradeModels = SalaryGrade::query()
-            ->where('organization_id', $org->id)
+            ->where('bus_id', $org->id)
             ->get()
             ->keyBy('code');
 
@@ -290,7 +290,7 @@ class PayrollDemoSeeder extends Seeder
         $positionModels = [];
         foreach ($positions as [$code, $title, $departmentId, $gradeCode]) {
             $positionModels[$code] = Position::query()->updateOrCreate(
-                ['organization_id' => $org->id, 'code' => $code],
+                ['bus_id' => $org->id, 'code' => $code],
                 ['title' => $title, 'department_id' => $departmentId, 'approved_headcount' => 5, 'status' => 'active']
             );
         }
@@ -310,9 +310,9 @@ class PayrollDemoSeeder extends Seeder
 
         $earningModels = [];
         foreach ($earningTypes as [$code, $name, $method, $amount, $pct, $taxable, $pensionable, $basic, $gross, $overtime, $bonus, $accountCode]) {
-            $account = Account::query()->where('organization_id', $org->id)->where('code', $accountCode)->first();
+            $account = Account::query()->where('bus_id', $org->id)->where('code', $accountCode)->first();
             $earningModels[$code] = EarningType::query()->updateOrCreate(
-                ['organization_id' => $org->id, 'code' => $code],
+                ['bus_id' => $org->id, 'code' => $code],
                 [
                     'name' => $name,
                     'calculation_method' => $method,
@@ -342,9 +342,9 @@ class PayrollDemoSeeder extends Seeder
 
         $deductionModels = [];
         foreach ($deductionTypes as [$code, $name, $method, $amount, $pct, $max, $min, $priority, $statutory, $accountCode]) {
-            $account = Account::query()->where('organization_id', $org->id)->where('code', $accountCode)->first();
+            $account = Account::query()->where('bus_id', $org->id)->where('code', $accountCode)->first();
             $deductionModels[$code] = DeductionType::query()->updateOrCreate(
-                ['organization_id' => $org->id, 'code' => $code],
+                ['bus_id' => $org->id, 'code' => $code],
                 [
                     'name' => $name,
                     'calculation_method' => $method,
@@ -382,7 +382,7 @@ class PayrollDemoSeeder extends Seeder
             $costCentre = collect($costCentres)->firstWhere('department_id', $department->id) ?? $costCentres[0];
 
             $employee = Employee::query()->updateOrCreate(
-                ['organization_id' => $org->id, 'employee_number' => $number],
+                ['bus_id' => $org->id, 'employee_number' => $number],
                 [
                     'legal_entity_id' => $org->legalEntities()->value('id'),
                     'first_name' => $firstName,
@@ -434,7 +434,7 @@ class PayrollDemoSeeder extends Seeder
             EmployeeSalaryHistory::query()->updateOrCreate(
                 ['employee_id' => $employee->id, 'effective_from' => Carbon::parse('2026-01-01')],
                 [
-                    'organization_id' => $org->id,
+                    'bus_id' => $org->id,
                     'salary_grade_id' => $salaryGradeModels[$gradeCode]?->id,
                     'salary_step' => $step,
                     'job_grade_id' => $gradeModels[$gradeCode]->id,
@@ -450,32 +450,32 @@ class PayrollDemoSeeder extends Seeder
 
             EmployeeEarning::query()->updateOrCreate(
                 ['employee_id' => $employee->id, 'earning_type_id' => $earningModels['HOUSING']->id],
-                ['organization_id' => $org->id, 'percentage' => 10, 'effective_from' => '2026-01-01', 'is_active' => true, 'status' => 'approved']
+                ['bus_id' => $org->id, 'percentage' => 10, 'effective_from' => '2026-01-01', 'is_active' => true, 'status' => 'approved']
             );
             EmployeeEarning::query()->updateOrCreate(
                 ['employee_id' => $employee->id, 'earning_type_id' => $earningModels['TRANSPORT']->id],
-                ['organization_id' => $org->id, 'amount' => 300, 'effective_from' => '2026-01-01', 'is_active' => true, 'status' => 'approved']
+                ['bus_id' => $org->id, 'amount' => 300, 'effective_from' => '2026-01-01', 'is_active' => true, 'status' => 'approved']
             );
 
             EmployeeDeduction::query()->updateOrCreate(
                 ['employee_id' => $employee->id, 'deduction_type_id' => $deductionModels['UNION']->id],
-                ['organization_id' => $org->id, 'amount' => 50, 'start_date' => '2026-01-01', 'is_active' => true, 'status' => 'approved']
+                ['bus_id' => $org->id, 'amount' => 50, 'start_date' => '2026-01-01', 'is_active' => true, 'status' => 'approved']
             );
             if ($index % 2 === 0) {
                 EmployeeDeduction::query()->updateOrCreate(
                     ['employee_id' => $employee->id, 'deduction_type_id' => $deductionModels['PROVIDENT']->id],
-                    ['organization_id' => $org->id, 'percentage' => 2, 'start_date' => '2026-01-01', 'is_active' => true, 'status' => 'approved']
+                    ['bus_id' => $org->id, 'percentage' => 2, 'start_date' => '2026-01-01', 'is_active' => true, 'status' => 'approved']
                 );
             }
 
             $position = $positionModels[$positionCode];
             AnalysisDimensionValue::query()->updateOrCreate(
-                ['analysis_dimension_id' => AnalysisDimension::query()->where('organization_id', $org->id)->where('slot_number', 6)->value('id'), 'code' => $employee->employee_number],
-                ['organization_id' => $org->id, 'name' => $employee->full_name, 'is_active' => true]
+                ['analysis_dimension_id' => AnalysisDimension::query()->where('bus_id', $org->id)->where('slot_number', 6)->value('id'), 'code' => $employee->employee_number],
+                ['bus_id' => $org->id, 'name' => $employee->full_name, 'is_active' => true]
             );
             AnalysisDimensionValue::query()->updateOrCreate(
-                ['analysis_dimension_id' => AnalysisDimension::query()->where('organization_id', $org->id)->where('slot_number', 7)->value('id'), 'code' => $position->code],
-                ['organization_id' => $org->id, 'name' => $position->title, 'is_active' => true]
+                ['analysis_dimension_id' => AnalysisDimension::query()->where('bus_id', $org->id)->where('slot_number', 7)->value('id'), 'code' => $position->code],
+                ['bus_id' => $org->id, 'name' => $position->title, 'is_active' => true]
             );
         }
 
@@ -490,21 +490,21 @@ class PayrollDemoSeeder extends Seeder
 
         foreach ($leaveTypes as [$code, $name, $days, $paid, $gender]) {
             $leaveType = LeaveType::query()->updateOrCreate(
-                ['organization_id' => $org->id, 'code' => $code],
+                ['bus_id' => $org->id, 'code' => $code],
                 ['name' => $name, 'days_per_year' => $days, 'accrual_method' => 'annual', 'is_paid' => $paid, 'requires_approval' => true, 'gender_restriction' => $gender, 'is_active' => true]
             );
 
             foreach ($employeeModels as $employee) {
                 EmployeeLeaveBalance::query()->updateOrCreate(
                     ['employee_id' => $employee->id, 'leave_type_id' => $leaveType->id, 'year' => 2026],
-                    ['organization_id' => $org->id, 'entitled_days' => $days, 'accrued_days' => $days, 'used_days' => 0, 'balance_days' => $days]
+                    ['bus_id' => $org->id, 'entitled_days' => $days, 'accrued_days' => $days, 'used_days' => 0, 'balance_days' => $days]
                 );
             }
         }
 
         $loanEmployee = $employeeModels[4];
         EmployeeLoan::query()->updateOrCreate(
-            ['organization_id' => $org->id, 'loan_number' => 'LN-2026-0001'],
+            ['bus_id' => $org->id, 'loan_number' => 'LN-2026-0001'],
             [
                 'employee_id' => $loanEmployee->id,
                 'type' => 'staff_loan',
@@ -524,16 +524,16 @@ class PayrollDemoSeeder extends Seeder
         );
 
         Shift::query()->updateOrCreate(
-            ['organization_id' => $org->id, 'code' => 'DAY'],
+            ['bus_id' => $org->id, 'code' => 'DAY'],
             ['name' => 'Day Shift', 'start_time' => '08:00:00', 'end_time' => '17:00:00', 'break_minutes' => 60, 'is_night_shift' => false, 'days_of_week' => [1, 2, 3, 4, 5], 'is_active' => true]
         );
         Shift::query()->updateOrCreate(
-            ['organization_id' => $org->id, 'code' => 'NIGHT'],
+            ['bus_id' => $org->id, 'code' => 'NIGHT'],
             ['name' => 'Night Shift', 'start_time' => '20:00:00', 'end_time' => '05:00:00', 'break_minutes' => 30, 'is_night_shift' => true, 'days_of_week' => [1, 2, 3, 4, 5], 'is_active' => true]
         );
 
         PayrollRun::query()->updateOrCreate(
-            ['organization_id' => $org->id, 'payroll_group_id' => $group->id, 'payroll_period_id' => $period->id, 'run_number' => '2026-12-01'],
+            ['bus_id' => $org->id, 'payroll_group_id' => $group->id, 'payroll_period_id' => $period->id, 'run_number' => '2026-12-01'],
             ['type' => 'regular', 'status' => 'draft', 'notes' => 'December 2026 monthly payroll', 'statutory_rule_set_id' => null]
         );
     }

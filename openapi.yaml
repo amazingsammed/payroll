@@ -333,7 +333,7 @@ components:
         id: { type: integer }
         name: { type: string }
         email: { type: string, format: email }
-        organization_id: { type: integer }
+        bus_id: { type: integer }
         employee_id: { type: integer, nullable: true }
         roles:
           type: array

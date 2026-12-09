@@ -11,6 +11,6 @@ class Role extends BaseModel
 
     public function users()
     {
-        return $this->belongsToMany(User::class, 'role_user')->withPivot('organization_id');
+        return $this->belongsToMany(User::class, 'role_user')->withPivot('bus_id');
     }
 }

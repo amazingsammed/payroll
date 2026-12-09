@@ -60,7 +60,7 @@ export function SiteFooter() {
               </span>
             </Link>
             <p className="mt-4 text-sm leading-relaxed">
-              A multi-organization payroll, workforce and accounting workspace for businesses in Ghana. Collect time, run payroll and
+              A multi-business payroll, workforce and accounting workspace for businesses in Ghana. Collect time, run payroll and
               close the books in one place.
             </p>
             <ul className="mt-5 space-y-2 text-xs text-slate-500">
@@ -68,7 +68,7 @@ export function SiteFooter() {
                 <span className="h-1 w-1 rounded-full bg-emerald-400" /> Built for businesses in Ghana
               </li>
               <li className="flex items-center gap-2">
-                <span className="h-1 w-1 rounded-full bg-emerald-400" /> Role-based access and organization scoping
+                <span className="h-1 w-1 rounded-full bg-emerald-400" /> Role-based access and business scoping
               </li>
               <li className="flex items-center gap-2">
                 <span className="h-1 w-1 rounded-full bg-emerald-400" /> Payroll, statutory and ledger in one system

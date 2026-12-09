@@ -8,7 +8,7 @@ export const metadata: Metadata = {
     template: "%s · Sammedtech Payroll",
   },
   description:
-    "Sammedtech Payroll is a multi-organization payroll, workforce and accounting workspace for businesses in Ghana. Collect time, run payroll, file statutory returns and close the books in one system.",
+    "Sammedtech Payroll is a multi-business payroll, workforce and accounting workspace for businesses in Ghana. Collect time, run payroll, file statutory returns and close the books in one system.",
   openGraph: {
     title: "Sammedtech Payroll — Payroll, people and accounting",
     description: "Run payroll and keep the books in one workspace built for businesses in Ghana.",

@@ -3,7 +3,6 @@
 namespace App\Services\ImportExport;
 
 use App\Models\Account;
-use App\Models\AnalysisAssignment;
 use App\Models\AnalysisDimension;
 use App\Models\AnalysisDimensionValue;
 use App\Models\AttendanceRecord;
@@ -13,13 +12,9 @@ use App\Models\DeductionType;
 use App\Models\Department;
 use App\Models\EarningType;
 use App\Models\Employee;
-use App\Models\EmployeeDeduction;
-use App\Models\EmployeeEarning;
 use App\Models\EmployeeLeaveBalance;
 use App\Models\EmployeeLoan;
-use App\Models\EmployeeSalaryHistory;
 use App\Models\ImportBatch;
-use App\Models\ImportError;
 use App\Models\JobGrade;
 use App\Models\Journal;
 use App\Models\JournalLine;
@@ -86,6 +81,7 @@ class ImportService
             if ($header === null) {
                 $header = array_map(fn ($value) => trim((string) $value), $line);
                 $header[0] = preg_replace('/^\xEF\xBB\xBF/', '', $header[0]);
+
                 continue;
             }
             if (count($line) === 1 && trim((string) $line[0]) === '') {
@@ -128,7 +124,7 @@ class ImportService
         $seen = [];
 
         foreach ($normalised as $row) {
-            [$valid, $rowErrors] = $this->validateRow($batch->type, $row, $batch->organization_id, $seen);
+            [$valid, $rowErrors] = $this->validateRow($batch->type, $row, $batch->bus_id, $seen);
             if ($valid) {
                 $validRows[] = $row;
             } else {
@@ -171,7 +167,7 @@ class ImportService
             throw new \RuntimeException('Only validated import batches can be committed.');
         }
 
-        app(TenantContext::class)->set($batch->organization_id);
+        app(TenantContext::class)->set($batch->bus_id);
 
         $validatedPath = 'imports/'.$batch->id.'/validated.json';
         $rows = json_decode(Storage::disk('local')->get($validatedPath) ?: '[]', true);
@@ -286,7 +282,7 @@ class ImportService
 
     private function importRow(ImportBatch $batch, array $row): void
     {
-        $orgId = $batch->organization_id;
+        $orgId = $batch->bus_id;
         $userId = $batch->created_by;
 
         match ($batch->type) {
@@ -315,7 +311,7 @@ class ImportService
         $group = ! empty($row['payroll_group_code']) ? $this->lookup('payroll_groups', $orgId, $row['payroll_group_code']) : null;
 
         $employee = Employee::query()->create([
-            'organization_id' => $orgId,
+            'bus_id' => $orgId,
             'employee_number' => $row['employee_number'],
             'first_name' => $row['first_name'],
             'middle_name' => $row['middle_name'] ?? null,
@@ -344,7 +340,7 @@ class ImportService
 
         if (! empty($row['basic_salary'])) {
             $employee->salaryHistory()->create([
-                'organization_id' => $orgId,
+                'bus_id' => $orgId,
                 'job_grade_id' => $grade?->id,
                 'basic_salary' => $row['basic_salary'],
                 'effective_from' => $row['effective_from'] ?? $row['employment_date'],
@@ -360,7 +356,7 @@ class ImportService
         $grade = ! empty($row['job_grade_code']) ? $this->lookup('job_grades', $orgId, $row['job_grade_code']) : null;
 
         $employee->salaryHistory()->create([
-            'organization_id' => $orgId,
+            'bus_id' => $orgId,
             'job_grade_id' => $grade?->id ?? $employee->job_grade_id,
             'basic_salary' => $row['basic_salary'],
             'effective_from' => $row['effective_from'],
@@ -384,7 +380,7 @@ class ImportService
                 'clock_in' => $row['clock_in'] ?? null,
             ],
             [
-                'organization_id' => $orgId,
+                'bus_id' => $orgId,
                 'clock_out' => $row['clock_out'] ?? null,
                 'status' => $row['status'] ?? 'present',
                 'break_minutes' => $row['break_minutes'] ?? 0,
@@ -408,7 +404,7 @@ class ImportService
         EmployeeLeaveBalance::query()->updateOrCreate(
             ['employee_id' => $employee->id, 'leave_type_id' => $type->id, 'year' => (int) $row['year']],
             [
-                'organization_id' => $orgId,
+                'bus_id' => $orgId,
                 'entitled_days' => $entitled,
                 'accrued_days' => $entitled,
                 'used_days' => $used,
@@ -432,7 +428,7 @@ class ImportService
         }
 
         PayrollInput::query()->create([
-            'organization_id' => $orgId,
+            'bus_id' => $orgId,
             'payroll_period_id' => $period->id,
             'employee_id' => $employee->id,
             'component_type' => $componentType,
@@ -454,7 +450,7 @@ class ImportService
         $rate = (float) ($row['interest_rate'] ?? 0);
 
         EmployeeLoan::query()->create([
-            'organization_id' => $orgId,
+            'bus_id' => $orgId,
             'employee_id' => $employee->id,
             'loan_number' => $row['loan_number'] ?? 'LN-IMP-'.str_pad((string) $employee->id, 6, '0', STR_PAD_LEFT),
             'type' => $row['type'] ?? 'staff_loan',
@@ -475,7 +471,7 @@ class ImportService
 
     private function importTimesheets(ImportBatch $batch, array $rows): array
     {
-        $orgId = $batch->organization_id;
+        $orgId = $batch->bus_id;
         $groups = [];
 
         foreach ($rows as $row) {
@@ -506,7 +502,7 @@ class ImportService
                     }
 
                     $timesheet->fill([
-                        'organization_id' => $orgId,
+                        'bus_id' => $orgId,
                         'week_end' => Carbon::parse($group['week_start'])->endOfWeek(Carbon::SUNDAY)->toDateString(),
                         'status' => 'submitted',
                         'submitted_by' => $batch->created_by,
@@ -554,7 +550,7 @@ class ImportService
 
     private function importJournals(ImportBatch $batch, array $rows): array
     {
-        $orgId = $batch->organization_id;
+        $orgId = $batch->bus_id;
         $groups = collect($rows)->groupBy('reference');
         $imported = 0;
         $errors = [];
@@ -569,10 +565,10 @@ class ImportService
                         throw new \RuntimeException("Journal [{$reference}] does not balance ({$debit} debit vs {$credit} credit).");
                     }
 
-                    $dimensions = AnalysisDimension::query()->where('organization_id', $orgId)->get()->keyBy('slot_number');
+                    $dimensions = AnalysisDimension::query()->where('bus_id', $orgId)->get()->keyBy('slot_number');
 
                     $journal = Journal::query()->create([
-                        'organization_id' => $orgId,
+                        'bus_id' => $orgId,
                         'journal_number' => 'IMP-'.substr((string) $reference, 0, 40),
                         'type' => 'import',
                         'journal_date' => $lines->first()['journal_date'],
@@ -630,7 +626,7 @@ class ImportService
     private function employee(int $orgId, string $number): ?Employee
     {
         return $this->lookups['employee'][$orgId][$number] ??= Employee::query()
-            ->where('organization_id', $orgId)
+            ->where('bus_id', $orgId)
             ->where('employee_number', $number)
             ->first();
     }
@@ -638,7 +634,7 @@ class ImportService
     private function period(int $orgId, string $code): ?PayrollPeriod
     {
         return $this->lookups['period'][$orgId][$code] ??= PayrollPeriod::query()
-            ->where('organization_id', $orgId)
+            ->where('bus_id', $orgId)
             ->where('code', $code)
             ->first();
     }
@@ -668,7 +664,7 @@ class ImportService
         }
 
         return $this->lookups[$type][$orgId][$code] = $model::query()
-            ->where('organization_id', $orgId)
+            ->where('bus_id', $orgId)
             ->where('code', $code)
             ->first();
     }

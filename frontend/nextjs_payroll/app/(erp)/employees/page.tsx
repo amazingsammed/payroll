@@ -45,7 +45,7 @@ export default function EmployeesPage() {
   }, [load]);
 
   useEffect(() => {
-    apiData<Meta>("/organization/meta").then(setMeta).catch(() => undefined);
+    apiData<Meta>("/business/meta").then(setMeta).catch(() => undefined);
   }, []);
 
   return (

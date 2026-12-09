@@ -25,7 +25,7 @@ class CalculatePayrollRun implements ShouldQueue
     {
         $run = PayrollRun::query()->withoutGlobalScopes()->findOrFail($this->payrollRunId);
 
-        app(TenantContext::class)->set($run->organization_id);
+        app(TenantContext::class)->set($run->bus_id);
 
         if ($this->userId) {
             auth()->setUser(User::query()->withoutGlobalScopes()->find($this->userId));

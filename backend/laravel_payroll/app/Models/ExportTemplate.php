@@ -2,11 +2,11 @@
 
 namespace App\Models;
 
-use App\Models\Concerns\BelongsToOrganization;
+use App\Models\Concerns\BelongsToBusiness;
 
 class ExportTemplate extends BaseModel
 {
-    use BelongsToOrganization;
+    use BelongsToBusiness;
 
     protected function casts(): array
     {

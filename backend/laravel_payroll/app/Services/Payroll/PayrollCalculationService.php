@@ -333,7 +333,7 @@ class PayrollCalculationService
             ->get();
 
         $overtimeEarningType = EarningType::query()
-            ->where('organization_id', $run->organization_id)
+            ->where('bus_id', $run->bus_id)
             ->where('is_overtime', true)
             ->where('is_active', true)
             ->first();
@@ -787,7 +787,7 @@ class PayrollCalculationService
         ];
 
         $result = PayrollRunEmployee::query()->create([
-            'organization_id' => $run->organization_id,
+            'bus_id' => $run->bus_id,
             'payroll_run_id' => $run->id,
             'employee_id' => $employee->id,
             'basic_salary' => $monthlyBasic->toDecimal(),
@@ -1057,7 +1057,16 @@ class PayrollCalculationService
             $days += $this->workingDays($start, $end);
         }
 
-        return $days;
+        $timesheetDays = DB::table('timesheet_lines')
+            ->join('timesheets', 'timesheets.id', '=', 'timesheet_lines.timesheet_id')
+            ->where('timesheets.employee_id', $employee->id)
+            ->where('timesheets.status', 'approved')
+            ->where('timesheet_lines.day_type', 'unpaid_leave')
+            ->whereBetween('timesheet_lines.work_date', [$period->start_date->toDateString(), $period->end_date->toDateString()])
+            ->distinct()
+            ->count('timesheet_lines.work_date');
+
+        return $days + $timesheetDays;
     }
 
     private function absenceDays(Employee $employee, $period): int

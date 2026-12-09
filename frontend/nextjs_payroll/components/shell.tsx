@@ -33,7 +33,7 @@ import { initials } from "@/lib/format";
 import type { User } from "@/lib/types";
 import { cn } from "@/lib/ui";
 
-type Organization = { id: number; name: string; code: string; is_default: boolean };
+type Business = { id: number; name: string; code: string; is_default: boolean };
 
 type NavItem = { label: string; href: string; icon: typeof LayoutDashboard; permission?: string; anyOf?: string[] };
 
@@ -85,7 +85,7 @@ const navGroups: { label: string; items: NavItem[] }[] = [
     items: [
       { label: "Data Import & Export", href: "/data", icon: UploadCloud, anyOf: ["import.manage", "export.manage"] },
       { label: "Analysis Codes", href: "/analysis-codes", icon: ListTree, permission: "analysis.configure" },
-      { label: "Organization", href: "/settings/organization", icon: Building2, permission: "organization.manage" },
+      { label: "Business", href: "/settings/business", icon: Building2, permission: "business.manage" },
       { label: "Salary Grades", href: "/settings/compensation", icon: Wallet, permission: "payroll.configure" },
       { label: "Users & Roles", href: "/settings/users", icon: Settings, permission: "user.manage" },
     ],
@@ -96,16 +96,16 @@ export function Shell({ children }: { children: ReactNode }) {
   const router = useRouter();
   const pathname = usePathname();
   const [user, setUser] = useState<User | null>(null);
-  const [organizations, setOrganizations] = useState<Organization[]>([]);
+  const [businesses, setBusinesss] = useState<Business[]>([]);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [orgOpen, setOrgOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    Promise.all([apiData<User>("/auth/me"), apiData<Organization[]>("/auth/organizations")])
+    Promise.all([apiData<User>("/auth/me"), apiData<Business[]>("/auth/businesses")])
       .then(([profile, orgs]) => {
         setUser(profile);
-        setOrganizations(orgs);
+        setBusinesss(orgs);
       })
       .catch((exception) => {
         if (exception?.status === 401) {
@@ -116,8 +116,8 @@ export function Shell({ children }: { children: ReactNode }) {
       });
   }, [router]);
 
-  async function switchOrganization(id: number) {
-    await fetch("/api/switch-org", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ organization_id: id }) });
+  async function switchBusiness(id: number) {
+    await fetch("/api/switch-business", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ bus_id: id }) });
     window.location.reload();
   }
 
@@ -144,7 +144,7 @@ export function Shell({ children }: { children: ReactNode }) {
     return true;
   };
 
-  const currentOrganization = organizations.find((organization) => organization.id === user.organization_id) ?? organizations[0];
+  const currentBusiness = businesses.find((business) => business.id === user.bus_id) ?? businesses[0];
   const roleLabel = user.roles.map((role) => role.name).join(", ") || "Member";
 
   return (
@@ -235,22 +235,22 @@ export function Shell({ children }: { children: ReactNode }) {
                   className="flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-50"
                 >
                   <Building2 size={15} className="text-slate-400" />
-                  <span className="max-w-[180px] truncate">{currentOrganization?.name ?? "Organization"}</span>
+                  <span className="max-w-[180px] truncate">{currentBusiness?.name ?? "Business"}</span>
                   <ChevronDown size={14} className="text-slate-400" />
                 </button>
                 {orgOpen ? (
                   <div className="absolute left-0 mt-1 w-64 rounded-xl border border-slate-200 bg-white p-1.5 shadow-xl">
-                    {organizations.map((organization) => (
+                    {businesses.map((business) => (
                       <button
-                        key={organization.id}
-                        onClick={() => switchOrganization(organization.id)}
+                        key={business.id}
+                        onClick={() => switchBusiness(business.id)}
                         className={cn(
                           "flex w-full items-center justify-between rounded-lg px-3 py-2 text-left text-sm hover:bg-slate-50",
-                          organization.id === user.organization_id ? "font-semibold text-emerald-700" : "text-slate-700",
+                          business.id === user.bus_id ? "font-semibold text-emerald-700" : "text-slate-700",
                         )}
                       >
-                        <span>{organization.name}</span>
-                        <span className="text-[10px] uppercase tracking-wide text-slate-400">{organization.code}</span>
+                        <span>{business.name}</span>
+                        <span className="text-[10px] uppercase tracking-wide text-slate-400">{business.code}</span>
                       </button>
                     ))}
                   </div>

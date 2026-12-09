@@ -74,7 +74,7 @@ class JournalService
 
         return DB::transaction(function () use ($journal, $reason) {
             $reversal = Journal::query()->create([
-                'organization_id' => $journal->organization_id,
+                'bus_id' => $journal->bus_id,
                 'legal_entity_id' => $journal->legal_entity_id,
                 'accounting_period_id' => $journal->accounting_period_id,
                 'journal_number' => 'REV-'.$journal->journal_number,
@@ -130,16 +130,16 @@ class JournalService
     }
 
     /**
-     * Trial balance for an organization, optionally restricted to an accounting period.
+     * Trial balance for an business, optionally restricted to an accounting period.
      *
      * @return array<int, array<string, mixed>>
      */
-    public function trialBalance(int $organizationId, ?int $accountingPeriodId = null): array
+    public function trialBalance(int $businessId, ?int $accountingPeriodId = null): array
     {
         $query = DB::table('journal_lines')
             ->join('journals', 'journals.id', '=', 'journal_lines.journal_id')
             ->join('accounts', 'accounts.id', '=', 'journal_lines.account_id')
-            ->where('journals.organization_id', $organizationId)
+            ->where('journals.bus_id', $businessId)
             ->where('journals.status', 'posted');
 
         if ($accountingPeriodId) {

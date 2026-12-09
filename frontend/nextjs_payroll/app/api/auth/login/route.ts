@@ -27,7 +27,7 @@ export async function POST(request: Request) {
     path: "/",
     maxAge: 60 * 60 * 12,
   });
-  store.set("payroll_org", String(data.data.user.organization_id ?? ""), {
+  store.set("payroll_business", String(data.data.user.bus_id ?? ""), {
     httpOnly: true,
     sameSite: "lax",
     secure,

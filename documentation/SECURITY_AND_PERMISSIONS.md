@@ -5,7 +5,7 @@
 - Laravel Sanctum bearer tokens; tokens can be revoked per user.
 - The Next.js console stores the token in an **HttpOnly, SameSite=Lax cookie** set by a server route handler.
   JavaScript never reads the token. The browser calls a same-origin proxy which attaches `Authorization` and
-  `X-Organization-Id` before forwarding to Laravel.
+  `X-Business-Id` before forwarding to Laravel.
 - Flutter stores the token in `flutter_secure_storage` (Android encrypted shared preferences / platform keychain).
 - Login attempts are rate-limited (`10/min` in addition to the API limiter).
 - Successful and failed login attempts are recorded in `login_histories` with IP and user agent.
@@ -13,14 +13,14 @@
 
 ## Tenant isolation
 
-- `ResolveOrganization` validates the selected organization against `organization_user` membership.
-- Tenant models apply a global `organization_id` scope and auto-stamp new rows.
-- Cross-organization requests return HTTP 403 before data is queried.
+- `ResolveBusiness` validates the selected business against `business_user` membership.
+- Tenant models apply a global `bus_id` scope and auto-stamp new rows.
+- Cross-business requests return HTTP 403 before data is queried.
 - Employee self-service is constrained to the employee linked to the authenticated user.
 
 ## RBAC
 
-Permissions are organization-scoped through `roles`, `permissions`, `role_user` and `permission_role`.
+Permissions are business-scoped through `roles`, `permissions`, `role_user` and `permission_role`.
 
 Core permissions:
 
@@ -37,7 +37,7 @@ statutory.configure        accounting.journal.post    accounting.journal.reverse
 accounting.report.view     analysis.configure         budget.manage
 loan.manage                report.view                import.manage
 export.manage              payment.manage             audit.view
-user.manage                organization.manage
+user.manage                business.manage
 ```
 
 Seeded roles: `super_admin`, `payroll_admin`, `hr_manager`, `hr_officer`, `finance_manager`, `supervisor`,
@@ -62,7 +62,7 @@ Important separation of duties:
 
 ## Audit trail
 
-`AuditLog` records organization, user, employee (where relevant), module, action, auditable type/id, old values,
+`AuditLog` records business, user, employee (where relevant), module, action, auditable type/id, old values,
 new values, IP, user agent, source and timestamp. Models using the `Auditable` trait write create/update/delete
 events automatically.
 

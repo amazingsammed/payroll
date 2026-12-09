@@ -3,12 +3,12 @@
 namespace App\Models;
 
 use App\Models\Concerns\Auditable;
-use App\Models\Concerns\BelongsToOrganization;
+use App\Models\Concerns\BelongsToBusiness;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 class SalaryGrade extends BaseModel
 {
-    use Auditable, BelongsToOrganization, SoftDeletes;
+    use Auditable, BelongsToBusiness, SoftDeletes;
 
     protected function casts(): array
     {

@@ -21,10 +21,10 @@ class AnalysisResolver
     /**
      * @return Collection<int, AnalysisDimension>
      */
-    public function dimensions(int $organizationId): Collection
+    public function dimensions(int $businessId): Collection
     {
-        return $this->dimensionCache[$organizationId] ??= AnalysisDimension::query()
-            ->where('organization_id', $organizationId)
+        return $this->dimensionCache[$businessId] ??= AnalysisDimension::query()
+            ->where('bus_id', $businessId)
             ->where('is_active', true)
             ->orderBy('slot_number')
             ->get();
@@ -37,11 +37,11 @@ class AnalysisResolver
      */
     public function splitAllocations(Employee $employee, string $componentType, ?int $componentId): ?array
     {
-        $dimensions = $this->dimensions($employee->organization_id);
+        $dimensions = $this->dimensions($employee->bus_id);
 
         // Component-specific allocation rules take precedence.
         $componentRules = PayrollComponentAnalysisRule::query()
-            ->where('organization_id', $employee->organization_id)
+            ->where('bus_id', $employee->bus_id)
             ->where('component_type', $componentType)
             ->when($componentId, fn ($q) => $q->where('component_id', $componentId), fn ($q) => $q->whereNull('component_id'))
             ->orderBy('priority')
@@ -64,7 +64,7 @@ class AnalysisResolver
         }
 
         $employeeAllocations = EmployeeAnalysisAllocation::query()
-            ->where('organization_id', $employee->organization_id)
+            ->where('bus_id', $employee->bus_id)
             ->where('employee_id', $employee->id)
             ->orderBy('priority')
             ->get()
@@ -95,12 +95,12 @@ class AnalysisResolver
      */
     public function assignments(Employee $employee, string $componentType, ?int $componentId): array
     {
-        $dimensions = $this->dimensions($employee->organization_id);
+        $dimensions = $this->dimensions($employee->bus_id);
         $assignments = [];
 
         foreach ($dimensions as $dimension) {
             $override = PayrollComponentAnalysisRule::query()
-                ->where('organization_id', $employee->organization_id)
+                ->where('bus_id', $employee->bus_id)
                 ->where('component_type', $componentType)
                 ->when($componentId, fn ($q) => $q->where('component_id', $componentId), fn ($q) => $q->whereNull('component_id'))
                 ->where('analysis_dimension_id', $dimension->id)
@@ -109,17 +109,19 @@ class AnalysisResolver
 
             if ($override) {
                 $assignments[$dimension->id] = (int) $override->analysis_dimension_value_id;
+
                 continue;
             }
 
             $employeeAllocation = EmployeeAnalysisAllocation::query()
-                ->where('organization_id', $employee->organization_id)
+                ->where('bus_id', $employee->bus_id)
                 ->where('employee_id', $employee->id)
                 ->where('analysis_dimension_id', $dimension->id)
                 ->first();
 
             if ($employeeAllocation) {
                 $assignments[$dimension->id] = (int) $employeeAllocation->analysis_dimension_value_id;
+
                 continue;
             }
 
@@ -137,7 +139,7 @@ class AnalysisResolver
     private function defaultValue(AnalysisDimension $dimension, Employee $employee): ?AnalysisDimensionValue
     {
         [$code, $name] = match ($dimension->dimension_type) {
-            'organization' => [$employee->organization?->code ?? null, $employee->organization?->name],
+            'business' => [$employee->business?->code ?? null, $employee->business?->name],
             'legal_entity' => [$employee->legalEntity?->code, $employee->legalEntity?->name],
             'branch' => [$employee->branch?->code, $employee->branch?->name],
             'department' => [$employee->department?->code, $employee->department?->name],
@@ -166,7 +168,7 @@ class AnalysisResolver
 
         if (! $value) {
             $value = AnalysisDimensionValue::query()->create([
-                'organization_id' => $employee->organization_id,
+                'bus_id' => $employee->bus_id,
                 'analysis_dimension_id' => $dimension->id,
                 'code' => $code,
                 'name' => $name ?? $code,

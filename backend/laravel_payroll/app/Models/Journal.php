@@ -3,11 +3,12 @@
 namespace App\Models;
 
 use App\Models\Concerns\Auditable;
-use App\Models\Concerns\BelongsToOrganization;
+use App\Models\Concerns\BelongsToBusiness;
+use App\Support\Money;
 
 class Journal extends BaseModel
 {
-    use Auditable, BelongsToOrganization;
+    use Auditable, BelongsToBusiness;
 
     protected function casts(): array
     {
@@ -36,6 +37,6 @@ class Journal extends BaseModel
 
     public function isBalanced(): bool
     {
-        return \App\Support\Money::from($this->total_debit)->equals(\App\Support\Money::from($this->total_credit));
+        return Money::from($this->total_debit)->equals(Money::from($this->total_credit));
     }
 }

@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api\V1;
 
 use App\Models\LoginHistory;
 use App\Models\User;
+use App\Support\TenantContext;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -52,18 +53,18 @@ class AuthController extends ApiController
             'logged_in_at' => now(),
         ]);
 
-        $organizationId = $user->organization_id ?? $user->organizations()->value('organizations.id');
+        $businessId = $user->bus_id ?? $user->businesses()->value('businesses.id');
 
         return $this->ok([
             'token' => $token,
             'token_type' => 'Bearer',
-            'user' => $this->userPayload($user, $organizationId),
+            'user' => $this->userPayload($user, $businessId),
         ], 'Signed in successfully.');
     }
 
     public function me(Request $request): JsonResponse
     {
-        return $this->ok($this->userPayload($request->user(), $request->user()->currentOrganizationId()));
+        return $this->ok($this->userPayload($request->user(), $request->user()->currentBusinessId()));
     }
 
     public function logout(Request $request): JsonResponse
@@ -73,46 +74,46 @@ class AuthController extends ApiController
         return $this->ok(null, 'Signed out.');
     }
 
-    public function organizations(Request $request): JsonResponse
+    public function businesses(Request $request): JsonResponse
     {
-        $organizations = $request->user()->organizations()
-            ->select('organizations.id', 'organizations.name', 'organizations.code', 'organizations.slug', 'organizations.base_currency', 'organizations.country_code')
+        $businesses = $request->user()->businesses()
+            ->select('businesses.id', 'businesses.name', 'businesses.code', 'businesses.slug', 'businesses.base_currency', 'businesses.country_code')
             ->get()
-            ->map(fn ($organization) => [
-                'id' => $organization->id,
-                'name' => $organization->name,
-                'code' => $organization->code,
-                'slug' => $organization->slug,
-                'currency' => $organization->base_currency,
-                'country_code' => $organization->country_code,
-                'is_default' => (bool) $organization->pivot->is_default,
+            ->map(fn ($business) => [
+                'id' => $business->id,
+                'name' => $business->name,
+                'code' => $business->code,
+                'slug' => $business->slug,
+                'currency' => $business->base_currency,
+                'country_code' => $business->country_code,
+                'is_default' => (bool) $business->pivot->is_default,
             ]);
 
-        return $this->ok($organizations);
+        return $this->ok($businesses);
     }
 
-    public function switchOrganization(Request $request): JsonResponse
+    public function switchBusiness(Request $request): JsonResponse
     {
-        $data = $request->validate(['organization_id' => ['required', 'integer']]);
+        $data = $request->validate(['bus_id' => ['required', 'integer']]);
         $user = $request->user();
 
-        $membership = DB::table('organization_user')
+        $membership = DB::table('business_user')
             ->where('user_id', $user->id)
-            ->where('organization_id', $data['organization_id'])
+            ->where('bus_id', $data['bus_id'])
             ->where('status', 'active')
             ->first();
 
         if (! $membership) {
-            return $this->fail('You do not have access to that organization.', 403);
+            return $this->fail('You do not have access to that business.', 403);
         }
 
-        DB::table('organization_user')->where('user_id', $user->id)->update(['is_default' => false]);
-        DB::table('organization_user')->where('id', $membership->id)->update(['is_default' => true]);
-        $user->forceFill(['organization_id' => $data['organization_id']])->save();
+        DB::table('business_user')->where('user_id', $user->id)->update(['is_default' => false]);
+        DB::table('business_user')->where('id', $membership->id)->update(['is_default' => true]);
+        $user->forceFill(['bus_id' => $data['bus_id']])->save();
 
-        app(\App\Support\TenantContext::class)->set((int) $data['organization_id']);
+        app(TenantContext::class)->set((int) $data['bus_id']);
 
-        return $this->ok($this->userPayload($user->fresh(), (int) $data['organization_id']), 'Organization switched.');
+        return $this->ok($this->userPayload($user->fresh(), (int) $data['bus_id']), 'Business switched.');
     }
 
     public function updateProfile(Request $request): JsonResponse
@@ -136,23 +137,23 @@ class AuthController extends ApiController
 
         $user->forceFill(collect($data)->except(['current_password'])->all())->save();
 
-        return $this->ok($this->userPayload($user->fresh(), $user->currentOrganizationId()), 'Profile updated.');
+        return $this->ok($this->userPayload($user->fresh(), $user->currentBusinessId()), 'Profile updated.');
     }
 
-    private function userPayload(User $user, ?int $organizationId): array
+    private function userPayload(User $user, ?int $businessId): array
     {
-        $roles = $user->rolesForOrganization($organizationId);
+        $roles = $user->rolesForBusiness($businessId);
 
         return [
             'id' => $user->id,
             'name' => $user->name,
             'email' => $user->email,
             'phone' => $user->phone,
-            'organization_id' => $organizationId,
+            'bus_id' => $businessId,
             'employee_id' => $user->employee?->id,
             'roles' => $roles->map(fn ($role) => ['id' => $role->id, 'name' => $role->name, 'slug' => $role->slug])->values(),
-            'permissions' => $user->permissionSlugs($organizationId),
-            'organizations' => $user->organizations()->pluck('organizations.id')->all(),
+            'permissions' => $user->permissionSlugs($businessId),
+            'businesses' => $user->businesses()->pluck('businesses.id')->all(),
         ];
     }
 }

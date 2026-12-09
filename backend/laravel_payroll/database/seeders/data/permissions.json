@@ -1,5 +1,5 @@
 [
-  { "slug": "organization.manage", "name": "Organization Manage", "module": "System Administration" },
+  { "slug": "business.manage", "name": "Business Manage", "module": "System Administration" },
   { "slug": "user.manage", "name": "User Manage", "module": "System Administration" },
   { "slug": "audit.view", "name": "Audit View", "module": "Audit and Compliance" },
   { "slug": "employee.create", "name": "Employee Create", "module": "Human Resources" },

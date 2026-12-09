@@ -37,8 +37,8 @@ class ExportService
 
     public function generate(ExportJob $job): ExportJob
     {
-        $data = $this->dataset($job->type, $job->organization_id, $job->filters ?? []);
-        $directory = 'exports/'.$job->organization_id;
+        $data = $this->dataset($job->type, $job->bus_id, $job->filters ?? []);
+        $directory = 'exports/'.$job->bus_id;
         $filename = $data['filename'].'-'.now()->format('YmdHis').'.'.$job->format;
         $path = $directory.'/'.$filename;
 
@@ -156,7 +156,7 @@ class ExportService
         $query = JournalLine::query()
             ->join('journals', 'journals.id', '=', 'journal_lines.journal_id')
             ->join('accounts', 'accounts.id', '=', 'journal_lines.account_id')
-            ->where('journals.organization_id', $orgId)
+            ->where('journals.bus_id', $orgId)
             ->where('journals.status', 'posted');
 
         if (! empty($filters['journal_id'])) {
@@ -184,7 +184,7 @@ class ExportService
         $rows = DB::table('journal_lines')
             ->join('journals', 'journals.id', '=', 'journal_lines.journal_id')
             ->join('accounts', 'accounts.id', '=', 'journal_lines.account_id')
-            ->where('journals.organization_id', $orgId)
+            ->where('journals.bus_id', $orgId)
             ->where('journals.status', 'posted')
             ->when($filters['accounting_period_id'] ?? null, fn ($q, $period) => $q->where('journals.accounting_period_id', $period))
             ->groupBy('accounts.code', 'accounts.name', 'accounts.type')
@@ -200,7 +200,7 @@ class ExportService
 
     private function dimensionAnalysis(int $orgId, array $filters): array
     {
-        $dimension = AnalysisDimension::query()->where('organization_id', $orgId)->findOrFail($filters['analysis_dimension_id'] ?? 0);
+        $dimension = AnalysisDimension::query()->where('bus_id', $orgId)->findOrFail($filters['analysis_dimension_id'] ?? 0);
 
         $rows = DB::table('analysis_assignments')
             ->join('analysis_dimension_values', 'analysis_dimension_values.id', '=', 'analysis_assignments.analysis_dimension_value_id')
@@ -208,7 +208,7 @@ class ExportService
             ->join('journals', 'journals.id', '=', 'journal_lines.journal_id')
             ->join('accounts', 'accounts.id', '=', 'journal_lines.account_id')
             ->where('analysis_assignments.analysis_dimension_id', $dimension->id)
-            ->where('journals.organization_id', $orgId)
+            ->where('journals.bus_id', $orgId)
             ->where('journals.status', 'posted')
             ->where('accounts.type', 'expense')
             ->groupBy('analysis_dimension_values.code', 'analysis_dimension_values.name')
@@ -226,7 +226,7 @@ class ExportService
     {
         $rows = DB::table('employee_loans')
             ->join('employees', 'employees.id', '=', 'employee_loans.employee_id')
-            ->where('employee_loans.organization_id', $orgId)
+            ->where('employee_loans.bus_id', $orgId)
             ->whereIn('employee_loans.status', ['active', 'approved'])
             ->select(['employees.employee_number', 'employees.first_name', 'employees.last_name', 'employee_loans.loan_number', 'employee_loans.principal', 'employee_loans.balance', 'employee_loans.installment_amount'])
             ->get();
@@ -240,9 +240,9 @@ class ExportService
 
     private function budgetVariance(int $orgId, array $filters): array
     {
-        $budget = PayrollBudget::query()->where('organization_id', $orgId)->with('lines')->findOrFail($filters['payroll_budget_id'] ?? 0);
+        $budget = PayrollBudget::query()->where('bus_id', $orgId)->with('lines')->findOrFail($filters['payroll_budget_id'] ?? 0);
         $budgeted = Money::from($budget->lines->sum('amount'));
-        $actual = Money::from(DB::table('payroll_runs')->where('organization_id', $orgId)->whereYear('created_at', $budget->year)->whereIn('status', ['posted', 'paid'])->sum('total_employer_cost'));
+        $actual = Money::from(DB::table('payroll_runs')->where('bus_id', $orgId)->whereYear('created_at', $budget->year)->whereIn('status', ['posted', 'paid'])->sum('total_employer_cost'));
 
         return [
             'headers' => ['Year', 'Budget', 'Budgeted', 'Actual', 'Variance'],
@@ -253,7 +253,7 @@ class ExportService
 
     private function run(int $orgId, array $filters): PayrollRun
     {
-        $query = PayrollRun::query()->where('organization_id', $orgId);
+        $query = PayrollRun::query()->where('bus_id', $orgId);
 
         if (! empty($filters['payroll_run_id'])) {
             return $query->findOrFail($filters['payroll_run_id']);
@@ -262,7 +262,7 @@ class ExportService
         $run = $query->orderByDesc('id')->first();
 
         if (! $run) {
-            throw new \RuntimeException('No payroll run exists for this organization. Calculate a payroll run before exporting.');
+            throw new \RuntimeException('No payroll run exists for this business. Calculate a payroll run before exporting.');
         }
 
         return $run;

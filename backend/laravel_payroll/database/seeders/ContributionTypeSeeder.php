@@ -2,8 +2,8 @@
 
 namespace Database\Seeders;
 
+use App\Models\Business;
 use App\Models\ContributionType;
-use App\Models\Organization;
 use Database\Seeders\Concerns\LoadsSeedData;
 use Illuminate\Database\Seeder;
 
@@ -13,11 +13,11 @@ class ContributionTypeSeeder extends Seeder
 
     public function run(): void
     {
-        $org = Organization::query()->orderBy('id')->firstOrFail();
+        $org = Business::query()->orderBy('id')->firstOrFail();
 
         foreach ($this->loadSeedData('contribution_types.json') as $row) {
             ContributionType::query()->updateOrCreate(
-                ['organization_id' => $org->id, 'code' => $row['code']],
+                ['bus_id' => $org->id, 'code' => $row['code']],
                 [
                     'name' => $row['name'],
                     'description' => $row['description'] ?? null,

@@ -2,8 +2,6 @@
 
 namespace App\Support;
 
-use App\Models\Organization;
-
 class StatutoryPeriod
 {
     public function __construct(

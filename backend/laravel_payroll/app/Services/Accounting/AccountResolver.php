@@ -22,7 +22,7 @@ class AccountResolver
         }
 
         $mapping = PayrollAccountMapping::query()
-            ->where('organization_id', $run->organization_id)
+            ->where('bus_id', $run->bus_id)
             ->where('component_type', $componentType)
             ->where('is_active', true)
             ->where(fn ($q) => $q->whereNull('component_id')->orWhere('component_id', $componentId))
@@ -35,7 +35,7 @@ class AccountResolver
         if ($mapping) {
             $accountId = $side === 'debit' ? $mapping->debit_account_id : $mapping->credit_account_id;
             if ($accountId) {
-                $account = $this->find($run->organization_id, (int) $accountId);
+                $account = $this->find($run->bus_id, (int) $accountId);
                 if ($account) {
                     return $account;
                 }
@@ -45,37 +45,37 @@ class AccountResolver
         if ($componentType === 'earning' && $componentId) {
             $type = EarningType::find($componentId);
             $accountId = $type?->account_id ?? ($side === 'debit' ? $type?->debit_account_id : $type?->credit_account_id);
-            if ($accountId && ($account = $this->find($run->organization_id, (int) $accountId))) {
+            if ($accountId && ($account = $this->find($run->bus_id, (int) $accountId))) {
                 return $account;
             }
             if ($type?->is_overtime) {
-                return $this->byCode($run->organization_id, '5400');
+                return $this->byCode($run->bus_id, '5400');
             }
             if ($type?->is_bonus) {
-                return $this->byCode($run->organization_id, '5500');
+                return $this->byCode($run->bus_id, '5500');
             }
 
-            return $this->byCode($run->organization_id, '5100');
+            return $this->byCode($run->bus_id, '5100');
         }
 
         if ($componentType === 'deduction' && $componentId) {
             $type = DeductionType::find($componentId);
             $accountId = $type?->account_id ?? ($side === 'debit' ? $type?->debit_account_id : $type?->credit_account_id);
-            if ($accountId && ($account = $this->find($run->organization_id, (int) $accountId))) {
+            if ($accountId && ($account = $this->find($run->bus_id, (int) $accountId))) {
                 return $account;
             }
 
-            return $this->byCode($run->organization_id, '2180');
+            return $this->byCode($run->bus_id, '2180');
         }
 
         if ($componentType === 'contribution' && $componentId) {
             $type = ContributionType::find($componentId);
             $accountId = $type?->account_id ?? ($side === 'debit' ? $type?->debit_account_id : $type?->credit_account_id);
-            if ($accountId && ($account = $this->find($run->organization_id, (int) $accountId))) {
+            if ($accountId && ($account = $this->find($run->bus_id, (int) $accountId))) {
                 return $account;
             }
 
-            return $this->byCode($run->organization_id, '2180');
+            return $this->byCode($run->bus_id, '2180');
         }
 
         $defaults = [
@@ -90,13 +90,13 @@ class AccountResolver
             'rounding' => '5999',
         ];
 
-        return $this->byCode($run->organization_id, $defaults[$componentType] ?? '2180');
+        return $this->byCode($run->bus_id, $defaults[$componentType] ?? '2180');
     }
 
-    public function byCode(int $organizationId, string $code): Account
+    public function byCode(int $businessId, string $code): Account
     {
-        $accounts = $this->cache[$organizationId] ??= Account::query()
-            ->where('organization_id', $organizationId)
+        $accounts = $this->cache[$businessId] ??= Account::query()
+            ->where('bus_id', $businessId)
             ->get()
             ->keyBy('code')
             ->all();
@@ -108,17 +108,17 @@ class AccountResolver
         }
 
         if (! $account) {
-            throw new \RuntimeException("Chart of accounts for organization {$organizationId} has no usable account for code [{$code}].");
+            throw new \RuntimeException("Chart of accounts for business {$businessId} has no usable account for code [{$code}].");
         }
 
         return $account;
     }
 
-    private function find(int $organizationId, int $id): ?Account
+    private function find(int $businessId, int $id): ?Account
     {
-        $this->byCode($organizationId, '___warm');
+        $this->byCode($businessId, '___warm');
 
-        return collect($this->cache[$organizationId] ?? [])->first(fn (Account $a) => $a->id === $id);
+        return collect($this->cache[$businessId] ?? [])->first(fn (Account $a) => $a->id === $id);
     }
 
     public function flush(): void

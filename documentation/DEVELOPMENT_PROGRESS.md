@@ -17,10 +17,10 @@ through the versioned API.
 
 **Complete.**
 
-- Organization, legal entity, branch, department, location, cost centre, project, business unit, payroll group,
+- Business, legal entity, branch, department, location, cost centre, project, business unit, payroll group,
   accounting period and currency schema.
 - Sanctum authentication, login history, token revocation.
-- Roles, permissions, permission middleware, super-admin bypass, multi-organization membership and tenant scope.
+- Roles, permissions, permission middleware, super-admin bypass, multi-business membership and tenant scope.
 - Audit log trait and audit API.
 - Generic approval tables.
 - Shared protobuf contracts and generated Dart/TypeScript/PHP bindings.
@@ -34,7 +34,7 @@ through the versioned API.
 - Effective-dated salary history, grade/step assignment, adjustment percentage and approval.
 - Employment lifecycle events (hire, confirmation, promotion, transfer, suspension, exit, re-engagement).
 - Contracts with document upload, employee documents with authorized download.
-- Job grades, salary steps, positions (seeded; position CRUD is available through organization metadata only),
+- Job grades, salary steps, positions (seeded; position CRUD is available through business metadata only),
   tax reliefs.
 - Employee register with filters, pagination and permission-aware salary/bank visibility.
 - Next.js employee list, create form and profile tabs.
@@ -118,13 +118,13 @@ through the versioned API.
 
 **Functional console complete for the main workflows.**
 
-- Secure cookie/BFF authentication and organization switcher with permission-filtered navigation.
+- Secure cookie/BFF authentication and business switcher with permission-filtered navigation.
 - Dashboard, employee register/profile/create, payroll runs/detail/lifecycle/journal preview, payslips, timesheets,
   leave, loans, accounting/trial balance/chart of accounts, analytic dimensions, statutory console with test
   calculator, reports, budgets, payroll inputs, import/export centre, audit trail, users/roles.
 - Production build and TypeScript checks pass.
 
-Remaining UI work: full organization structure CRUD screens, chart-of-accounts create/edit, approval-workflow
+Remaining UI work: full business structure CRUD screens, chart-of-accounts create/edit, approval-workflow
 configuration, saved report builder, and broader end-to-end browser tests.
 
 ### Flutter
@@ -184,14 +184,14 @@ flutter build web --release
 | Finance manager | finance@samtech.com | Password@123 |
 | Employee | ama.mensah@samtech.com | Password@123 |
 
-The demo organization is “Sammed Tech” with 10 employees, a December 2026 payroll run, modern statutory
+The demo business is “Sammed Tech” with 10 employees, a December 2026 payroll run, modern statutory
 schedule, chart of accounts, ten analytic dimensions, loans, leave and timesheets.
 
 ## Module acceptance matrix
 
 | Module | Database | Backend | API | Proto | Next.js | Flutter | Tests |
 |---|---|---|---|---|---|---|---|
-| Organization / tenancy | ✅ | ✅ | ✅ | ✅ | Partial | — | ✅ |
+| Business / tenancy | ✅ | ✅ | ✅ | ✅ | Partial | — | ✅ |
 | Employees / contracts | ✅ | ✅ | ✅ | ✅ | ✅ | Partial | ✅ |
 | Grades / steps / salary | ✅ | ✅ | ✅ | ✅ | Partial | — | ✅ |
 | Earnings / deductions | ✅ | ✅ | ✅ | ✅ | ✅ | — | ✅ |

@@ -10,13 +10,19 @@ use App\Models\OvertimeRecord;
 use App\Models\Shift;
 use App\Models\Timesheet;
 use App\Models\TimesheetApproval;
+use App\Services\Workforce\TimesheetImportService;
+use App\Support\TenantContext;
+use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
+use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
 
 class WorkforceController extends ApiController
 {
+    public function __construct(private readonly TimesheetImportService $timesheetImport) {}
+
     public function timesheets(Request $request): JsonResponse
     {
         $user = $request->user();
@@ -45,26 +51,72 @@ class WorkforceController extends ApiController
         ])->response();
     }
 
+    public function timesheetTemplate()
+    {
+        $spreadsheet = $this->timesheetImport->template();
+
+        return response()->streamDownload(function () use ($spreadsheet) {
+            (new Xlsx($spreadsheet))->save('php://output');
+        }, $this->timesheetImport->templateDownloadName(), [
+            'Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        ]);
+    }
+
+    public function importTimesheets(Request $request): JsonResponse
+    {
+        $data = $request->validate([
+            'file' => ['required', 'file', 'mimes:xlsx,xls,csv,txt', 'max:51200'],
+        ]);
+
+        $user = $request->user();
+        $restrictEmployeeId = null;
+
+        if (! $user->hasPermission('attendance.manage') && ! $user->hasPermission('timesheet.approve')) {
+            $restrictEmployeeId = $user->employee?->id;
+            if (! $restrictEmployeeId) {
+                return $this->fail('No employee record is linked to this account.', 404);
+            }
+        }
+
+        try {
+            $result = $this->timesheetImport->importFile(
+                $data['file']->getRealPath(),
+                app(TenantContext::class)->requireId(),
+                $user->id,
+                $restrictEmployeeId,
+            );
+        } catch (\Throwable $exception) {
+            return $this->fail('The timesheet file could not be imported: '.$exception->getMessage(), 422);
+        }
+
+        return $this->ok($result, 'Timesheet import processed.');
+    }
+
     public function storeTimesheet(Request $request): JsonResponse
     {
         $data = $request->validate([
             'employee_id' => ['nullable', 'integer', 'exists:employees,id'],
             'payroll_period_id' => ['nullable', 'integer', 'exists:payroll_periods,id'],
-            'week_start' => ['required', 'date'],
-            'week_end' => ['required', 'date', 'after_or_equal:week_start'],
+            'week_start' => ['nullable', 'date'],
+            'week_end' => ['nullable', 'date', 'after_or_equal:week_start'],
             'remarks' => ['nullable', 'string'],
             'lines' => ['required', 'array', 'min:1'],
-            'lines.*.work_date' => ['required', 'date'],
+            'lines.*.work_date' => ['nullable', 'date'],
+            'lines.*.date' => ['nullable', 'date'],
             'lines.*.project_id' => ['nullable', 'integer', 'exists:projects,id'],
             'lines.*.department_id' => ['nullable', 'integer', 'exists:departments,id'],
             'lines.*.branch_id' => ['nullable', 'integer', 'exists:branches,id'],
             'lines.*.cost_centre_id' => ['nullable', 'integer', 'exists:cost_centres,id'],
             'lines.*.shift_id' => ['nullable', 'integer', 'exists:shifts,id'],
             'lines.*.activity' => ['nullable', 'string', 'max:160'],
+            'lines.*.entry_time' => ['nullable', 'date_format:H:i'],
+            'lines.*.exit_time' => ['nullable', 'date_format:H:i'],
             'lines.*.start_time' => ['nullable', 'date_format:H:i'],
             'lines.*.end_time' => ['nullable', 'date_format:H:i'],
+            'lines.*.type' => ['nullable', 'string', 'max:24'],
+            'lines.*.day_type' => ['nullable', 'string', 'max:24'],
             'lines.*.break_minutes' => ['nullable', 'integer', 'min:0', 'max:600'],
-            'lines.*.normal_hours' => ['required', 'numeric', 'min:0', 'max:24'],
+            'lines.*.normal_hours' => ['nullable', 'numeric', 'min:0', 'max:24'],
             'lines.*.overtime_hours' => ['nullable', 'numeric', 'min:0', 'max:24'],
             'lines.*.weekend_hours' => ['nullable', 'numeric', 'min:0', 'max:24'],
             'lines.*.holiday_hours' => ['nullable', 'numeric', 'min:0', 'max:24'],
@@ -83,9 +135,19 @@ class WorkforceController extends ApiController
 
         $employee = Employee::query()->findOrFail($employeeId);
 
+        try {
+            $lines = collect($data['lines'])->map(fn (array $line) => $this->timesheetImport->normaliseLine($line))->values()->all();
+        } catch (\Throwable $exception) {
+            return $this->fail($exception->getMessage(), 422);
+        }
+
+        $firstDate = Carbon::parse(min(array_column($lines, 'work_date')));
+        $weekStart = $data['week_start'] ?? $firstDate->copy()->startOfWeek(Carbon::MONDAY)->toDateString();
+        $weekEnd = $data['week_end'] ?? Carbon::parse($weekStart)->endOfWeek(Carbon::SUNDAY)->toDateString();
+
         $duplicate = Timesheet::query()
             ->where('employee_id', $employee->id)
-            ->where('week_start', $data['week_start'])
+            ->where('week_start', $weekStart)
             ->whereNotIn('status', ['rejected', 'cancelled'])
             ->exists();
 
@@ -93,17 +155,16 @@ class WorkforceController extends ApiController
             return $this->fail('A timesheet already exists for this employee and week. Edit the existing sheet or cancel it first.', 422);
         }
 
-        $timesheet = DB::transaction(function () use ($data, $employee, $request) {
-            $lines = $data['lines'];
+        $timesheet = DB::transaction(function () use ($data, $employee, $request, $lines, $weekStart, $weekEnd) {
             $normal = collect($lines)->sum('normal_hours');
             $overtime = collect($lines)->sum(fn ($line) => (float) ($line['overtime_hours'] ?? 0));
 
             $timesheet = Timesheet::query()->create([
-                'organization_id' => $employee->organization_id,
+                'bus_id' => $employee->bus_id,
                 'employee_id' => $employee->id,
                 'payroll_period_id' => $data['payroll_period_id'] ?? null,
-                'week_start' => $data['week_start'],
-                'week_end' => $data['week_end'],
+                'week_start' => $weekStart,
+                'week_end' => $weekEnd,
                 'status' => 'draft',
                 'total_normal_hours' => $normal,
                 'total_overtime_hours' => $overtime,
@@ -128,11 +189,18 @@ class WorkforceController extends ApiController
         $data = $request->validate([
             'remarks' => ['nullable', 'string'],
             'lines' => ['required', 'array', 'min:1'],
-            'lines.*.work_date' => ['required', 'date'],
-            'lines.*.normal_hours' => ['required', 'numeric', 'min:0', 'max:24'],
+            'lines.*.work_date' => ['nullable', 'date'],
+            'lines.*.date' => ['nullable', 'date'],
+            'lines.*.normal_hours' => ['nullable', 'numeric', 'min:0', 'max:24'],
             'lines.*.overtime_hours' => ['nullable', 'numeric', 'min:0', 'max:24'],
             'lines.*.weekend_hours' => ['nullable', 'numeric', 'min:0', 'max:24'],
             'lines.*.holiday_hours' => ['nullable', 'numeric', 'min:0', 'max:24'],
+            'lines.*.entry_time' => ['nullable', 'date_format:H:i'],
+            'lines.*.exit_time' => ['nullable', 'date_format:H:i'],
+            'lines.*.start_time' => ['nullable', 'date_format:H:i'],
+            'lines.*.end_time' => ['nullable', 'date_format:H:i'],
+            'lines.*.type' => ['nullable', 'string', 'max:24'],
+            'lines.*.day_type' => ['nullable', 'string', 'max:24'],
             'lines.*.project_id' => ['nullable', 'integer'],
             'lines.*.cost_centre_id' => ['nullable', 'integer'],
             'lines.*.department_id' => ['nullable', 'integer'],
@@ -141,13 +209,19 @@ class WorkforceController extends ApiController
             'lines.*.remarks' => ['nullable', 'string'],
         ]);
 
-        DB::transaction(function () use ($timesheet, $data) {
+        try {
+            $lines = collect($data['lines'])->map(fn (array $line) => $this->timesheetImport->normaliseLine($line))->values()->all();
+        } catch (\Throwable $exception) {
+            return $this->fail($exception->getMessage(), 422);
+        }
+
+        DB::transaction(function () use ($timesheet, $data, $lines) {
             $timesheet->lines()->delete();
-            $this->replaceLines($timesheet, $data['lines']);
+            $this->replaceLines($timesheet, $lines);
             $timesheet->forceFill([
                 'remarks' => $data['remarks'] ?? $timesheet->remarks,
-                'total_normal_hours' => collect($data['lines'])->sum('normal_hours'),
-                'total_overtime_hours' => collect($data['lines'])->sum(fn ($line) => (float) ($line['overtime_hours'] ?? 0)),
+                'total_normal_hours' => collect($lines)->sum('normal_hours'),
+                'total_overtime_hours' => collect($lines)->sum(fn ($line) => (float) ($line['overtime_hours'] ?? 0)),
             ])->save();
         });
 
@@ -263,7 +337,7 @@ class WorkforceController extends ApiController
         ]);
 
         $employee = Employee::query()->findOrFail($data['employee_id']);
-        $data['organization_id'] = $employee->organization_id;
+        $data['bus_id'] = $employee->bus_id;
         $data['approved_by'] = $request->user()->id;
 
         $record = AttendanceRecord::query()->create($data);
@@ -293,7 +367,7 @@ class WorkforceController extends ApiController
         }
 
         $record = AttendanceRecord::query()->create([
-            'organization_id' => $employee->organization_id,
+            'bus_id' => $employee->bus_id,
             'employee_id' => $employee->id,
             'shift_id' => $data['shift_id'] ?? null,
             'attendance_date' => $today,
@@ -362,7 +436,7 @@ class WorkforceController extends ApiController
             return $this->fail('No employee record found.', 422);
         }
 
-        $data['organization_id'] = $employee->organization_id;
+        $data['bus_id'] = $employee->bus_id;
         $data['employee_id'] = $employee->id;
         $data['status'] = 'pending';
 
@@ -441,7 +515,7 @@ class WorkforceController extends ApiController
                     'clock_in' => $record['clock_in'] ?? null,
                 ],
                 [
-                    'organization_id' => $employee->organization_id,
+                    'bus_id' => $employee->bus_id,
                     'clock_out' => $record['clock_out'] ?? null,
                     'status' => $record['status'] ?? 'present',
                     'source' => 'biometric',
@@ -476,6 +550,7 @@ class WorkforceController extends ApiController
         foreach ($lines as $line) {
             $timesheet->lines()->create([
                 'work_date' => $line['work_date'],
+                'day_type' => $line['day_type'] ?? 'worked',
                 'project_id' => $line['project_id'] ?? null,
                 'department_id' => $line['department_id'] ?? null,
                 'branch_id' => $line['branch_id'] ?? null,

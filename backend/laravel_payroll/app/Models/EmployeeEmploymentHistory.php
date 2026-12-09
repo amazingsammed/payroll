@@ -3,11 +3,11 @@
 namespace App\Models;
 
 use App\Models\Concerns\Auditable;
-use App\Models\Concerns\BelongsToOrganization;
+use App\Models\Concerns\BelongsToBusiness;
 
 class EmployeeEmploymentHistory extends BaseModel
 {
-    use Auditable, BelongsToOrganization;
+    use Auditable, BelongsToBusiness;
 
     protected $table = 'employee_employment_history';
 

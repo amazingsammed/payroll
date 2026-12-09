@@ -98,7 +98,7 @@ class PayrollController extends ApiController
                 : null;
 
             return PayrollRun::query()->create([
-                'organization_id' => $period->organization_id,
+                'bus_id' => $period->bus_id,
                 'payroll_group_id' => $group->id,
                 'payroll_period_id' => $period->id,
                 'statutory_rule_set_id' => $ruleSet?->id,
@@ -281,7 +281,7 @@ class PayrollController extends ApiController
         }
 
         $adjustment = PayrollAdjustment::query()->create([
-            'organization_id' => $period->organization_id,
+            'bus_id' => $period->bus_id,
             'employee_id' => $data['employee_id'],
             'payroll_period_id' => $period->id,
             'type' => $data['type'],
@@ -361,7 +361,7 @@ class PayrollController extends ApiController
 
         $batch = DB::transaction(function () use ($run, $data, $request) {
             $batch = PaymentBatch::query()->create([
-                'organization_id' => $run->organization_id,
+                'bus_id' => $run->bus_id,
                 'payroll_run_id' => $run->id,
                 'reference' => $data['reference'] ?? 'PAY-BATCH-'.$run->run_number.'-'.now()->format('YmdHis'),
                 'method' => $data['method'] ?? 'bank_transfer',

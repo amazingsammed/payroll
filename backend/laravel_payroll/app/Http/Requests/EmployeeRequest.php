@@ -20,10 +20,10 @@ class EmployeeRequest extends FormRequest
         $sometimes = $creating ? 'required' : 'sometimes';
         $ignoreId = $this->route('employee')?->id;
 
-        $exists = fn (string $table) => Rule::exists($table, 'id')->where('organization_id', $orgId);
+        $exists = fn (string $table) => Rule::exists($table, 'id')->where('bus_id', $orgId);
 
         return [
-            'employee_number' => [$sometimes, 'string', 'max:32', Rule::unique('employees', 'employee_number')->where('organization_id', $orgId)->ignore($ignoreId)->whereNull('deleted_at')],
+            'employee_number' => [$sometimes, 'string', 'max:32', Rule::unique('employees', 'employee_number')->where('bus_id', $orgId)->ignore($ignoreId)->whereNull('deleted_at')],
             'first_name' => [$sometimes, 'string', 'max:96'],
             'middle_name' => ['nullable', 'string', 'max:96'],
             'last_name' => [$sometimes, 'string', 'max:96'],

@@ -3,10 +3,12 @@
 namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Resources\EmployeeLoanResource;
+use App\Models\AuditLog;
 use App\Models\Employee;
 use App\Models\EmployeeLoan;
 use App\Models\LoanRepayment;
 use App\Support\Money;
+use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -65,9 +67,9 @@ class LoanController extends ApiController
         $total = $installment->multiply($term);
 
         $loan = EmployeeLoan::query()->create([
-            'organization_id' => $employee->organization_id,
+            'bus_id' => $employee->bus_id,
             'employee_id' => $employee->id,
-            'loan_number' => 'LN-'.now()->format('Y').'-'.str_pad((string) (EmployeeLoan::query()->where('organization_id', $employee->organization_id)->count() + 1), 4, '0', STR_PAD_LEFT),
+            'loan_number' => 'LN-'.now()->format('Y').'-'.str_pad((string) (EmployeeLoan::query()->where('bus_id', $employee->bus_id)->count() + 1), 4, '0', STR_PAD_LEFT),
             'type' => $data['type'],
             'principal' => $principal->toDecimal(),
             'interest_rate' => $rate,
@@ -77,7 +79,7 @@ class LoanController extends ApiController
             'total_repayable' => $total->toDecimal(),
             'balance' => $principal->toDecimal(),
             'start_date' => $data['start_date'],
-            'first_due_date' => \Carbon\Carbon::parse($data['start_date'])->addMonth()->endOfMonth()->toDateString(),
+            'first_due_date' => Carbon::parse($data['start_date'])->addMonth()->endOfMonth()->toDateString(),
             'purpose' => $data['purpose'] ?? null,
             'status' => $user->hasPermission('loan.manage') ? 'pending' : 'pending',
             'created_by' => $user->id,
@@ -109,7 +111,7 @@ class LoanController extends ApiController
 
             $balance = Money::from($loan->principal);
             $monthlyRate = (float) $loan->interest_rate / 100 / 12;
-            $due = \Carbon\Carbon::parse($loan->first_due_date ?? $loan->start_date);
+            $due = Carbon::parse($loan->first_due_date ?? $loan->start_date);
             $installment = Money::from($loan->installment_amount);
 
             for ($i = 1; $i <= $loan->term_months; $i++) {
@@ -185,8 +187,8 @@ class LoanController extends ApiController
         $data = $request->validate(['reason' => ['required', 'string', 'max:500']]);
 
         $loan->forceFill(['status' => 'written_off', 'balance' => '0.00'])->save();
-        \App\Models\AuditLog::query()->create([
-            'organization_id' => $loan->organization_id,
+        AuditLog::query()->create([
+            'bus_id' => $loan->bus_id,
             'user_id' => $request->user()->id,
             'employee_id' => $loan->employee_id,
             'module' => 'loan',

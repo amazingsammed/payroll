@@ -21,9 +21,9 @@ class ApiClient {
           if (token != null && token.isNotEmpty) {
             options.headers['Authorization'] = 'Bearer $token';
           }
-          final organization = SessionStore.instance.organizationId;
-          if (organization != null) {
-            options.headers['X-Organization-Id'] = '$organization';
+          final business = SessionStore.instance.businessId;
+          if (business != null) {
+            options.headers['X-Business-Id'] = '$business';
           }
           handler.next(options);
         },

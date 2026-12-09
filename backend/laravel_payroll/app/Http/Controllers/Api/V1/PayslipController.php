@@ -55,12 +55,12 @@ class PayslipController extends ApiController
             abort(403);
         }
 
-        $payslip->load(['employee.organization', 'employee.department', 'employee.branch', 'employee.salaryGrade', 'employee.jobGrade', 'employee.salaryStep', 'employee.payrollGroup']);
+        $payslip->load(['employee.business', 'employee.department', 'employee.branch', 'employee.salaryGrade', 'employee.jobGrade', 'employee.salaryStep', 'employee.payrollGroup']);
         $data = $payslip->snapshot ?? [];
         $employee = $payslip->employee;
-        $organization = $employee->organization;
+        $business = $employee->business;
 
-        return Pdf::loadView('payslips.pdf', compact('payslip', 'employee', 'organization', 'data'))
+        return Pdf::loadView('payslips.pdf', compact('payslip', 'employee', 'business', 'data'))
             ->setPaper('a4')
             ->download($payslip->payslip_number.'.pdf');
     }

@@ -3,6 +3,7 @@
 namespace App\Models\Concerns;
 
 use App\Models\AuditLog;
+use App\Models\Employee;
 use App\Support\TenantContext;
 
 trait Auditable
@@ -42,9 +43,9 @@ trait Auditable
         };
 
         AuditLog::query()->create([
-            'organization_id' => $model->organization_id ?? $tenant->id(),
+            'bus_id' => $model->bus_id ?? $tenant->id(),
             'user_id' => auth()->id(),
-            'employee_id' => $model instanceof \App\Models\Employee ? $model->id : ($model->employee_id ?? null),
+            'employee_id' => $model instanceof Employee ? $model->id : ($model->employee_id ?? null),
             'module' => $model->auditModule ?? strtolower(class_basename($model)),
             'action' => $action,
             'auditable_type' => $model::class,

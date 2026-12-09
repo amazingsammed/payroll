@@ -77,7 +77,7 @@ export default function AnalysisPage() {
       <PageHeader
         eyebrow="Analytic accounting"
         title="Ten analytical dimensions"
-        description="Every journal line can carry up to ten independent assignments. Dimensions are configurable per organization and drive multidimensional reporting."
+        description="Every journal line can carry up to ten independent assignments. Dimensions are configurable per business and drive multidimensional reporting."
         actions={
           <button className={buttonPrimary} onClick={() => setMappingOpen(true)}><SlidersHorizontal size={15} /> Account mapping</button>
         }

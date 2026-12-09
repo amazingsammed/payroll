@@ -4,29 +4,29 @@ namespace App\Support;
 
 class TenantContext
 {
-    private ?int $organizationId = null;
+    private ?int $businessId = null;
 
-    public function set(?int $organizationId): void
+    public function set(?int $businessId): void
     {
-        $this->organizationId = $organizationId;
+        $this->businessId = $businessId;
     }
 
     public function id(): ?int
     {
-        return $this->organizationId;
+        return $this->businessId;
     }
 
     public function has(): bool
     {
-        return $this->organizationId !== null;
+        return $this->businessId !== null;
     }
 
     public function requireId(): int
     {
-        if ($this->organizationId === null) {
-            throw new \RuntimeException('No organization context has been resolved for this request.');
+        if ($this->businessId === null) {
+            throw new \RuntimeException('No business context has been resolved for this request.');
         }
 
-        return $this->organizationId;
+        return $this->businessId;
     }
 }

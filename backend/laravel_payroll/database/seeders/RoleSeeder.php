@@ -2,7 +2,7 @@
 
 namespace Database\Seeders;
 
-use App\Models\Organization;
+use App\Models\Business;
 use App\Models\Permission;
 use App\Models\Role;
 use Database\Seeders\Concerns\LoadsSeedData;
@@ -15,13 +15,13 @@ class RoleSeeder extends Seeder
 
     public function run(): void
     {
-        $org = Organization::query()->orderBy('id')->firstOrFail();
+        $org = Business::query()->orderBy('id')->firstOrFail();
 
         $permissionIds = Permission::query()->pluck('id', 'slug');
 
         foreach ($this->loadSeedData('roles.json') as $row) {
             $role = Role::query()->updateOrCreate(
-                ['organization_id' => $org->id, 'slug' => $row['slug']],
+                ['bus_id' => $org->id, 'slug' => $row['slug']],
                 Arr::except($row, ['slug', 'permissions'])
             );
 

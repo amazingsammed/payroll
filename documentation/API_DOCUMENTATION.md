@@ -47,21 +47,21 @@ Endpoints that return a raw Laravel paginator place pagination directly on `data
 | POST | `/auth/login` | `email`, `password`, optional `device_name`; returns token and user |
 | GET | `/auth/me` | Current user, roles and permission slugs |
 | POST | `/auth/logout` | Revokes the current token |
-| GET | `/auth/organizations` | Organizations the user can access |
-| POST | `/auth/switch-organization` | Updates default organization |
+| GET | `/auth/businesses` | Businesss the user can access |
+| POST | `/auth/switch-business` | Updates default business |
 | PATCH | `/auth/profile` | Name, phone, locale, password |
 
-All endpoints below require `Authorization: Bearer <token>` and `X-Organization-Id: <id>`. Membership is validated
+All endpoints below require `Authorization: Bearer <token>` and `X-Business-Id: <id>`. Membership is validated
 on every request.
 
-## Organization
+## Business
 
 | Method | Path | Permission |
 |---|---|---|
-| GET | `/organization` | authenticated |
-| GET | `/organization/meta` | authenticated (form metadata) |
-| PUT | `/organization` | `organization.manage` |
-| GET/POST/PUT/DELETE | `/organization/{type}` | read: authenticated; write: `organization.manage` |
+| GET | `/business` | authenticated |
+| GET | `/business/meta` | authenticated (form metadata) |
+| PUT | `/business` | `business.manage` |
+| GET/POST/PUT/DELETE | `/business/{type}` | read: authenticated; write: `business.manage` |
 
 `{type}`: `legal-entities`, `branches`, `departments`, `cost-centres`, `projects`, `business-units`, `locations`,
 `payroll-groups`, `accounting-periods`, `payroll-periods`, `currencies`.
@@ -240,7 +240,7 @@ Percentages for a dimension must total 100.
 | GET | `/reports/exceptions?payroll_run_id=` | `report.view` |
 | GET | `/reports/drilldown` | `report.view` |
 
-Reports accept organization-scoped filters (run, period, employee, account) where applicable. Cost-by-dimension
+Reports accept business-scoped filters (run, period, employee, account) where applicable. Cost-by-dimension
 uses **posted** journals only.
 
 ## Import/export, audit and administration

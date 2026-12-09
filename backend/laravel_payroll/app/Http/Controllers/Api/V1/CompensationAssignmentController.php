@@ -38,7 +38,7 @@ class CompensationAssignmentController extends ApiController
             return $this->fail($error, 422);
         }
 
-        $data['organization_id'] = $employee->organization_id;
+        $data['bus_id'] = $employee->bus_id;
         $data['status'] = 'approved';
         $data['approved_by'] = $request->user()->id;
 
@@ -91,7 +91,7 @@ class CompensationAssignmentController extends ApiController
         $data['end_date'] = $to;
         unset($data['effective_from'], $data['effective_to']);
 
-        $data['organization_id'] = $employee->organization_id;
+        $data['bus_id'] = $employee->bus_id;
         $data['status'] = 'approved';
         $data['approved_by'] = $request->user()->id;
 
@@ -130,7 +130,7 @@ class CompensationAssignmentController extends ApiController
             return $this->fail($error, 422);
         }
 
-        $data['organization_id'] = $employee->organization_id;
+        $data['bus_id'] = $employee->bus_id;
         $data['status'] = 'approved';
         $data['approved_by'] = $request->user()->id;
 
@@ -201,8 +201,8 @@ class CompensationAssignmentController extends ApiController
         if (! $component) {
             return $this->fail('The selected pay component does not exist.', 422);
         }
-        if ($component->organization_id !== app(TenantContext::class)->requireId()) {
-            return $this->fail('The selected pay component belongs to another organization.', 422);
+        if ($component->bus_id !== app(TenantContext::class)->requireId()) {
+            return $this->fail('The selected pay component belongs to another business.', 422);
         }
 
         $period = PayrollPeriod::query()->findOrFail($data['payroll_period_id']);
@@ -210,7 +210,7 @@ class CompensationAssignmentController extends ApiController
             return $this->fail('Payroll inputs cannot be added to a closed period.', 422);
         }
 
-        $data['organization_id'] = $period->organization_id;
+        $data['bus_id'] = $period->bus_id;
         $data['status'] = ! empty($data['approve']) && $request->user()->hasPermission('payroll.approve') ? 'approved' : 'pending';
         $data['submitted_by'] = $request->user()->id;
         $data['approved_by'] = $data['status'] === 'approved' ? $request->user()->id : null;

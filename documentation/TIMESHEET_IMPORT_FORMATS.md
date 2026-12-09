@@ -14,13 +14,13 @@ A CSV template is downloadable from `GET /api/v1/imports/templates/timesheets`.
 
 | Column | Required | Notes |
 |---|---|---|
-| `employee_number` | yes | Must exist in the organization |
+| `employee_number` | yes | Must exist in the business |
 | `work_date` | yes | ISO date; the system groups rows into Monday–Sunday weeks |
 | `normal_hours` | yes | 0–24 |
 | `overtime_hours` | no | 0–24 |
 | `weekend_hours` | no | 0–24 |
 | `holiday_hours` | no | 0–24 |
-| `project_code` | no | Must resolve to a project in the organization |
+| `project_code` | no | Must resolve to a project in the business |
 | `cost_centre_code` | no | Posts analytic cost-centre value |
 | `department_code` | no | Overrides employee department on the line |
 | `activity` | no | Free text |

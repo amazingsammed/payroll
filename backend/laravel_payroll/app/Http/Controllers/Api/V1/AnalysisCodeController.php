@@ -29,7 +29,7 @@ class AnalysisCodeController extends ApiController
                 'string',
                 'max:48',
                 Rule::unique('analysis_codes', 'code')
-                    ->where('organization_id', app(TenantContext::class)->requireId()),
+                    ->where('bus_id', app(TenantContext::class)->requireId()),
             ],
             'name' => ['required', 'string', 'max:160'],
             'description' => ['nullable', 'string'],
@@ -47,7 +47,7 @@ class AnalysisCodeController extends ApiController
                 'string',
                 'max:48',
                 Rule::unique('analysis_codes', 'code')
-                    ->where('organization_id', app(TenantContext::class)->requireId())
+                    ->where('bus_id', app(TenantContext::class)->requireId())
                     ->ignore($analysisCode->id),
             ],
             'name' => ['sometimes', 'string', 'max:160'],

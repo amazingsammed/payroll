@@ -36,7 +36,7 @@ export default function PayrollInputsPage() {
 
   useEffect(load, [page]);
   useEffect(() => {
-    apiData<Meta>("/organization/meta").then(setMeta).catch(() => undefined);
+    apiData<Meta>("/business/meta").then(setMeta).catch(() => undefined);
     apiPage<EmployeeOption>("/employees?per_page=200").then((data) => setEmployees(data.data)).catch(() => undefined);
     apiData<Component[]>("/earning-types?active_only=1").then(setEarnings).catch(() => undefined);
     apiData<Component[]>("/deduction-types?active_only=1").then(setDeductions).catch(() => undefined);

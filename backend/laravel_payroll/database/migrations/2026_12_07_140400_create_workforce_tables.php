@@ -49,6 +49,7 @@ return new class extends Migration
             $table->id();
             $table->foreignId('timesheet_id')->constrained()->cascadeOnDelete();
             $table->date('work_date');
+            $table->string('day_type', 24)->default('worked');
             $table->foreignId('project_id')->nullable()->constrained()->nullOnDelete();
             $table->foreignId('department_id')->nullable()->constrained()->nullOnDelete();
             $table->foreignId('branch_id')->nullable()->constrained()->nullOnDelete();

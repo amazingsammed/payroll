@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api\V1;
 
 use App\Models\ImportBatch;
 use App\Services\ImportExport\ImportService;
+use App\Support\TenantContext;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -72,7 +73,7 @@ class ImportController extends ApiController
         $path = $file->store('imports/raw', 'local');
 
         $batch = ImportBatch::query()->create([
-            'organization_id' => app(\App\Support\TenantContext::class)->requireId(),
+            'bus_id' => app(TenantContext::class)->requireId(),
             'type' => $data['type'],
             'original_filename' => $file->getClientOriginalName(),
             'stored_path' => $path,

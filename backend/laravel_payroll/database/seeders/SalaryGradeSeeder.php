@@ -2,7 +2,7 @@
 
 namespace Database\Seeders;
 
-use App\Models\Organization;
+use App\Models\Business;
 use App\Models\SalaryGrade;
 use Database\Seeders\Concerns\LoadsSeedData;
 use Illuminate\Database\Seeder;
@@ -13,11 +13,11 @@ class SalaryGradeSeeder extends Seeder
 
     public function run(): void
     {
-        $org = Organization::query()->orderBy('id')->firstOrFail();
+        $org = Business::query()->orderBy('id')->firstOrFail();
 
         foreach ($this->loadSeedData('salary_grades.json') as $row) {
             SalaryGrade::query()->updateOrCreate(
-                ['organization_id' => $org->id, 'code' => $row['code']],
+                ['bus_id' => $org->id, 'code' => $row['code']],
                 [
                     'name' => $row['name'],
                     'steps' => $row['steps'],

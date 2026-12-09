@@ -4,7 +4,7 @@ class AdminRepository {
   final ApiClient _api = ApiClient.instance;
 
   Future<Map<String, dynamic>> meta() async {
-    return Map<String, dynamic>.from(await _api.get('/organization/meta') as Map);
+    return Map<String, dynamic>.from(await _api.get('/business/meta') as Map);
   }
 
   Future<List<Map<String, dynamic>>> analysisCodes() async {

@@ -4,24 +4,24 @@ The schema is relational and normalized. Monetary values use `DECIMAL(15,2)`; ra
 used only for flexible metadata (settings, breakdown snapshots, emergency contacts) and never as the sole source of
 financial or analytic truth.
 
-## Organization and administration
+## Business and administration
 
 | Table | Purpose | Key relationships |
 |---|---|---|
-| `organizations` | Tenant root | has many legal entities, branches, users |
-| `legal_entities` | Statutory employer | organization, branches |
-| `branches`, `locations` | Physical/operating units | organization, legal entity |
+| `businesses` | Tenant root | has many legal entities, branches, users |
+| `legal_entities` | Statutory employer | business, branches |
+| `branches`, `locations` | Physical/operating units | business, legal entity |
 | `departments` | Hierarchy | branch, parent department, manager employee |
-| `cost_centres`, `projects`, `business_units` | Analytic sources | organization, branch, department |
+| `cost_centres`, `projects`, `business_units` | Analytic sources | business, branch, department |
 | `payroll_groups` | Employee population and frequency | legal entity, branch |
 | `payroll_periods` | Pay window | group, accounting period, statutory rule set |
 | `accounting_periods` | Ledger period and lock | legal entity |
 | `currencies` | Currency metadata | — |
-| `organization_user` | Membership | organization, user |
-| `roles`, `permissions`, `role_user`, `permission_role` | RBAC | organization/user/role |
+| `business_user` | Membership | business, user |
+| `roles`, `permissions`, `role_user`, `permission_role` | RBAC | business/user/role |
 | `login_histories` | Authentication audit | user |
-| `audit_logs` | Business audit | organization, user, employee |
-| `approval_workflows`, `approval_requests`, `approval_actions` | Generic approval framework | organization, approvable |
+| `audit_logs` | Business audit | business, user, employee |
+| `approval_workflows`, `approval_requests`, `approval_actions` | Generic approval framework | business, approvable |
 | `notifications` | Laravel database notifications | user |
 
 ## Human resources
@@ -91,7 +91,7 @@ the schedule and payroll-paid installments, including principal/interest split a
 - `accounts` — hierarchical chart of accounts with type and normal balance
 - `journals` — header with source morph, totals, status, posting/reversal references
 - `journal_lines` — account, debit, credit, employee, source component, allocation percentage
-- `analysis_dimensions` — exactly 10 configurable slots per organization
+- `analysis_dimensions` — exactly 10 configurable slots per business
 - `analysis_dimension_values` — hierarchical values
 - `analysis_assignments` — one value per dimension per journal line (max 10 rows/line)
 - `payroll_account_mappings` — component/group/category account overrides

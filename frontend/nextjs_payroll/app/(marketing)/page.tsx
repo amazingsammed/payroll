@@ -25,7 +25,7 @@ const productFeatures: { icon: LucideIcon; title: string; body: string; points: 
   {
     icon: Wallet,
     title: "Run payroll with confidence",
-    body: "Calculate monthly, bi-weekly or one-off payrolls for every organization, with review and approval built into the run.",
+    body: "Calculate monthly, bi-weekly or one-off payrolls for every business, with review and approval built into the run.",
     points: ["Multiple pay periods", "Review and approval stages", "Recalculation and reversals"],
   },
   {
@@ -56,7 +56,7 @@ const productFeatures: { icon: LucideIcon; title: string; body: string; points: 
     icon: FileBarChart2,
     title: "Close with clear reports",
     body: "Move from a single payslip to the full period in a few clicks, with exports your accountant can use.",
-    points: ["Six report views", "Organization and period filters", "CSV export"],
+    points: ["Six report views", "Business and period filters", "CSV export"],
   },
 ];
 
@@ -127,7 +127,7 @@ const modules: { icon: LucideIcon; title: string; body: string; meta: string; hr
   {
     icon: ChartNoAxesCombined,
     title: "Budgets & analysis",
-    body: "Set budgets and compare payroll spend by organization, department or project.",
+    body: "Set budgets and compare payroll spend by business, department or project.",
     meta: "Budgets · Variance · Dimensions",
     href: "/doc#budgets",
   },
@@ -150,8 +150,8 @@ const modules: { icon: LucideIcon; title: string; body: string; meta: string; hr
 const workflow = [
   {
     step: "01",
-    title: "Set up the organization",
-    body: "Add your organization, employees, compensation and statutory rules. Import existing records when you start.",
+    title: "Set up the business",
+    body: "Add your business, employees, compensation and statutory rules. Import existing records when you start.",
   },
   {
     step: "02",
@@ -173,7 +173,7 @@ const workflow = [
 const reports = [
   {
     title: "Payroll register",
-    body: "Every payslip in the period, by organization and department.",
+    body: "Every payslip in the period, by business and department.",
   },
   {
     title: "Statutory returns",
@@ -222,7 +222,7 @@ const roles = [
   {
     initials: "AD",
     name: "Administrator",
-    body: "Controls access, statutory setup and organization settings.",
+    body: "Controls access, statutory setup and business settings.",
     tags: ["Users", "Roles", "Statutory"],
     tone: "bg-violet-100 text-violet-800",
   },
@@ -232,17 +232,17 @@ const faqs = [
   {
     question: "Who can use Sammedtech Payroll?",
     answer:
-      "It is built for teams that run payroll in Ghana — from a single company to a group that manages several organizations. Your administrator creates accounts, assigns roles and decides which organizations each person can see.",
+      "It is built for teams that run payroll in Ghana — from a single company to a group that manages several businesses. Your administrator creates accounts, assigns roles and decides which businesses each person can see.",
   },
   {
     question: "Do we need to install anything?",
     answer:
-      "No. Sammedtech Payroll runs in the browser. Sign in from any modern device, pick the organization you are working in and continue exactly where you left off.",
+      "No. Sammedtech Payroll runs in the browser. Sign in from any modern device, pick the business you are working in and continue exactly where you left off.",
   },
   {
-    question: "Can we manage more than one organization?",
+    question: "Can we manage more than one business?",
     answer:
-      "Yes. The workspace is multi-organization by design. Users switch between the organizations they are linked to, and every document, report and permission follows the active organization.",
+      "Yes. The workspace is multi-business by design. Users switch between the businesses they are linked to, and every document, report and permission follows the active business.",
   },
   {
     question: "Does it handle Ghanaian statutory returns?",
@@ -262,12 +262,12 @@ const faqs = [
   {
     question: "How is access controlled?",
     answer:
-      "Permissions follow the module.action.scope convention. Viewing, creating, updating and deleting are separate permissions, and users only see the organizations they are linked to. Each person gets a focused workspace.",
+      "Permissions follow the module.action.scope convention. Viewing, creating, updating and deleting are separate permissions, and users only see the businesses they are linked to. Each person gets a focused workspace.",
   },
   {
     question: "How do we get an account?",
     answer:
-      "Accounts are created by your business administrator. If your organization already uses Sammedtech Payroll, sign in with the account you were given and open the app.",
+      "Accounts are created by your business administrator. If your business already uses Sammedtech Payroll, sign in with the account you were given and open the app.",
   },
 ];
 
@@ -321,7 +321,7 @@ export default function MarketingHomePage() {
                 Keep the books.
               </h1>
               <p className="mt-6 max-w-xl text-[15px] leading-relaxed text-slate-600 sm:text-base">
-                Sammedtech Payroll is a multi-organization payroll, workforce and accounting workspace for businesses in Ghana. Collect
+                Sammedtech Payroll is a multi-business payroll, workforce and accounting workspace for businesses in Ghana. Collect
                 time, calculate pay, file statutory returns and post the journal — all from one system.
               </p>
               <div className="mt-8 flex flex-wrap items-center gap-3">
@@ -344,7 +344,7 @@ export default function MarketingHomePage() {
                   "Built for businesses in Ghana",
                   "PAYE and SSNIT ready",
                   "Role-based access",
-                  "Multi-organization by design",
+                  "Multi-business by design",
                 ].map((item) => (
                   <li key={item} className="flex items-center gap-2">
                     <span className="grid h-4 w-4 place-items-center rounded-full bg-emerald-100 text-emerald-700">
@@ -540,7 +540,7 @@ export default function MarketingHomePage() {
             <SectionHeading
               eyebrow="The module map"
               title="Every document, in its place."
-              body="Open only the areas your role needs. Each module follows the active organization and your permissions, so the workspace stays focused."
+              body="Open only the areas your role needs. Each module follows the active business and your permissions, so the workspace stays focused."
             />
             <Link
               href="/doc#workspace-tour"
@@ -663,7 +663,7 @@ export default function MarketingHomePage() {
                   {
                     icon: Landmark,
                     title: "Ghana-first by design",
-                    body: "GHS currency, Ghanaian statutory structure and organizations that operate across entities.",
+                    body: "GHS currency, Ghanaian statutory structure and businesses that operate across entities.",
                   },
                 ].map((item) => {
                   const Icon = item.icon;
@@ -688,7 +688,7 @@ export default function MarketingHomePage() {
             <SectionHeading
               eyebrow="Reporting"
               title="Answers, not just data."
-              body="Choose an organization and a period, then read the month from the payslip to the trial balance. Export any report to CSV when you need to share it."
+              body="Choose an business and a period, then read the month from the payslip to the trial balance. Export any report to CSV when you need to share it."
             />
             <Link
               href="/doc#reports"
@@ -720,7 +720,7 @@ export default function MarketingHomePage() {
           </div>
 
           <p className="mt-8 text-center text-xs text-slate-500">
-            Every report respects the active organization, the selected period and your role permissions.
+            Every report respects the active business, the selected period and your role permissions.
           </p>
         </div>
       </section>
@@ -733,12 +733,12 @@ export default function MarketingHomePage() {
               <SectionHeading
                 eyebrow="For the whole team"
                 title="Give every role the access it needs."
-                body="Access is controlled with granular permissions and organization assignments. The navigation only shows what each person can use, and sensitive actions are separate from viewing."
+                body="Access is controlled with granular permissions and business assignments. The navigation only shows what each person can use, and sensitive actions are separate from viewing."
               />
               <ul className="mt-6 space-y-2.5 text-[13px] text-slate-600">
                 {[
                   "Permissions follow the module.action.scope convention.",
-                  "Users only see the organizations they are linked to.",
+                  "Users only see the businesses they are linked to.",
                   "Create, update and delete are separate permissions.",
                   "Each person gets a focused workspace, not a wall of links.",
                 ].map((item) => (
@@ -806,7 +806,7 @@ export default function MarketingHomePage() {
               <SectionHeading
                 eyebrow="Questions"
                 title="Before you open the workspace."
-                body="A few common questions about accounts, organizations and the way the system fits together. The full guide has the rest."
+                body="A few common questions about accounts, businesses and the way the system fits together. The full guide has the rest."
               />
               <Link
                 href="/doc"
@@ -844,12 +844,12 @@ export default function MarketingHomePage() {
               className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_-10%,rgba(52,211,153,0.28),transparent_55%)]"
             />
             <div className="relative mx-auto max-w-2xl">
-              <p className="text-[11px] font-semibold uppercase tracking-[0.24em] text-emerald-400">One account, every organization</p>
+              <p className="text-[11px] font-semibold uppercase tracking-[0.24em] text-emerald-400">One account, every business</p>
               <h2 className="mt-4 text-3xl font-semibold leading-tight tracking-[-0.03em] sm:text-4xl">
                 Ready to run the next pay period?
               </h2>
               <p className="mx-auto mt-4 max-w-xl text-sm leading-relaxed text-slate-300">
-                Sign in with your Sammedtech Payroll account, choose an organization and pick up where you left off. Every approved input is
+                Sign in with your Sammedtech Payroll account, choose an business and pick up where you left off. Every approved input is
                 waiting for the next run.
               </p>
               <div className="mt-8 flex flex-wrap items-center justify-center gap-3">

@@ -1,6 +1,6 @@
 <?php
 
-use App\Models\Organization;
+use App\Models\Business;
 use Database\Seeders\PayrollDemoSeeder;
 use Database\Seeders\StatutorySeeder;
 
@@ -16,7 +16,7 @@ beforeEach(function () {
 
     $this->headers = [
         'Authorization' => 'Bearer '.$response->json('data.token'),
-        'X-Organization-Id' => (string) Organization::query()->firstOrFail()->id,
+        'X-Business-Id' => (string) Business::query()->firstOrFail()->id,
     ];
 });
 

@@ -2,6 +2,7 @@
 
 use App\Models\AnalysisDimension;
 use App\Models\AnalysisDimensionValue;
+use App\Models\Business;
 use App\Models\DeductionType;
 use App\Models\EarningType;
 use App\Models\Employee;
@@ -12,7 +13,6 @@ use App\Models\Journal;
 use App\Models\LeaveApplication;
 use App\Models\LeaveType;
 use App\Models\LoanRepayment;
-use App\Models\Organization;
 use App\Models\PayrollGroup;
 use App\Models\PayrollInput;
 use App\Models\PayrollPeriod;
@@ -31,7 +31,7 @@ beforeEach(function () {
     $this->seed(StatutorySeeder::class);
     $this->seed(PayrollDemoSeeder::class);
 
-    $this->org = Organization::query()->firstOrFail();
+    $this->org = Business::query()->firstOrFail();
     app(TenantContext::class)->set($this->org->id);
 
     $this->run = PayrollRun::query()->firstOrFail();
@@ -88,7 +88,7 @@ it('produces a balanced journal with ten dimension assignments on every line', f
     expect($journal->status)->toBe('draft')
         ->and(Money::from($journal->total_debit)->toDecimal())->toBe(Money::from($journal->total_credit)->toDecimal());
 
-    $dimensionCount = AnalysisDimension::query()->where('organization_id', $this->org->id)->where('is_active', true)->count();
+    $dimensionCount = AnalysisDimension::query()->where('bus_id', $this->org->id)->where('is_active', true)->count();
     expect($dimensionCount)->toBe(10);
 
     foreach ($journal->lines as $line) {
@@ -146,7 +146,7 @@ it('splits salary expense across projects using reconciled percentage allocation
     $this->calculator->calculate($this->run);
 
     $projectDimension = AnalysisDimension::query()
-        ->where('organization_id', $this->org->id)
+        ->where('bus_id', $this->org->id)
         ->where('dimension_type', 'project')
         ->firstOrFail();
 
@@ -156,7 +156,7 @@ it('splits salary expense across projects using reconciled percentage allocation
     $employee = Employee::query()->where('employee_number', 'EMP001')->firstOrFail();
 
     EmployeeAnalysisAllocation::query()->create([
-        'organization_id' => $this->org->id,
+        'bus_id' => $this->org->id,
         'employee_id' => $employee->id,
         'analysis_dimension_id' => $projectDimension->id,
         'analysis_dimension_value_id' => $projectA->id,
@@ -164,7 +164,7 @@ it('splits salary expense across projects using reconciled percentage allocation
         'priority' => 10,
     ]);
     EmployeeAnalysisAllocation::query()->create([
-        'organization_id' => $this->org->id,
+        'bus_id' => $this->org->id,
         'employee_id' => $employee->id,
         'analysis_dimension_id' => $projectDimension->id,
         'analysis_dimension_value_id' => $projectB->id,
@@ -188,10 +188,10 @@ it('splits salary expense across projects using reconciled percentage allocation
 
 it('prorates basic pay for approved unpaid leave', function () {
     $employee = Employee::query()->where('employee_number', 'EMP002')->firstOrFail();
-    $unpaid = LeaveType::query()->where('organization_id', $this->org->id)->where('code', 'UNPAID')->firstOrFail();
+    $unpaid = LeaveType::query()->where('bus_id', $this->org->id)->where('code', 'UNPAID')->firstOrFail();
 
     LeaveApplication::query()->create([
-        'organization_id' => $this->org->id,
+        'bus_id' => $this->org->id,
         'employee_id' => $employee->id,
         'leave_type_id' => $unpaid->id,
         'start_date' => '2026-12-02',
@@ -215,7 +215,7 @@ it('uses the statutory schedule effective for historical payroll periods', funct
     $group = PayrollGroup::query()->firstOrFail();
 
     $period = PayrollPeriod::query()->create([
-        'organization_id' => $this->org->id,
+        'bus_id' => $this->org->id,
         'payroll_group_id' => $group->id,
         'code' => '2026-06',
         'start_date' => '2026-06-01',
@@ -226,7 +226,7 @@ it('uses the statutory schedule effective for historical payroll periods', funct
     ]);
 
     $run = PayrollRun::query()->create([
-        'organization_id' => $this->org->id,
+        'bus_id' => $this->org->id,
         'payroll_group_id' => $group->id,
         'payroll_period_id' => $period->id,
         'run_number' => '2026-06-01',
@@ -241,10 +241,10 @@ it('uses the statutory schedule effective for historical payroll periods', funct
 
 it('taxes the qualifying portion of a bonus at five percent and excess at marginal rates', function () {
     $employee = Employee::query()->where('employee_number', 'EMP001')->firstOrFail();
-    $bonusType = EarningType::query()->where('organization_id', $this->org->id)->where('code', 'BONUS')->firstOrFail();
+    $bonusType = EarningType::query()->where('bus_id', $this->org->id)->where('code', 'BONUS')->firstOrFail();
 
     PayrollInput::query()->create([
-        'organization_id' => $this->org->id,
+        'bus_id' => $this->org->id,
         'payroll_period_id' => $this->run->payroll_period_id,
         'employee_id' => $employee->id,
         'component_type' => 'earning',
@@ -267,10 +267,10 @@ it('taxes the qualifying portion of a bonus at five percent and excess at margin
 
 it('prevents negative net pay by deferring lower priority deductions', function () {
     $employee = Employee::query()->where('employee_number', 'EMP009')->firstOrFail();
-    $deduction = DeductionType::query()->where('organization_id', $this->org->id)->where('code', 'COOP')->firstOrFail();
+    $deduction = DeductionType::query()->where('bus_id', $this->org->id)->where('code', 'COOP')->firstOrFail();
 
     EmployeeDeduction::query()->create([
-        'organization_id' => $this->org->id,
+        'bus_id' => $this->org->id,
         'employee_id' => $employee->id,
         'deduction_type_id' => $deduction->id,
         'amount' => 999999,

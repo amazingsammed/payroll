@@ -157,7 +157,7 @@ class ReportController extends ApiController
             ->join('journals', 'journals.id', '=', 'journal_lines.journal_id')
             ->join('accounts', 'accounts.id', '=', 'journal_lines.account_id')
             ->where('analysis_assignments.analysis_dimension_id', $dimension->id)
-            ->where('journals.organization_id', app(TenantContext::class)->requireId())
+            ->where('journals.bus_id', app(TenantContext::class)->requireId())
             ->where('journals.status', 'posted')
             ->where('accounts.type', 'expense');
 
@@ -229,14 +229,14 @@ class ReportController extends ApiController
         $rows = DB::table('employee_leave_balances')
             ->join('employees', 'employees.id', '=', 'employee_leave_balances.employee_id')
             ->join('leave_types', 'leave_types.id', '=', 'employee_leave_balances.leave_type_id')
-            ->where('employee_leave_balances.organization_id', app(TenantContext::class)->requireId())
+            ->where('employee_leave_balances.bus_id', app(TenantContext::class)->requireId())
             ->when($request->filled('year'), fn ($q) => $q->where('employee_leave_balances.year', $request->integer('year')))
             ->select(['employees.employee_number', 'employees.first_name', 'employees.last_name', 'leave_types.name as leave_type', 'employee_leave_balances.year', 'employee_leave_balances.entitled_days', 'employee_leave_balances.used_days', 'employee_leave_balances.balance_days'])
             ->orderBy('employees.employee_number')
             ->get();
 
         $liability = DB::table('employee_leave_balances')
-            ->where('organization_id', app(TenantContext::class)->requireId())
+            ->where('bus_id', app(TenantContext::class)->requireId())
             ->sum('balance_days');
 
         return $this->ok(['rows' => $rows, 'total_unused_days' => $liability]);
@@ -246,7 +246,7 @@ class ReportController extends ApiController
     {
         $rows = DB::table('overtime_records')
             ->join('employees', 'employees.id', '=', 'overtime_records.employee_id')
-            ->where('overtime_records.organization_id', app(TenantContext::class)->requireId())
+            ->where('overtime_records.bus_id', app(TenantContext::class)->requireId())
             ->where('overtime_records.status', 'approved')
             ->when($request->filled('from'), fn ($q) => $q->whereDate('overtime_records.overtime_date', '>=', $request->date('from')))
             ->when($request->filled('to'), fn ($q) => $q->whereDate('overtime_records.overtime_date', '<=', $request->date('to')))
@@ -262,7 +262,7 @@ class ReportController extends ApiController
     {
         $rows = DB::table('employee_loans')
             ->join('employees', 'employees.id', '=', 'employee_loans.employee_id')
-            ->where('employee_loans.organization_id', app(TenantContext::class)->requireId())
+            ->where('employee_loans.bus_id', app(TenantContext::class)->requireId())
             ->whereIn('employee_loans.status', ['active', 'approved'])
             ->select(['employees.employee_number', 'employees.first_name', 'employees.last_name', 'employee_loans.loan_number', 'employee_loans.principal', 'employee_loans.balance', 'employee_loans.status'])
             ->get();
@@ -276,7 +276,7 @@ class ReportController extends ApiController
         $budget = PayrollBudget::query()->with('lines')->findOrFail($data['payroll_budget_id']);
 
         $actual = DB::table('payroll_runs')
-            ->where('organization_id', $budget->organization_id)
+            ->where('bus_id', $budget->bus_id)
             ->whereIn('status', ['posted', 'paid', 'approved'])
             ->when($request->filled('year'), fn ($q) => $q->whereYear('created_at', $budget->year))
             ->sum('total_employer_cost');

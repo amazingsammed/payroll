@@ -3,11 +3,11 @@ export type User = {
   name: string;
   email: string;
   phone?: string;
-  organization_id: number;
+  bus_id: number;
   employee_id?: number | null;
   roles: { id: number; name: string; slug: string }[];
   permissions: string[];
-  organizations: number[];
+  businesses: number[];
 };
 
 export type Paginated<T> = {

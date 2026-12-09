@@ -37,7 +37,7 @@
 <body>
 <div class="header">
     <div class="brand">
-        <h1>{{ $organization?->name ?? 'Employer' }}</h1>
+        <h1>{{ $business?->name ?? 'Employer' }}</h1>
         <p>{{ $employee->legalEntity?->name ?? '' }}</p>
         <p>{{ $employee->legalEntity?->address ?? '' }} {{ $employee->legalEntity?->city ?? '' }}</p>
         <p>TIN: {{ $employee->legalEntity?->tin ?? '—' }} · SSNIT Employer: {{ $employee->legalEntity?->ssnit_employer_number ?? '—' }}</p>

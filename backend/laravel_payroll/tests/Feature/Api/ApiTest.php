@@ -1,10 +1,10 @@
 <?php
 
+use App\Models\Business;
 use App\Models\Employee;
 use App\Models\Journal;
 use App\Models\LeaveApplication;
 use App\Models\LeaveType;
-use App\Models\Organization;
 use App\Models\PayrollRun;
 use App\Models\Payslip;
 use App\Models\Timesheet;
@@ -18,7 +18,7 @@ beforeEach(function () {
     $this->seed(StatutorySeeder::class);
     $this->seed(PayrollDemoSeeder::class);
 
-    $this->org = Organization::query()->firstOrFail();
+    $this->org = Business::query()->firstOrFail();
 });
 
 function apiLogin($test, string $email = 'admin@samtech.com', string $password = 'Password@123'): array
@@ -42,7 +42,7 @@ it('lists employees with salary data only for authorised users', function () {
     [$token] = apiLogin($this);
 
     $response = $this->withToken($token)
-        ->withHeader('X-Organization-Id', (string) $this->org->id)
+        ->withHeader('X-Business-Id', (string) $this->org->id)
         ->getJson('/api/v1/employees')
         ->assertOk();
 
@@ -52,12 +52,12 @@ it('lists employees with salary data only for authorised users', function () {
     [$employeeToken] = apiLogin($this, 'ama.mensah@samtech.com');
 
     $other = $this->withToken($employeeToken)
-        ->withHeader('X-Organization-Id', (string) $this->org->id)
+        ->withHeader('X-Business-Id', (string) $this->org->id)
         ->getJson('/api/v1/employees')
         ->assertForbidden();
 
     $own = $this->withToken($employeeToken)
-        ->withHeader('X-Organization-Id', (string) $this->org->id)
+        ->withHeader('X-Business-Id', (string) $this->org->id)
         ->getJson('/api/v1/me/employee')
         ->assertOk();
 
@@ -66,7 +66,7 @@ it('lists employees with salary data only for authorised users', function () {
 
 it('calculates, approves, posts and payslips a payroll through the API', function () {
     [$token] = apiLogin($this);
-    $headers = ['Authorization' => 'Bearer '.$token, 'X-Organization-Id' => (string) $this->org->id];
+    $headers = ['Authorization' => 'Bearer '.$token, 'X-Business-Id' => (string) $this->org->id];
 
     $runId = PayrollRun::query()->value('id');
 
@@ -92,12 +92,12 @@ it('calculates, approves, posts and payslips a payroll through the API', functio
     $this->withHeaders($headers)->get("/api/v1/payslips/{$payslip->id}/pdf")->assertOk();
 });
 
-it('returns organization meta including job grades for employee forms', function () {
+it('returns business meta including job grades for employee forms', function () {
     [$token] = apiLogin($this);
 
     $response = $this->withToken($token)
-        ->withHeader('X-Organization-Id', (string) $this->org->id)
-        ->getJson('/api/v1/organization/meta')
+        ->withHeader('X-Business-Id', (string) $this->org->id)
+        ->getJson('/api/v1/business/meta')
         ->assertOk();
 
     $jobGrades = $response->json('data.job_grades');
@@ -106,8 +106,8 @@ it('returns organization meta including job grades for employee forms', function
         ->and($jobGrades[0])->toHaveKeys(['id', 'name']);
 });
 
-it('enforces organization isolation for multi-company access', function () {
-    $otherOrg = Organization::query()->create([
+it('enforces business isolation for multi-company access', function () {
+    $otherOrg = Business::query()->create([
         'name' => 'Other Ghana Ltd',
         'code' => 'OTHER',
         'slug' => 'other',
@@ -120,23 +120,23 @@ it('enforces organization isolation for multi-company access', function () {
         'name' => 'Other Admin',
         'email' => 'other@example.test',
         'password' => Hash::make('Password@123'),
-        'organization_id' => $otherOrg->id,
+        'bus_id' => $otherOrg->id,
         'is_active' => true,
         'email_verified_at' => now(),
     ]);
-    $user->organizations()->attach($otherOrg->id, ['is_default' => true, 'status' => 'active']);
+    $user->businesses()->attach($otherOrg->id, ['is_default' => true, 'status' => 'active']);
 
     [$token] = apiLogin($this, 'other@example.test');
 
     $this->withToken($token)
-        ->withHeader('X-Organization-Id', (string) $this->org->id)
+        ->withHeader('X-Business-Id', (string) $this->org->id)
         ->getJson('/api/v1/employees')
         ->assertForbidden();
 });
 
 it('submits and approves a timesheet and leave application', function () {
     [$token] = apiLogin($this, 'ama.mensah@samtech.com');
-    $headers = ['Authorization' => 'Bearer '.$token, 'X-Organization-Id' => (string) $this->org->id];
+    $headers = ['Authorization' => 'Bearer '.$token, 'X-Business-Id' => (string) $this->org->id];
 
     $this->withHeaders($headers)->postJson('/api/v1/timesheets', [
         'week_start' => '2026-12-01',
@@ -151,7 +151,7 @@ it('submits and approves a timesheet and leave application', function () {
     $this->withHeaders($headers)->postJson("/api/v1/timesheets/{$timesheetId}/submit")->assertOk();
 
     [$adminToken] = apiLogin($this);
-    $this->withHeaders(['Authorization' => 'Bearer '.$adminToken, 'X-Organization-Id' => (string) $this->org->id])
+    $this->withHeaders(['Authorization' => 'Bearer '.$adminToken, 'X-Business-Id' => (string) $this->org->id])
         ->postJson("/api/v1/timesheets/{$timesheetId}/approve")
         ->assertOk();
 
@@ -167,7 +167,7 @@ it('submits and approves a timesheet and leave application', function () {
 
     $leaveId = LeaveApplication::query()->value('id');
     app('auth')->forgetGuards();
-    $this->withHeaders(['Authorization' => 'Bearer '.$adminToken, 'X-Organization-Id' => (string) $this->org->id])
+    $this->withHeaders(['Authorization' => 'Bearer '.$adminToken, 'X-Business-Id' => (string) $this->org->id])
         ->postJson("/api/v1/leave/applications/{$leaveId}/approve")
         ->assertOk();
 
@@ -176,7 +176,7 @@ it('submits and approves a timesheet and leave application', function () {
 
 it('imports employees through the validation and commit workflow', function () {
     [$token] = apiLogin($this);
-    $headers = ['Authorization' => 'Bearer '.$token, 'X-Organization-Id' => (string) $this->org->id];
+    $headers = ['Authorization' => 'Bearer '.$token, 'X-Business-Id' => (string) $this->org->id];
 
     $csv = implode("\n", [
         'employee_number,first_name,last_name,employment_date,department_code,branch_code,basic_salary,effective_from',

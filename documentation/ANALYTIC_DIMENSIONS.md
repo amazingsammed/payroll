@@ -2,7 +2,7 @@
 
 ## Requirement
 
-Every journal line supports up to **ten independent analytical dimensions**, configurable per organization, without
+Every journal line supports up to **ten independent analytical dimensions**, configurable per business, without
 schema changes when a dimension is added. Dimensions are relational, not a JSON-only field.
 
 ## Tables
@@ -16,7 +16,7 @@ schema changes when a dimension is added. Dimensions are relational, not a JSON-
 
 Unique constraints:
 
-- one dimension per slot per organization
+- one dimension per slot per business
 - one value code per dimension
 - one assignment per dimension per journal line
 
@@ -35,7 +35,7 @@ Unique constraints:
 | 09 | Business unit | Residential, Commercial |
 | 10 | Custom | Management, Support |
 
-Each organization can rename, deactivate or repurpose slots and values. Required dimensions cause journal
+Each business can rename, deactivate or repurpose slots and values. Required dimensions cause journal
 generation to fail loudly if a value cannot be resolved.
 
 ## Resolution order

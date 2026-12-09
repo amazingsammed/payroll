@@ -6,7 +6,7 @@ async function forward(request: Request, context: RouteContext, method: string) 
   const { path } = await context.params;
   const cookie = request.headers.get("cookie") ?? "";
   const token = readCookie(cookie, "payroll_token");
-  const organization = readCookie(cookie, "payroll_org");
+  const business = readCookie(cookie, "payroll_business");
 
   if (!token) {
     return Response.json({ success: false, message: "Not authenticated." }, { status: 401 });
@@ -18,7 +18,7 @@ async function forward(request: Request, context: RouteContext, method: string) 
   const headers = new Headers();
   headers.set("Accept", "application/json");
   headers.set("Authorization", `Bearer ${token}`);
-  if (organization) headers.set("X-Organization-Id", organization);
+  if (business) headers.set("X-Business-Id", business);
   const contentType = request.headers.get("content-type");
   if (contentType) headers.set("Content-Type", contentType);
 

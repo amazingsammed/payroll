@@ -7,7 +7,7 @@ dimensions per line. The system never exports a single “total salary” figure
 
 ## Chart of accounts
 
-`accounts` is organization-scoped, hierarchical, and supports group vs postable accounts, type and normal balance.
+`accounts` is business-scoped, hierarchical, and supports group vs postable accounts, type and normal balance.
 The demo seed provides:
 
 ```
@@ -45,7 +45,7 @@ The demo seed provides:
 For each payroll line, `AccountResolver` resolves the account in this order:
 
 1. Explicit account on the earning/deduction type.
-2. `payroll_account_mappings` matching organization, component type/id, payroll group and employee category, ordered
+2. `payroll_account_mappings` matching business, component type/id, payroll group and employee category, ordered
    by specificity and priority.
 3. Type-specific default code (overtime → 5400, bonus → 5500, deduction → 2180, etc.).
 4. Control account defaults: PAYE 2110, employee SSNIT 2120, employer SSNIT 2130, tier 2 2140, tier 3 2150, net pay

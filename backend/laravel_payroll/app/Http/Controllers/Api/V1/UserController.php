@@ -2,10 +2,12 @@
 
 namespace App\Http\Controllers\Api\V1;
 
+use App\Models\Employee;
 use App\Models\LoginHistory;
 use App\Models\Permission;
 use App\Models\Role;
 use App\Models\User;
+use App\Support\TenantContext;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -16,11 +18,11 @@ class UserController extends ApiController
 {
     public function index(Request $request): JsonResponse
     {
-        $orgId = app(\App\Support\TenantContext::class)->requireId();
+        $orgId = app(TenantContext::class)->requireId();
         $users = User::query()
             ->where(function ($query) use ($orgId) {
-                $query->whereHas('organizations', fn ($q) => $q->where('organizations.id', $orgId))
-                    ->orWhere('organization_id', $orgId);
+                $query->whereHas('businesses', fn ($q) => $q->where('businesses.id', $orgId))
+                    ->orWhere('bus_id', $orgId);
             })
             ->with('roles')
             ->orderBy('name')
@@ -34,7 +36,7 @@ class UserController extends ApiController
                     'is_active' => $user->is_active,
                     'last_login_at' => $user->last_login_at?->toIso8601String(),
                     'employee_id' => $user->employee?->id,
-                    'roles' => $user->rolesForOrganization($orgId)->map(fn ($role) => ['id' => $role->id, 'name' => $role->name, 'slug' => $role->slug])->values(),
+                    'roles' => $user->rolesForBusiness($orgId)->map(fn ($role) => ['id' => $role->id, 'name' => $role->name, 'slug' => $role->slug])->values(),
                 ];
             });
 
@@ -43,14 +45,14 @@ class UserController extends ApiController
 
     public function store(Request $request): JsonResponse
     {
-        $orgId = app(\App\Support\TenantContext::class)->requireId();
+        $orgId = app(TenantContext::class)->requireId();
         $data = $request->validate([
             'name' => ['required', 'string', 'max:120'],
             'email' => ['required', 'email', 'max:160', 'unique:users,email'],
             'phone' => ['nullable', 'string', 'max:32'],
             'password' => ['required', 'string', 'min:8'],
             'role_ids' => ['required', 'array', 'min:1'],
-            'role_ids.*' => ['integer', Rule::exists('roles', 'id')->where('organization_id', $orgId)],
+            'role_ids.*' => ['integer', Rule::exists('roles', 'id')->where('bus_id', $orgId)],
             'employee_id' => ['nullable', 'integer', 'exists:employees,id'],
         ]);
 
@@ -60,21 +62,21 @@ class UserController extends ApiController
                 'email' => $data['email'],
                 'phone' => $data['phone'] ?? null,
                 'password' => Hash::make($data['password']),
-                'organization_id' => $orgId,
+                'bus_id' => $orgId,
                 'is_active' => true,
                 'email_verified_at' => now(),
             ]);
 
-            $user->organizations()->attach($orgId, ['is_default' => true, 'status' => 'active']);
+            $user->businesses()->attach($orgId, ['is_default' => true, 'status' => 'active']);
 
             $roles = [];
             foreach ($data['role_ids'] as $roleId) {
-                $roles[$roleId] = ['organization_id' => $orgId];
+                $roles[$roleId] = ['bus_id' => $orgId];
             }
             $user->roles()->attach($roles);
 
             if (! empty($data['employee_id'])) {
-                \App\Models\Employee::query()->whereKey($data['employee_id'])->update(['user_id' => $user->id]);
+                Employee::query()->whereKey($data['employee_id'])->update(['user_id' => $user->id]);
             }
 
             return $user;
@@ -85,13 +87,13 @@ class UserController extends ApiController
 
     public function update(Request $request, User $user): JsonResponse
     {
-        $orgId = app(\App\Support\TenantContext::class)->requireId();
+        $orgId = app(TenantContext::class)->requireId();
         $data = $request->validate([
             'name' => ['sometimes', 'string', 'max:120'],
             'phone' => ['nullable', 'string', 'max:32'],
             'is_active' => ['sometimes', 'boolean'],
             'role_ids' => ['sometimes', 'array'],
-            'role_ids.*' => ['integer', Rule::exists('roles', 'id')->where('organization_id', $orgId)],
+            'role_ids.*' => ['integer', Rule::exists('roles', 'id')->where('bus_id', $orgId)],
         ]);
 
         DB::transaction(function () use ($data, $user, $orgId) {
@@ -100,7 +102,7 @@ class UserController extends ApiController
             if (isset($data['role_ids'])) {
                 $roles = [];
                 foreach ($data['role_ids'] as $roleId) {
-                    $roles[$roleId] = ['organization_id' => $orgId];
+                    $roles[$roleId] = ['bus_id' => $orgId];
                 }
                 $user->roles()->detach();
                 $user->roles()->attach($roles);
@@ -130,7 +132,7 @@ class UserController extends ApiController
         ]);
 
         $role = Role::query()->create([
-            'organization_id' => app(\App\Support\TenantContext::class)->requireId(),
+            'bus_id' => app(TenantContext::class)->requireId(),
             'name' => $data['name'],
             'slug' => $data['slug'],
             'description' => $data['description'] ?? null,
@@ -167,7 +169,7 @@ class UserController extends ApiController
             'phone' => $user->phone,
             'is_active' => $user->is_active,
             'employee_id' => $user->employee?->id,
-            'roles' => $user->rolesForOrganization($orgId)->map(fn ($role) => ['id' => $role->id, 'name' => $role->name, 'slug' => $role->slug])->values(),
+            'roles' => $user->rolesForBusiness($orgId)->map(fn ($role) => ['id' => $role->id, 'name' => $role->name, 'slug' => $role->slug])->values(),
         ];
     }
 }

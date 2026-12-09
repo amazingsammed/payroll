@@ -27,12 +27,12 @@ contracts/proto ──► Dart contracts ──► Flutter app
 | Services | `app/Services/Payroll`, `Statutory`, `Accounting`, `ImportExport` | Payroll engine, Ghana statutory rules, journal generation, import/export |
 | HTTP | `app/Http/Controllers/Api/V1`, `Requests`, `Resources`, `Middleware` | Versioned REST API, validation, authorization, serialization |
 | Jobs | `app/Jobs` | Asynchronous payroll calculation, ready for batch scale |
-| Support | `app/Support/Money.php`, `TenantContext.php` | Integer-minor-unit money arithmetic, organization context |
+| Support | `app/Support/Money.php`, `TenantContext.php` | Integer-minor-unit money arithmetic, business context |
 | Contracts | `app/Contracts` | Generated PHP protobuf bindings |
 
 ### Domain modules
 
-1. Organization Management
+1. Business Management
 2. Human Resource Management
 3. Employee Management
 4. Employment Contracts
@@ -66,14 +66,14 @@ payroll lifecycle is orchestrated by `PayrollLifecycleService`; accounting by `P
 
 ## Multi-tenancy
 
-`TenantContext` is a request-scoped singleton populated by `ResolveOrganization` middleware from the
-`X-Organization-Id` header (or the user's default organization). Every tenant-owned model uses the
-`BelongsToOrganization` trait, which:
+`TenantContext` is a request-scoped singleton populated by `ResolveBusiness` middleware from the
+`X-Business-Id` header (or the user's default business). Every tenant-owned model uses the
+`BelongsToBusiness` trait, which:
 
-- adds a global `organization_id` filter, and
-- stamps new rows with the active organization.
+- adds a global `bus_id` filter, and
+- stamps new rows with the active business.
 
-Membership in `organization_user` is required before the header is accepted. This gives organization-level data
+Membership in `business_user` is required before the header is accepted. This gives business-level data
 isolation at the query layer, not only in controllers.
 
 ## Authentication and authorization
@@ -108,7 +108,7 @@ employee/employer pension tiers, loan receivables, other deductions and net pay.
 - App Router, React 19, Tailwind CSS 4, TypeScript.
 - Route handlers provide a backend-for-frontend: `/api/auth/login`, `/api/auth/me`, `/api/auth/logout`,
   `/api/switch-org`, and an authenticated `/api/backend/[...path]` proxy.
-- The proxy forwards the HttpOnly bearer token and selected organization, so the browser never calls Laravel
+- The proxy forwards the HttpOnly bearer token and selected business, so the browser never calls Laravel
   directly and no token is exposed to JavaScript.
 - Client pages use typed fetch helpers and a shared enterprise shell with permission-filtered navigation.
 

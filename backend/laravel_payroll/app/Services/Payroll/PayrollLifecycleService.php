@@ -127,7 +127,7 @@ class PayrollLifecycleService
             }
 
             if (Journal::query()
-                ->where('organization_id', $run->organization_id)
+                ->where('bus_id', $run->bus_id)
                 ->where('source_type', $run->getMorphClass())
                 ->where('source_id', $run->id)
                 ->where('status', 'posted')
@@ -160,7 +160,7 @@ class PayrollLifecycleService
 
         return DB::transaction(function () use ($run, $reason) {
             $journal = Journal::query()
-                ->where('organization_id', $run->organization_id)
+                ->where('bus_id', $run->bus_id)
                 ->where('source_type', $run->getMorphClass())
                 ->where('source_id', $run->id)
                 ->where('status', 'posted')
@@ -202,10 +202,10 @@ class PayrollLifecycleService
     private function createPayslip(PayrollRun $run, PayrollRunEmployee $result): Payslip
     {
         $run->loadMissing('period');
-        $result->loadMissing('employee.organization', 'earnings', 'deductions', 'taxDetails', 'pensionDetails');
+        $result->loadMissing('employee.business', 'earnings', 'deductions', 'taxDetails', 'pensionDetails');
 
         $snapshot = $result->breakdown ?? [];
-        $snapshot['employer'] = $result->employee->legalEntity?->name ?? $result->employee->organization?->name;
+        $snapshot['employer'] = $result->employee->legalEntity?->name ?? $result->employee->business?->name;
         $snapshot['earnings'] = $result->earnings->map(fn ($earning) => [
             'code' => $earning->code,
             'name' => $earning->name,
@@ -223,7 +223,7 @@ class PayrollLifecycleService
         return Payslip::query()->updateOrCreate(
             ['payroll_run_employee_id' => $result->id],
             [
-                'organization_id' => $run->organization_id,
+                'bus_id' => $run->bus_id,
                 'employee_id' => $result->employee_id,
                 'payslip_number' => 'PS-'.$run->period->code.'-'.$result->employee->employee_number,
                 'period_code' => $run->period->code,

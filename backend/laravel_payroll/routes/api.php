@@ -5,6 +5,7 @@ use App\Http\Controllers\Api\V1\AnalysisCodeController;
 use App\Http\Controllers\Api\V1\AuditController;
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\BudgetController;
+use App\Http\Controllers\Api\V1\BusinessController;
 use App\Http\Controllers\Api\V1\CompensationAssignmentController;
 use App\Http\Controllers\Api\V1\EmployeeController;
 use App\Http\Controllers\Api\V1\EssController;
@@ -13,7 +14,6 @@ use App\Http\Controllers\Api\V1\ImportController;
 use App\Http\Controllers\Api\V1\JobGradeController;
 use App\Http\Controllers\Api\V1\LeaveController;
 use App\Http\Controllers\Api\V1\LoanController;
-use App\Http\Controllers\Api\V1\OrganizationController;
 use App\Http\Controllers\Api\V1\PayComponentController;
 use App\Http\Controllers\Api\V1\PayrollController;
 use App\Http\Controllers\Api\V1\PayrollPeriodController;
@@ -32,18 +32,18 @@ Route::prefix('v1')->group(function () {
         // Session and identity
         Route::get('auth/me', [AuthController::class, 'me']);
         Route::post('auth/logout', [AuthController::class, 'logout']);
-        Route::get('auth/organizations', [AuthController::class, 'organizations']);
-        Route::post('auth/switch-organization', [AuthController::class, 'switchOrganization']);
+        Route::get('auth/businesses', [AuthController::class, 'businesses']);
+        Route::post('auth/switch-business', [AuthController::class, 'switchBusiness']);
         Route::patch('auth/profile', [AuthController::class, 'updateProfile']);
 
-        // Organization structure and configuration
-        Route::get('organization/meta', [OrganizationController::class, 'meta']);
-        Route::get('organization', [OrganizationController::class, 'show']);
-        Route::put('organization', [OrganizationController::class, 'update'])->middleware('permission:organization.manage');
-        Route::get('organization/{type}', [OrganizationController::class, 'index']);
-        Route::post('organization/{type}', [OrganizationController::class, 'store'])->middleware('permission:organization.manage');
-        Route::put('organization/{type}/{id}', [OrganizationController::class, 'updateRecord'])->middleware('permission:organization.manage');
-        Route::delete('organization/{type}/{id}', [OrganizationController::class, 'destroy'])->middleware('permission:organization.manage');
+        // Business structure and configuration
+        Route::get('business/meta', [BusinessController::class, 'meta']);
+        Route::get('business', [BusinessController::class, 'show']);
+        Route::put('business', [BusinessController::class, 'update'])->middleware('permission:business.manage');
+        Route::get('business/{type}', [BusinessController::class, 'index']);
+        Route::post('business/{type}', [BusinessController::class, 'store'])->middleware('permission:business.manage');
+        Route::put('business/{type}/{id}', [BusinessController::class, 'updateRecord'])->middleware('permission:business.manage');
+        Route::delete('business/{type}/{id}', [BusinessController::class, 'destroy'])->middleware('permission:business.manage');
 
         // Analysis lookup codes/dimensions and salary grades
         Route::get('analysis-codes', [AnalysisCodeController::class, 'index']);
@@ -157,6 +157,8 @@ Route::prefix('v1')->group(function () {
         // Timesheets, attendance, overtime and shifts
         Route::get('timesheets', [WorkforceController::class, 'timesheets']);
         Route::post('timesheets', [WorkforceController::class, 'storeTimesheet']);
+        Route::get('timesheets/template', [WorkforceController::class, 'timesheetTemplate']);
+        Route::post('timesheets/import', [WorkforceController::class, 'importTimesheets']);
         Route::get('timesheets/{timesheet}', [WorkforceController::class, 'showTimesheet']);
         Route::put('timesheets/{timesheet}', [WorkforceController::class, 'updateTimesheet']);
         Route::post('timesheets/{timesheet}/submit', [WorkforceController::class, 'submitTimesheet']);

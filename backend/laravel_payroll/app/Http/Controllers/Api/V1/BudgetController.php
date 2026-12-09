@@ -3,14 +3,12 @@
 namespace App\Http\Controllers\Api\V1;
 
 use App\Models\Employee;
-use App\Models\JobGrade;
 use App\Models\PayrollBudget;
-use App\Models\PayrollBudgetLine;
 use App\Support\Money;
+use App\Support\TenantContext;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Validation\Rule;
 
 class BudgetController extends ApiController
 {
@@ -45,7 +43,7 @@ class BudgetController extends ApiController
         $budget = DB::transaction(function () use ($data, $request) {
             $total = collect($data['lines'])->sum('amount');
             $budget = PayrollBudget::query()->create([
-                'organization_id' => app(\App\Support\TenantContext::class)->requireId(),
+                'bus_id' => app(TenantContext::class)->requireId(),
                 'year' => $data['year'],
                 'name' => $data['name'],
                 'status' => ! empty($data['approve']) ? 'approved' : 'draft',
@@ -120,7 +118,7 @@ class BudgetController extends ApiController
         $budget = PayrollBudget::query()->with('lines')->findOrFail($data['payroll_budget_id']);
 
         $actual = DB::table('payroll_runs')
-            ->where('organization_id', $budget->organization_id)
+            ->where('bus_id', $budget->bus_id)
             ->whereYear('created_at', $budget->year)
             ->whereIn('status', ['posted', 'paid'])
             ->sum('total_employer_cost');

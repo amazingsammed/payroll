@@ -1,9 +1,9 @@
 <?php
 
+use App\Models\Business;
 use App\Models\ContributionType;
 use App\Models\EarningType;
 use App\Models\Employee;
-use App\Models\Organization;
 use Database\Seeders\PayrollDemoSeeder;
 use Database\Seeders\StatutorySeeder;
 
@@ -19,7 +19,7 @@ beforeEach(function () {
 
     $this->headers = [
         'Authorization' => 'Bearer '.$response->json('data.token'),
-        'X-Organization-Id' => (string) Organization::query()->firstOrFail()->id,
+        'X-Business-Id' => (string) Business::query()->firstOrFail()->id,
     ];
 });
 

@@ -87,7 +87,7 @@ class JobGradeController extends ApiController
             'is_active' => ['sometimes', 'boolean'],
         ]);
 
-        $step = $jobGrade->steps()->create(array_merge($data, ['organization_id' => $jobGrade->organization_id]));
+        $step = $jobGrade->steps()->create(array_merge($data, ['bus_id' => $jobGrade->bus_id]));
 
         return $this->created($step, 'Salary step created.');
     }

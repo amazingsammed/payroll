@@ -54,7 +54,7 @@ export default function DashboardPage() {
       <PageHeader
         eyebrow="Control centre"
         title={`Good day, ${user.name.split(" ")[0]}`}
-        description="Live position of the payroll cycle, statutory coverage and approval queues for the current organization."
+        description="Live position of the payroll cycle, statutory coverage and approval queues for the current business."
         actions={
           <>
             <Link href="/reports" className={buttonSecondary}>
@@ -88,7 +88,7 @@ export default function DashboardPage() {
       ) : null}
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <StatCard label="Headcount" value={number(data.headcount, 0)} hint="Active employees across the organization" icon={<Users size={16} />} />
+        <StatCard label="Headcount" value={number(data.headcount, 0)} hint="Active employees across the business" icon={<Users size={16} />} />
         <StatCard
           label="Latest gross payroll"
           value={run ? money(run.totals.gross) : "—"}

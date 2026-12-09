@@ -28,6 +28,9 @@ class TimesheetResource extends JsonResource
             'lines' => $this->whenLoaded('lines', fn () => $this->lines->map(fn ($line) => [
                 'id' => $line->id,
                 'work_date' => $line->work_date?->toDateString(),
+                'date' => $line->work_date?->toDateString(),
+                'day_type' => $line->day_type ?? 'worked',
+                'type' => $line->day_type ?? 'worked',
                 'project_id' => $line->project_id,
                 'department_id' => $line->department_id,
                 'branch_id' => $line->branch_id,
@@ -35,6 +38,8 @@ class TimesheetResource extends JsonResource
                 'activity' => $line->activity,
                 'start_time' => $line->start_time,
                 'end_time' => $line->end_time,
+                'entry_time' => $line->start_time,
+                'exit_time' => $line->end_time,
                 'break_minutes' => $line->break_minutes,
                 'normal_hours' => $line->normal_hours,
                 'overtime_hours' => $line->overtime_hours,

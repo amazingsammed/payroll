@@ -22,7 +22,7 @@ class SalaryGradeController extends ApiController
         $data = $this->validated($request);
 
         $grade = SalaryGrade::query()->create([
-            'organization_id' => app(TenantContext::class)->requireId(),
+            'bus_id' => app(TenantContext::class)->requireId(),
             'code' => $data['code'],
             'name' => $data['name'],
             'steps' => $this->normaliseSteps($data['steps']),
@@ -74,7 +74,7 @@ class SalaryGradeController extends ApiController
                 'string',
                 'max:32',
                 Rule::unique('salary_grades', 'code')
-                    ->where('organization_id', app(TenantContext::class)->requireId())
+                    ->where('bus_id', app(TenantContext::class)->requireId())
                     ->ignore($grade?->id),
             ],
             'name' => [$creating ? 'required' : 'sometimes', 'string', 'max:160'],

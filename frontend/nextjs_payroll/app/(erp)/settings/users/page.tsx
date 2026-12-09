@@ -66,7 +66,7 @@ export default function UsersPage() {
       <PageHeader
         eyebrow="System administration"
         title="Users, roles and permissions"
-        description="Access is permission-based and scoped to the selected organization. Salary and bank visibility are separately controlled."
+        description="Access is permission-based and scoped to the selected business. Salary and bank visibility are separately controlled."
         actions={<button className={buttonPrimary} onClick={() => setOpen(true)}><Plus size={15} /> New user</button>}
       />
 
@@ -79,7 +79,7 @@ export default function UsersPage() {
       </div>
 
       {tab === "users" ? (
-        <Panel title="Organization users" subtitle="Membership is required for organization isolation">
+        <Panel title="Business users" subtitle="Membership is required for business isolation">
           <div className="overflow-x-auto">
             <Table>
               <TableHeader><TableRow><TableHead>User</TableHead><TableHead>Roles</TableHead><TableHead>Status</TableHead><TableHead>Last login</TableHead><TableHead>Employee link</TableHead><TableHead /></TableRow></TableHeader>
@@ -112,7 +112,7 @@ export default function UsersPage() {
         </div>
       )}
 
-      <Modal open={open} onClose={() => setOpen(false)} title="Create user" description="Assign one or more organization roles. The user can then switch organization if granted membership." footer={
+      <Modal open={open} onClose={() => setOpen(false)} title="Create user" description="Assign one or more business roles. The user can then switch business if granted membership." footer={
         <>
           <button className={buttonSecondary} onClick={() => setOpen(false)}>Cancel</button>
           <button className={buttonPrimary} form="user-form" disabled={saving}>{saving ? "Creating…" : "Create user"}</button>

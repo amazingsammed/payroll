@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api\V1;
 use App\Models\ExportJob;
 use App\Models\ExportTemplate;
 use App\Services\ImportExport\ExportService;
+use App\Support\TenantContext;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -40,7 +41,7 @@ class ExportController extends ApiController
         ]);
 
         $job = ExportJob::query()->create([
-            'organization_id' => app(\App\Support\TenantContext::class)->requireId(),
+            'bus_id' => app(TenantContext::class)->requireId(),
             'type' => $data['type'],
             'format' => $data['format'],
             'filters' => $data['filters'] ?? [],

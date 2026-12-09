@@ -3,16 +3,16 @@
 namespace App\Models;
 
 use App\Models\Concerns\Auditable;
-use App\Models\Concerns\BelongsToOrganization;
+use App\Models\Concerns\BelongsToBusiness;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Branch extends BaseModel
 {
-    use Auditable, BelongsToOrganization, SoftDeletes;
+    use Auditable, BelongsToBusiness, SoftDeletes;
 
-    public function organization()
+    public function business()
     {
-        return $this->belongsTo(Organization::class);
+        return $this->belongsTo(Business::class, 'bus_id');
     }
 
     public function legalEntity()

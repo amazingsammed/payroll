@@ -5,7 +5,7 @@ namespace App\Models;
 use App\Models\Concerns\Auditable;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
-class Organization extends BaseModel
+class Business extends BaseModel
 {
     use Auditable, SoftDeletes;
 
@@ -16,16 +16,16 @@ class Organization extends BaseModel
 
     public function users()
     {
-        return $this->belongsToMany(User::class, 'organization_user')->withPivot(['is_default', 'status'])->withTimestamps();
+        return $this->belongsToMany(User::class, 'business_user', 'bus_id', 'user_id')->withPivot(['is_default', 'status'])->withTimestamps();
     }
 
     public function legalEntities()
     {
-        return $this->hasMany(LegalEntity::class);
+        return $this->hasMany(LegalEntity::class, 'bus_id');
     }
 
     public function branches()
     {
-        return $this->hasMany(Branch::class);
+        return $this->hasMany(Branch::class, 'bus_id');
     }
 }

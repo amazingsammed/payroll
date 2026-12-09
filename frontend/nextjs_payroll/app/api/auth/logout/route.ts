@@ -15,7 +15,7 @@ export async function POST() {
   }
 
   store.delete("payroll_token");
-  store.delete("payroll_org");
+  store.delete("payroll_business");
 
   return Response.json({ success: true, message: "Signed out." });
 }

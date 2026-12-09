@@ -14,6 +14,7 @@ use App\Models\PayrollAccountMapping;
 use App\Models\PayrollComponentAnalysisRule;
 use App\Services\Accounting\JournalService;
 use App\Support\Money;
+use App\Support\TenantContext;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -135,7 +136,7 @@ class AccountingController extends ApiController
 
         $journal = DB::transaction(function () use ($data, $request) {
             $journal = Journal::query()->create([
-                'organization_id' => app(\App\Support\TenantContext::class)->requireId(),
+                'bus_id' => app(TenantContext::class)->requireId(),
                 'accounting_period_id' => $data['accounting_period_id'] ?? null,
                 'journal_number' => 'MAN-'.now()->format('YmdHis').'-'.random_int(100, 999),
                 'type' => 'manual',
@@ -211,7 +212,7 @@ class AccountingController extends ApiController
     public function trialBalance(Request $request): JsonResponse
     {
         $rows = $this->journals->trialBalance(
-            app(\App\Support\TenantContext::class)->requireId(),
+            app(TenantContext::class)->requireId(),
             $request->filled('accounting_period_id') ? $request->integer('accounting_period_id') : null
         );
 
@@ -264,7 +265,7 @@ class AccountingController extends ApiController
         ]);
 
         $value = $dimension->values()->create(array_merge($data, [
-            'organization_id' => $dimension->organization_id,
+            'bus_id' => $dimension->bus_id,
             'is_active' => true,
         ]));
 
@@ -372,7 +373,7 @@ class AccountingController extends ApiController
             EmployeeAnalysisAllocation::query()->where('employee_id', $employee->id)->delete();
             foreach ($data['allocations'] as $allocation) {
                 EmployeeAnalysisAllocation::query()->create([
-                    'organization_id' => $employee->organization_id,
+                    'bus_id' => $employee->bus_id,
                     'employee_id' => $employee->id,
                     'analysis_dimension_id' => $allocation['analysis_dimension_id'],
                     'analysis_dimension_value_id' => $allocation['analysis_dimension_value_id'],

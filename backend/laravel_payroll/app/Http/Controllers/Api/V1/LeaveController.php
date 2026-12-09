@@ -8,7 +8,7 @@ use App\Models\EmployeeLeaveBalance;
 use App\Models\LeaveAdjustment;
 use App\Models\LeaveApplication;
 use App\Models\LeaveType;
-use App\Support\Money;
+use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -122,7 +122,7 @@ class LeaveController extends ApiController
         }
 
         $application = LeaveApplication::query()->create([
-            'organization_id' => $employee->organization_id,
+            'bus_id' => $employee->bus_id,
             'employee_id' => $employee->id,
             'leave_type_id' => $leaveType->id,
             'start_date' => $data['start_date'],
@@ -211,7 +211,7 @@ class LeaveController extends ApiController
 
         DB::transaction(function () use ($data, $employee, $request) {
             LeaveAdjustment::query()->create([
-                'organization_id' => $employee->organization_id,
+                'bus_id' => $employee->bus_id,
                 'employee_id' => $employee->id,
                 'leave_type_id' => $data['leave_type_id'],
                 'year' => $data['year'],
@@ -222,7 +222,7 @@ class LeaveController extends ApiController
 
             $balance = EmployeeLeaveBalance::query()->firstOrCreate(
                 ['employee_id' => $employee->id, 'leave_type_id' => $data['leave_type_id'], 'year' => $data['year']],
-                ['organization_id' => $employee->organization_id]
+                ['bus_id' => $employee->bus_id]
             );
 
             $balance->forceFill([
@@ -239,7 +239,7 @@ class LeaveController extends ApiController
         $year = (int) $application->start_date->format('Y');
         $balance = EmployeeLeaveBalance::query()->firstOrCreate(
             ['employee_id' => $application->employee_id, 'leave_type_id' => $application->leave_type_id, 'year' => $year],
-            ['organization_id' => $application->organization_id, 'entitled_days' => 0, 'accrued_days' => 0]
+            ['bus_id' => $application->bus_id, 'entitled_days' => 0, 'accrued_days' => 0]
         );
 
         $balance->forceFill([
@@ -269,8 +269,8 @@ class LeaveController extends ApiController
 
     private function workingDays(string $start, string $end): int
     {
-        $cursor = \Carbon\Carbon::parse($start);
-        $last = \Carbon\Carbon::parse($end);
+        $cursor = Carbon::parse($start);
+        $last = Carbon::parse($end);
         $days = 0;
 
         while ($cursor->lte($last)) {
