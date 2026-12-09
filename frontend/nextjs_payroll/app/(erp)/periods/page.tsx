@@ -2,7 +2,7 @@
 
 import { useAuth } from "@/components/auth-context";
 import { ErrorBanner, Modal, PageHeader, Panel, StatusBadge } from "@/components/ui";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { DataTable, type DataTableColumn } from "@/components/ui/data-table";
 import { api, apiData } from "@/lib/api";
 import { date } from "@/lib/format";
 import { buttonPrimary, buttonSecondary, input, label } from "@/lib/ui";
@@ -86,6 +86,16 @@ export default function PeriodsPage() {
     }
   }
 
+  const columns: DataTableColumn<Period>[] = [
+    { key: "code", header: "Code", cell: (period) => <span className="font-mono text-xs">{period.code}</span>, sortValue: (period) => period.code },
+    { key: "name", header: "Name", cell: (period) => <span className="font-medium text-slate-800">{period.name ?? "—"}</span>, sortValue: (period) => period.name ?? "" },
+    { key: "start", header: "Start", cell: (period) => date(period.start_date), sortValue: (period) => period.start_date },
+    { key: "end", header: "End", cell: (period) => date(period.end_date), sortValue: (period) => period.end_date },
+    { key: "days", header: "Working days", headerClassName: "text-right", className: "text-right tabular-nums", cell: (period) => period.working_days, sortValue: (period) => period.working_days },
+    { key: "payment", header: "Payment date", cell: (period) => period.payment_date ? date(period.payment_date) : "—", sortValue: (period) => period.payment_date ?? "" },
+    { key: "status", header: "Status", cell: (period) => <StatusBadge status={period.status} /> },
+  ];
+
   return (
     <div>
       <PageHeader
@@ -98,43 +108,22 @@ export default function PeriodsPage() {
       {error ? <div className="mb-4"><ErrorBanner message={error} /></div> : null}
 
       <Panel title="Period register" subtitle="Code, name, start date and end date">
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead>Code</TableHead>
-              <TableHead>Name</TableHead>
-              <TableHead>Start</TableHead>
-              <TableHead>End</TableHead>
-              <TableHead className="text-right">Working days</TableHead>
-              <TableHead>Payment date</TableHead>
-              <TableHead>Status</TableHead>
-              <TableHead className="text-right">Actions</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {periods.length === 0 ? (
-              <TableRow><TableCell colSpan={8}>No payroll periods created.</TableCell></TableRow>
-            ) : periods.map((period) => (
-              <TableRow key={period.id}>
-                <TableCell className="font-mono text-xs">{period.code}</TableCell>
-                <TableCell className="font-medium text-slate-800">{period.name ?? "—"}</TableCell>
-                <TableCell>{date(period.start_date)}</TableCell>
-                <TableCell>{date(period.end_date)}</TableCell>
-                <TableCell className="text-right tabular-nums">{period.working_days}</TableCell>
-                <TableCell>{period.payment_date ? date(period.payment_date) : "—"}</TableCell>
-                <TableCell><StatusBadge status={period.status} /></TableCell>
-                <TableCell className="text-right">
-                  {manage ? (
-                    <div className="flex justify-end gap-1">
-                      <button className="rounded-md p-1.5 text-slate-500 hover:bg-slate-100" onClick={() => open(period)} title="Edit period"><Pencil size={14} /></button>
-                      <button className="rounded-md p-1.5 text-rose-500 hover:bg-rose-50" onClick={() => remove(period)} title="Delete period"><Trash2 size={14} /></button>
-                    </div>
-                  ) : null}
-                </TableCell>
-              </TableRow>
-            ))}
-          </TableBody>
-        </Table>
+        <DataTable
+          columns={columns}
+          data={periods}
+          getRowId={(period) => period.id}
+          searchText={(period) => `${period.code} ${period.name ?? ""} ${period.status}`}
+          searchPlaceholder="Search period code or name…"
+          emptyMessage="No payroll periods created."
+          pageSize={10}
+          actionsHeader="Actions"
+          actions={(period) => manage ? (
+            <div className="flex justify-end gap-1">
+              <button className="rounded-md p-1.5 text-slate-500 hover:bg-slate-100" onClick={() => open(period)} title="Edit period"><Pencil size={14} /></button>
+              <button className="rounded-md p-1.5 text-rose-500 hover:bg-rose-50" onClick={() => remove(period)} title="Delete period"><Trash2 size={14} /></button>
+            </div>
+          ) : null}
+        />
       </Panel>
 
       <Modal open={modal !== null} onClose={() => setModal(null)} title={modal?.editing ? "Edit payroll period" : "New payroll period"} footer={

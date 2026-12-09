@@ -1,0 +1,12 @@
+syntax = "proto3";
+
+package payroll.payroll.v1;
+
+option php_namespace = "Payroll\\Contracts\\Payroll\\V1";
+
+message PayrollException {
+  int64 employee_id = 1;
+  string employee_number = 2;
+  string employee_name = 3;
+  string message = 4;
+}

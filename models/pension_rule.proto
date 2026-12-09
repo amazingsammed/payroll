@@ -1,0 +1,22 @@
+syntax = "proto3";
+
+package payroll.statutory.v1;
+
+import "money.proto";
+
+option php_namespace = "Payroll\\Contracts\\Statutory\\V1";
+
+message PensionRule {
+  int64 id = 1;
+  string name = 2;
+  string scheme_code = 3;
+  double employee_rate = 4;
+  double employer_rate = 5;
+  double tier1_rate = 6;
+  double tier2_rate = 7;
+  double tier3_max_rate = 8;
+  .payroll.common.v1.Money insurable_earnings_min = 9;
+  .payroll.common.v1.Money insurable_earnings_max = 10;
+  double employee_tier1_rate = 11;
+  double employee_tier2_rate = 12;
+}

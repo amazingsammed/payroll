@@ -27,9 +27,15 @@ const initialForm = {
   email: "",
   phone: "",
   gender: "",
+  marital_status: "",
+  number_of_children: "",
+  section: "",
+  rank_class: "",
   nationality: "Ghanaian",
   residential_address: "",
   employment_date: new Date().toISOString().slice(0, 10),
+  confirmation_date: "",
+  exit_date: "",
   employment_status: "active",
   employment_type: "permanent",
   contract_type: "indefinite",
@@ -134,6 +140,13 @@ export default function NewEmployeePage() {
                 {options("gender").map((item) => <option key={item.id} value={item.code}>{item.name}</option>)}
               </select>
             </Field>
+            <Field label="Marital status">
+              <select className={input} value={form.marital_status} onChange={(event) => set("marital_status", event.target.value)}>
+                <option value="">Select…</option>
+                {options("marital_status").map((item) => <option key={item.id} value={item.name}>{item.name}</option>)}
+              </select>
+            </Field>
+            <Field label="Number of children"><input className={input} type="number" min={0} max={50} value={form.number_of_children} onChange={(event) => set("number_of_children", event.target.value)} /></Field>
             <Field label="Nationality"><input className={input} value={form.nationality} onChange={(event) => set("nationality", event.target.value)} /></Field>
             <Field label="Residential address"><input className={input} value={form.residential_address} onChange={(event) => set("residential_address", event.target.value)} /></Field>
           </div>
@@ -141,7 +154,21 @@ export default function NewEmployeePage() {
 
         <Panel title="Employment and business">
           <div className="grid gap-4 p-5 sm:grid-cols-2 lg:grid-cols-3">
-            <Field label="Employment date"><input className={input} type="date" required value={form.employment_date} onChange={(event) => set("employment_date", event.target.value)} /></Field>
+            <Field label="Date engaged"><input className={input} type="date" required value={form.employment_date} onChange={(event) => set("employment_date", event.target.value)} /></Field>
+            <Field label="Date confirmed"><input className={input} type="date" value={form.confirmation_date} onChange={(event) => set("confirmation_date", event.target.value)} /></Field>
+            <Field label="Date terminated"><input className={input} type="date" value={form.exit_date} onChange={(event) => set("exit_date", event.target.value)} /></Field>
+            <Field label="Section">
+              <select className={input} value={form.section} onChange={(event) => set("section", event.target.value)}>
+                <option value="">Select…</option>
+                {options("section").map((item) => <option key={item.id} value={item.name}>{item.name}</option>)}
+              </select>
+            </Field>
+            <Field label="Rank / class">
+              <select className={input} value={form.rank_class} onChange={(event) => set("rank_class", event.target.value)}>
+                <option value="">Select…</option>
+                {options("rank_class").map((item) => <option key={item.id} value={item.name}>{item.name}</option>)}
+              </select>
+            </Field>
             <Field label="Employment status">
               <select className={input} value={form.employment_status} onChange={(event) => set("employment_status", event.target.value)}>
                 {options("employment_status").map((item) => <option key={item.id} value={item.code}>{item.name}</option>)}
@@ -210,7 +237,12 @@ export default function NewEmployeePage() {
                 {options("payment_method").map((item) => <option key={item.id} value={item.code}>{item.name}</option>)}
               </select>
             </Field>
-            <Field label="Bank"><input className={input} value={form.bank_name} onChange={(event) => set("bank_name", event.target.value)} /></Field>
+            <Field label="Bank">
+              <select className={input} value={form.bank_name} onChange={(event) => set("bank_name", event.target.value)}>
+                <option value="">Select…</option>
+                {options("bank").map((item) => <option key={item.id} value={item.name}>{item.name}</option>)}
+              </select>
+            </Field>
             <Field label="Account name"><input className={input} value={form.bank_account_name} onChange={(event) => set("bank_account_name", event.target.value)} /></Field>
             <Field label="Account number"><input className={input} value={form.bank_account_number} onChange={(event) => set("bank_account_number", event.target.value)} /></Field>
           </div>

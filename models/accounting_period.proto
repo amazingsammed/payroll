@@ -1,0 +1,16 @@
+syntax = "proto3";
+
+package payroll.organization.v1;
+
+option php_namespace = "Payroll\\Contracts\\Organization\\V1";
+
+message AccountingPeriod {
+  int64 id = 1;
+  int64 organization_id = 2;
+  string name = 3;
+  string code = 4;
+  string start_date = 5;
+  string end_date = 6;
+  string status = 7;
+  bool is_locked = 8;
+}

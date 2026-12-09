@@ -1,0 +1,11 @@
+syntax = "proto3";
+
+package payroll.common.v1;
+
+option php_namespace = "Payroll\\Contracts\\Common\\V1";
+
+message OrganizationRef {
+  int64 id = 1;
+  string code = 2;
+  string name = 3;
+}

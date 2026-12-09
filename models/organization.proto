@@ -1,0 +1,20 @@
+syntax = "proto3";
+
+package payroll.organization.v1;
+
+import "audit_info.proto";
+
+option php_namespace = "Payroll\\Contracts\\Organization\\V1";
+
+message Organization {
+  int64 id = 1;
+  string name = 2;
+  string code = 3;
+  string slug = 4;
+  string country_code = 5;
+  string base_currency = 6;
+  string timezone = 7;
+  string status = 8;
+  map<string, string> settings = 9;
+  .payroll.common.v1.AuditInfo audit = 10;
+}

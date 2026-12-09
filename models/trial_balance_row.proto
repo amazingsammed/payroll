@@ -1,0 +1,17 @@
+syntax = "proto3";
+
+package payroll.accounting.v1;
+
+import "money.proto";
+
+option php_namespace = "Payroll\\Contracts\\Accounting\\V1";
+
+message TrialBalanceRow {
+  int64 account_id = 1;
+  string code = 2;
+  string name = 3;
+  string type = 4;
+  .payroll.common.v1.Money debit = 5;
+  .payroll.common.v1.Money credit = 6;
+  .payroll.common.v1.Money balance = 7;
+}

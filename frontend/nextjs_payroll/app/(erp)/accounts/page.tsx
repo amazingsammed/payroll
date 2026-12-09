@@ -2,7 +2,7 @@
 
 import { useAuth } from "@/components/auth-context";
 import { ErrorBanner, Loading, Modal, PageHeader, Panel, StatCard } from "@/components/ui";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { DataTable, type DataTableColumn } from "@/components/ui/data-table";
 import { api, apiData } from "@/lib/api";
 import { buttonPrimary, buttonSecondary, input, label } from "@/lib/ui";
 import { BookOpen, Pencil, Plus, Trash2 } from "lucide-react";
@@ -131,6 +131,26 @@ export default function ChartOfAccountsPage() {
     }
   }
 
+  const columns: DataTableColumn<Account>[] = [
+    { key: "code", header: "Code", cell: (account) => <span className="font-mono text-xs">{account.code}</span>, sortValue: (account) => account.code },
+    {
+      key: "account",
+      header: "Account",
+      sortValue: (account) => account.name,
+      cell: (account) => (
+        <div>
+          <div className="font-medium text-slate-800">{account.name}</div>
+          {account.description ? <div className="text-xs text-slate-500">{account.description}</div> : null}
+        </div>
+      ),
+    },
+    { key: "type", header: "Type", className: "capitalize", cell: (account) => account.type, sortValue: (account) => account.type },
+    { key: "normal", header: "Normal balance", className: "capitalize", cell: (account) => account.normal_balance },
+    { key: "posting", header: "Posting", cell: (account) => account.is_group ? "Group" : "Postable", sortValue: (account) => account.is_group ? 1 : 0 },
+    { key: "parent", header: "Parent", cell: (account) => account.parent ? `${account.parent.code} · ${account.parent.name}` : "—" },
+    { key: "active", header: "Active", cell: (account) => account.is_active ? "Yes" : "No", sortValue: (account) => account.is_active ? 1 : 0 },
+  ];
+
   return (
     <div>
       <PageHeader
@@ -152,46 +172,23 @@ export default function ChartOfAccountsPage() {
         {loading ? (
           <div className="p-5"><Loading label="Loading chart of accounts" /></div>
         ) : (
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Code</TableHead>
-                <TableHead>Account</TableHead>
-                <TableHead>Type</TableHead>
-                <TableHead>Normal balance</TableHead>
-                <TableHead>Posting</TableHead>
-                <TableHead>Parent</TableHead>
-                <TableHead>Active</TableHead>
-                <TableHead className="text-right">Actions</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {accounts.length === 0 ? (
-                <TableRow><TableCell colSpan={8}>No accounts configured.</TableCell></TableRow>
-              ) : accounts.map((account) => (
-                <TableRow key={account.id} className={account.is_group ? "bg-slate-50/70" : undefined}>
-                  <TableCell className="font-mono text-xs">{account.code}</TableCell>
-                  <TableCell>
-                    <div className="font-medium text-slate-800">{account.name}</div>
-                    {account.description ? <div className="text-xs text-slate-500">{account.description}</div> : null}
-                  </TableCell>
-                  <TableCell className="capitalize">{account.type}</TableCell>
-                  <TableCell className="capitalize">{account.normal_balance}</TableCell>
-                  <TableCell>{account.is_group ? "Group" : "Postable"}</TableCell>
-                  <TableCell>{account.parent ? `${account.parent.code} · ${account.parent.name}` : "—"}</TableCell>
-                  <TableCell>{account.is_active ? "Yes" : "No"}</TableCell>
-                  <TableCell className="text-right">
-                    {canManage ? (
-                      <div className="flex justify-end gap-1">
-                        <button className="rounded-md p-1.5 text-slate-500 hover:bg-slate-100" onClick={() => open(account)} title="Edit account"><Pencil size={14} /></button>
-                        <button className="rounded-md p-1.5 text-rose-500 hover:bg-rose-50" onClick={() => remove(account)} title="Delete account"><Trash2 size={14} /></button>
-                      </div>
-                    ) : null}
-                  </TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
+          <DataTable
+            columns={columns}
+            data={accounts}
+            getRowId={(account) => account.id}
+            searchText={(account) => `${account.code} ${account.name} ${account.type} ${account.parent?.name ?? ""}`}
+            searchPlaceholder="Search account code or name…"
+            emptyMessage="No accounts configured."
+            pageSize={15}
+            rowClassName={(account) => account.is_group ? "bg-slate-50/70" : undefined}
+            actionsHeader="Actions"
+            actions={(account) => canManage ? (
+              <div className="flex justify-end gap-1">
+                <button className="rounded-md p-1.5 text-slate-500 hover:bg-slate-100" onClick={() => open(account)} title="Edit account"><Pencil size={14} /></button>
+                <button className="rounded-md p-1.5 text-rose-500 hover:bg-rose-50" onClick={() => remove(account)} title="Delete account"><Trash2 size={14} /></button>
+              </div>
+            ) : null}
+          />
         )}
       </Panel>
 

@@ -1,0 +1,21 @@
+syntax = "proto3";
+
+package payroll.employee.v1;
+
+import "contract.proto";
+import "employee.proto";
+import "employee_deduction.proto";
+import "employee_earning.proto";
+import "employment_event.proto";
+import "salary_history_entry.proto";
+
+option php_namespace = "Payroll\\Contracts\\Employee\\V1";
+
+message EmployeeProfile {
+  Employee employee = 1;
+  repeated SalaryHistoryEntry salary_history = 2;
+  repeated Contract contracts = 3;
+  repeated EmploymentEvent employment_history = 4;
+  repeated EmployeeEarning earnings = 5;
+  repeated EmployeeDeduction deductions = 6;
+}

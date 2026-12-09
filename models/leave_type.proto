@@ -1,0 +1,15 @@
+syntax = "proto3";
+
+package payroll.workforce.v1;
+
+option php_namespace = "Payroll\\Contracts\\Workforce\\V1";
+
+message LeaveType {
+  int64 id = 1;
+  string code = 2;
+  string name = 3;
+  double days_per_year = 4;
+  bool is_paid = 5;
+  bool requires_approval = 6;
+  string gender_restriction = 7;
+}

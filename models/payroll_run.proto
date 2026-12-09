@@ -1,0 +1,47 @@
+syntax = "proto3";
+
+package payroll.payroll.v1;
+
+import "money.proto";
+import "payroll_exception.proto";
+import "payroll_period.proto";
+
+option php_namespace = "Payroll\\Contracts\\Payroll\\V1";
+
+enum PayrollRunStatus {
+  RUN_STATUS_UNSPECIFIED = 0;
+  DRAFT = 1;
+  CALCULATED = 2;
+  VALIDATED = 3;
+  REVIEW = 4;
+  APPROVED = 5;
+  POSTED = 6;
+  PAID = 7;
+  CLOSED = 8;
+  REVERSED = 9;
+}
+
+message PayrollRun {
+  int64 id = 1;
+  int64 organization_id = 2;
+  int64 payroll_group_id = 3;
+  int64 payroll_period_id = 4;
+  int64 statutory_rule_set_id = 5;
+  string run_number = 6;
+  string type = 7;
+  PayrollRunStatus status = 8;
+  int32 employee_count = 9;
+  .payroll.common.v1.Money total_gross = 10;
+  .payroll.common.v1.Money total_deductions = 11;
+  .payroll.common.v1.Money total_paye = 12;
+  .payroll.common.v1.Money total_employee_pension = 13;
+  .payroll.common.v1.Money total_employer_pension = 14;
+  .payroll.common.v1.Money total_net_pay = 15;
+  .payroll.common.v1.Money total_employer_cost = 16;
+  int32 exception_count = 17;
+  repeated PayrollException exceptions = 18;
+  PayrollPeriod period = 19;
+  string calculated_at = 20;
+  string approved_at = 21;
+  string posted_at = 22;
+}

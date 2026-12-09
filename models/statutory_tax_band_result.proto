@@ -1,0 +1,14 @@
+syntax = "proto3";
+
+package payroll.statutory.v1;
+
+import "money.proto";
+
+option php_namespace = "Payroll\\Contracts\\Statutory\\V1";
+
+message TaxBandResult {
+  int32 sequence = 1;
+  double rate = 2;
+  .payroll.common.v1.Money taxable_amount = 3;
+  .payroll.common.v1.Money tax_amount = 4;
+}

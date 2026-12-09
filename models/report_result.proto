@@ -1,0 +1,17 @@
+syntax = "proto3";
+
+package payroll.reporting.v1;
+
+import "report_column.proto";
+import "report_row.proto";
+
+option php_namespace = "Payroll\\Contracts\\Reporting\\V1";
+
+message ReportResult {
+  string report_code = 1;
+  string title = 2;
+  repeated ReportColumn columns = 3;
+  repeated ReportRow rows = 4;
+  map<string, string> totals = 5;
+  string generated_at = 6;
+}

@@ -1,0 +1,15 @@
+syntax = "proto3";
+
+package payroll.data.v1;
+
+option php_namespace = "Payroll\\Contracts\\Data\\V1";
+
+message ExportJob {
+  int64 id = 1;
+  string type = 2;
+  string format = 3;
+  string status = 4;
+  string file_path = 5;
+  int64 row_count = 6;
+  string created_at = 7;
+}

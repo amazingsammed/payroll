@@ -1,0 +1,33 @@
+syntax = "proto3";
+
+package payroll.payroll.v1;
+
+import "money.proto";
+import "payroll_deduction.proto";
+import "payroll_earning.proto";
+import "payroll_tax_band_result.proto";
+
+option php_namespace = "Payroll\\Contracts\\Payroll\\V1";
+
+message PayrollRunEmployee {
+  int64 id = 1;
+  int64 payroll_run_id = 2;
+  int64 employee_id = 3;
+  .payroll.common.v1.Money basic_salary = 4;
+  .payroll.common.v1.Money prorated_basic = 5;
+  double payable_days = 6;
+  double period_days = 7;
+  .payroll.common.v1.Money gross_earnings = 8;
+  .payroll.common.v1.Money taxable_earnings = 9;
+  .payroll.common.v1.Money pensionable_earnings = 10;
+  .payroll.common.v1.Money employee_pension = 11;
+  .payroll.common.v1.Money employer_pension = 12;
+  .payroll.common.v1.Money paye = 13;
+  .payroll.common.v1.Money total_deductions = 14;
+  .payroll.common.v1.Money net_pay = 15;
+  .payroll.common.v1.Money employer_cost = 16;
+  repeated PayrollEarning earnings = 17;
+  repeated PayrollDeduction deductions = 18;
+  repeated TaxBandResult tax_details = 19;
+  repeated string warnings = 20;
+}

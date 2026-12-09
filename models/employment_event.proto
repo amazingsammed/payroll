@@ -1,0 +1,15 @@
+syntax = "proto3";
+
+package payroll.employee.v1;
+
+option php_namespace = "Payroll\\Contracts\\Employee\\V1";
+
+message EmploymentEvent {
+  int64 id = 1;
+  int64 employee_id = 2;
+  string event_type = 3;
+  string effective_date = 4;
+  string reason = 5;
+  map<string, string> from_values = 6;
+  map<string, string> to_values = 7;
+}

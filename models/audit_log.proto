@@ -1,0 +1,21 @@
+syntax = "proto3";
+
+package payroll.audit.v1;
+
+option php_namespace = "Payroll\\Contracts\\Audit\\V1";
+
+message AuditLog {
+  int64 id = 1;
+  int64 organization_id = 2;
+  int64 user_id = 3;
+  int64 employee_id = 4;
+  string module = 5;
+  string action = 6;
+  string auditable_type = 7;
+  int64 auditable_id = 8;
+  map<string, string> old_values = 9;
+  map<string, string> new_values = 10;
+  string ip_address = 11;
+  string source = 12;
+  string created_at = 13;
+}

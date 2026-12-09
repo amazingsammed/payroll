@@ -1,0 +1,12 @@
+syntax = "proto3";
+
+package payroll.statutory.v1;
+
+option php_namespace = "Payroll\\Contracts\\Statutory\\V1";
+
+message BonusRule {
+  int64 id = 1;
+  double qualifying_percent_of_annual_basic = 2;
+  double bonus_tax_rate = 3;
+  string excess_treatment = 4;
+}

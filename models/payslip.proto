@@ -1,0 +1,24 @@
+syntax = "proto3";
+
+package payroll.payroll.v1;
+
+import "money.proto";
+import "payroll_deduction.proto";
+import "payroll_earning.proto";
+
+option php_namespace = "Payroll\\Contracts\\Payroll\\V1";
+
+message Payslip {
+  int64 id = 1;
+  string payslip_number = 2;
+  string period_code = 3;
+  int64 employee_id = 4;
+  .payroll.common.v1.Money gross_pay = 5;
+  .payroll.common.v1.Money total_deductions = 6;
+  .payroll.common.v1.Money net_pay = 7;
+  repeated PayrollEarning earnings = 8;
+  repeated PayrollDeduction deductions = 9;
+  .payroll.common.v1.Money ytd_gross = 10;
+  .payroll.common.v1.Money ytd_paye = 11;
+  string published_at = 12;
+}

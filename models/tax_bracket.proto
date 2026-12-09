@@ -1,0 +1,17 @@
+syntax = "proto3";
+
+package payroll.statutory.v1;
+
+import "money.proto";
+
+option php_namespace = "Payroll\\Contracts\\Statutory\\V1";
+
+message TaxBracket {
+  int64 id = 1;
+  int32 sequence = 2;
+  .payroll.common.v1.Money lower_bound = 3;
+  .payroll.common.v1.Money upper_bound = 4;
+  double rate = 5;
+  string employee_category = 6;
+  string description = 7;
+}

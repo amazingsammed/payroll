@@ -1,0 +1,11 @@
+syntax = "proto3";
+
+package payroll.reporting.v1;
+
+option php_namespace = "Payroll\\Contracts\\Reporting\\V1";
+
+message ReportColumn {
+  string key = 1;
+  string label = 2;
+  string type = 3; // string, money, integer, decimal, date
+}

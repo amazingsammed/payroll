@@ -1,0 +1,11 @@
+syntax = "proto3";
+
+package payroll.common.v1;
+
+option php_namespace = "Payroll\\Contracts\\Common\\V1";
+
+message Money {
+  string amount = 1;   // e.g. "12345.67"
+  string currency = 2; // ISO 4217, e.g. "GHS"
+  int32 scale = 3;     // number of decimal places, normally 2
+}

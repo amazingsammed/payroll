@@ -1,0 +1,29 @@
+syntax = "proto3";
+
+package payroll.compensation.v1;
+
+import "money.proto";
+
+option php_namespace = "Payroll\\Contracts\\Compensation\\V1";
+
+message EarningType {
+  int64 id = 1;
+  int64 organization_id = 2;
+  string code = 3;
+  string name = 4;
+  string calculation_method = 5;
+  .payroll.common.v1.Money amount = 6;
+  double percentage = 7;
+  string formula = 8;
+  bool is_taxable = 9;
+  bool is_pensionable = 10;
+  bool include_in_gross = 11;
+  bool is_basic = 12;
+  bool is_bonus = 13;
+  bool is_overtime = 14;
+  bool is_commission = 15;
+  bool requires_approval = 16;
+  string effective_from = 17;
+  string effective_to = 18;
+  bool is_active = 19;
+}

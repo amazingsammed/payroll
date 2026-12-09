@@ -1,0 +1,18 @@
+syntax = "proto3";
+
+package payroll.compensation.v1;
+
+import "money.proto";
+
+option php_namespace = "Payroll\\Contracts\\Compensation\\V1";
+
+message SalaryStep {
+  int64 id = 1;
+  int64 job_grade_id = 2;
+  int32 step_number = 3;
+  string name = 4;
+  .payroll.common.v1.Money basic_salary = 5;
+  string effective_from = 6;
+  string effective_to = 7;
+  bool is_active = 8;
+}

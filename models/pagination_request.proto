@@ -1,0 +1,13 @@
+syntax = "proto3";
+
+package payroll.common.v1;
+
+option php_namespace = "Payroll\\Contracts\\Common\\V1";
+
+message PaginationRequest {
+  int32 page = 1;
+  int32 per_page = 2;
+  string search = 3;
+  string sort_by = 4;
+  bool descending = 5;
+}

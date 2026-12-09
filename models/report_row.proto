@@ -1,0 +1,9 @@
+syntax = "proto3";
+
+package payroll.reporting.v1;
+
+option php_namespace = "Payroll\\Contracts\\Reporting\\V1";
+
+message ReportRow {
+  map<string, string> values = 1;
+}

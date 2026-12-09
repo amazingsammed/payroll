@@ -1,0 +1,15 @@
+syntax = "proto3";
+
+package payroll.data.v1;
+
+import "import_batch.proto";
+import "import_row_error.proto";
+import "import_row_preview.proto";
+
+option php_namespace = "Payroll\\Contracts\\Data\\V1";
+
+message ImportPreview {
+  ImportBatch batch = 1;
+  repeated ImportRowPreview preview = 2;
+  repeated ImportRowError errors = 3;
+}

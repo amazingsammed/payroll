@@ -1,0 +1,22 @@
+syntax = "proto3";
+
+package payroll.workforce.v1;
+
+import "timesheet_line.proto";
+
+option php_namespace = "Payroll\\Contracts\\Workforce\\V1";
+
+message Timesheet {
+  int64 id = 1;
+  int64 organization_id = 2;
+  int64 employee_id = 3;
+  int64 payroll_period_id = 4;
+  string week_start = 5;
+  string week_end = 6;
+  string status = 7;
+  double total_normal_hours = 8;
+  double total_overtime_hours = 9;
+  repeated TimesheetLine lines = 10;
+  string submitted_at = 11;
+  string approved_at = 12;
+}

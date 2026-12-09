@@ -1,0 +1,16 @@
+syntax = "proto3";
+
+package payroll.accounting.v1;
+
+option php_namespace = "Payroll\\Contracts\\Accounting\\V1";
+
+message AccountMapping {
+  int64 id = 1;
+  string component_type = 2;
+  int64 component_id = 3;
+  int64 debit_account_id = 4;
+  int64 credit_account_id = 5;
+  int64 payroll_group_id = 6;
+  string employee_category = 7;
+  int32 priority = 8;
+}

@@ -2,12 +2,12 @@
 
 import { useAuth } from "@/components/auth-context";
 import { ErrorBanner, Modal, PageHeader, Pagination, Panel, StatusBadge } from "@/components/ui";
+import { DataTable, type DataTableColumn } from "@/components/ui/data-table";
 import { api, apiData, apiPage } from "@/lib/api";
 import { money } from "@/lib/format";
 import { buttonPrimary, buttonSecondary, input, label } from "@/lib/ui";
 import { Plus } from "lucide-react";
 import { useEffect, useState } from "react";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 
 type InputRow = { id: number; employee?: { full_name: string; employee_number: string }; period?: { code: string }; component_type: string; component_id: number; amount: string; description?: string; status: string; source: string };
 type Meta = { payroll_periods: { id: number; code: string }[] };
@@ -67,6 +67,16 @@ export default function PayrollInputsPage() {
 
   const components = form.component_type === "earning" ? earnings : deductions;
 
+  const columns: DataTableColumn<InputRow>[] = [
+    { key: "employee", header: "Employee", sortValue: (row) => row.employee?.full_name ?? "", cell: (row) => <>{row.employee?.full_name}<div className="text-xs text-slate-500">{row.employee?.employee_number}</div></> },
+    { key: "period", header: "Period", cell: (row) => row.period?.code },
+    { key: "type", header: "Type", className: "capitalize", cell: (row) => row.component_type },
+    { key: "component", header: "Component", cell: (row) => earnings.concat(deductions).find((component) => component.id === row.component_id)?.name ?? `#${row.component_id}` },
+    { key: "amount", header: "Amount", headerClassName: "text-right", className: "text-right tabular-nums", cell: (row) => money(row.amount), sortValue: (row) => Number(row.amount) },
+    { key: "source", header: "Source", cell: (row) => row.source },
+    { key: "status", header: "Status", cell: (row) => <StatusBadge status={row.status} /> },
+  ];
+
   return (
     <div>
       <PageHeader
@@ -79,25 +89,17 @@ export default function PayrollInputsPage() {
       {error ? <div className="mb-4"><ErrorBanner message={error} /></div> : null}
 
       <Panel title="Submitted inputs" subtitle={`${pagination.total} records`}>
-        <div className="overflow-x-auto">
-          <Table>
-            <TableHeader><TableRow><TableHead>Employee</TableHead><TableHead>Period</TableHead><TableHead>Type</TableHead><TableHead>Component</TableHead><TableHead className="text-right">Amount</TableHead><TableHead>Source</TableHead><TableHead>Status</TableHead><TableHead /></TableRow></TableHeader>
-            <TableBody>
-              {rows.length === 0 ? <TableRow><TableCell colSpan={8}>No payroll inputs.</TableCell></TableRow> : rows.map((row) => (
-                <TableRow key={row.id} className="hover:bg-slate-50">
-                  <TableCell>{row.employee?.full_name}<div className="text-xs text-slate-500">{row.employee?.employee_number}</div></TableCell>
-                  <TableCell>{row.period?.code}</TableCell>
-                  <TableCell>{row.component_type}</TableCell>
-                  <TableCell>{earnings.concat(deductions).find((component) => component.id === row.component_id)?.name ?? `#${row.component_id}`}</TableCell>
-                  <TableCell className="text-right tabular-nums">{money(row.amount)}</TableCell>
-                  <TableCell>{row.source}</TableCell>
-                  <TableCell><StatusBadge status={row.status} /></TableCell>
-                  <TableCell className="text-right">{can("payroll.approve") && row.status === "pending" ? <button className={buttonSecondary} onClick={() => approve(row.id)}>Approve</button> : null}</TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        </div>
+        <DataTable
+          columns={columns}
+          data={rows}
+          getRowId={(row) => row.id}
+          searchText={(row) => `${row.employee?.full_name ?? ""} ${row.employee?.employee_number ?? ""} ${row.period?.code ?? ""} ${row.component_type} ${row.status}`}
+          searchPlaceholder="Search employee, period or status…"
+          emptyMessage="No payroll inputs."
+          showPagination={false}
+          actionsHeader=""
+          actions={(row) => can("payroll.approve") && row.status === "pending" ? <button className={buttonSecondary} onClick={() => approve(row.id)}>Approve</button> : null}
+        />
         <Pagination page={page} lastPage={pagination.lastPage} total={pagination.total} onChange={setPage} />
       </Panel>
 

@@ -1,0 +1,13 @@
+syntax = "proto3";
+
+package payroll.data.v1;
+
+option php_namespace = "Payroll\\Contracts\\Data\\V1";
+
+message ExportTemplate {
+  int64 id = 1;
+  string name = 2;
+  string type = 3;
+  repeated string columns = 4;
+  string schedule = 5;
+}

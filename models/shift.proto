@@ -1,0 +1,16 @@
+syntax = "proto3";
+
+package payroll.workforce.v1;
+
+option php_namespace = "Payroll\\Contracts\\Workforce\\V1";
+
+message Shift {
+  int64 id = 1;
+  string name = 2;
+  string code = 3;
+  string start_time = 4;
+  string end_time = 5;
+  int32 break_minutes = 6;
+  bool is_night_shift = 7;
+  repeated int32 days_of_week = 8;
+}

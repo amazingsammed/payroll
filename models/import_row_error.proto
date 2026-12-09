@@ -1,0 +1,11 @@
+syntax = "proto3";
+
+package payroll.data.v1;
+
+option php_namespace = "Payroll\\Contracts\\Data\\V1";
+
+message ImportRowError {
+  int32 row_number = 1;
+  string column = 2;
+  string message = 3;
+}

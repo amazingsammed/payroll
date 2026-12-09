@@ -1,0 +1,18 @@
+syntax = "proto3";
+
+package payroll.statutory.v1;
+
+import "money.proto";
+import "statutory_tax_band_result.proto";
+
+option php_namespace = "Payroll\\Contracts\\Statutory\\V1";
+
+message PayeCalculation {
+  .payroll.common.v1.Money gross_income = 1;
+  .payroll.common.v1.Money employee_pension = 2;
+  .payroll.common.v1.Money chargeable_income = 3;
+  .payroll.common.v1.Money paye = 4;
+  double effective_rate = 5;
+  repeated TaxBandResult bands = 6;
+  string rule_set_code = 7;
+}

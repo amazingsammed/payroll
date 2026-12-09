@@ -1,7 +1,8 @@
 "use client";
 
 import { useAuth } from "@/components/auth-context";
-import { ErrorBanner, EmptyState, PageHeader, Pagination, Panel, StatusBadge } from "@/components/ui";
+import { ErrorBanner, PageHeader, Pagination, Panel, StatusBadge } from "@/components/ui";
+import { DataTable, type DataTableColumn } from "@/components/ui/data-table";
 import { api, apiData, queryString } from "@/lib/api";
 import { date, money, titleCase } from "@/lib/format";
 import type { Employee, Paginated } from "@/lib/types";
@@ -9,7 +10,6 @@ import { buttonPrimary, input, label } from "@/lib/ui";
 import { Plus, Search } from "lucide-react";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 
 type Meta = {
   departments: { id: number; name: string }[];
@@ -47,6 +47,42 @@ export default function EmployeesPage() {
   useEffect(() => {
     apiData<Meta>("/business/meta").then(setMeta).catch(() => undefined);
   }, []);
+
+  const columns: DataTableColumn<Employee>[] = [
+    {
+      key: "employee",
+      header: "Employee",
+      sortValue: (employee) => employee.full_name,
+      cell: (employee) => (
+        <div>
+          <Link href={`/employees/${employee.id}`} className="font-semibold text-slate-900 hover:text-emerald-700">{employee.full_name}</Link>
+          <div className="text-xs text-slate-500">{employee.employee_number}{employee.email ? ` · ${employee.email}` : ""}</div>
+        </div>
+      ),
+    },
+    {
+      key: "grade",
+      header: "Job / Grade",
+      cell: (employee) => (
+        <div>
+          <div className="text-sm text-slate-800">{employee.employment.job_title ?? employee.employment.position?.title ?? "—"}</div>
+          <div className="text-xs text-slate-500">{employee.employment.grade?.name ?? "No grade"}{employee.employment.step ? ` · Step ${employee.employment.step.step_number}` : ""}</div>
+        </div>
+      ),
+    },
+    { key: "department", header: "Department", cell: (employee) => employee.employment.department?.name ?? "—" },
+    { key: "branch", header: "Branch", cell: (employee) => employee.employment.branch?.name ?? "—" },
+    { key: "status", header: "Status", cell: (employee) => <StatusBadge status={employee.employment.status} /> },
+    {
+      key: "salary",
+      header: "Basic salary",
+      headerClassName: "text-right",
+      className: "text-right tabular-nums",
+      sortValue: (employee) => Number(employee.current_salary?.basic_salary ?? 0),
+      cell: (employee) => employee.current_salary ? money(employee.current_salary.basic_salary, employee.current_salary.currency) : "Restricted",
+    },
+    { key: "hired", header: "Hired", cell: (employee) => date(employee.employment.date), sortValue: (employee) => employee.employment.date ?? "" },
+  ];
 
   return (
     <div>
@@ -92,46 +128,13 @@ export default function EmployeesPage() {
 
         {error ? <div className="p-5"><ErrorBanner message={error} /></div> : null}
 
-        <div className="overflow-x-auto">
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Employee</TableHead>
-                <TableHead>Job / Grade</TableHead>
-                <TableHead>Department</TableHead>
-                <TableHead>Branch</TableHead>
-                <TableHead>Status</TableHead>
-                <TableHead className="text-right">Basic salary</TableHead>
-                <TableHead>Hired</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {loading ? (
-                <TableRow><TableCell colSpan={7}>Loading employees…</TableCell></TableRow>
-              ) : rows.length === 0 ? (
-                <TableRow><TableCell colSpan={7}><EmptyState title="No employees found" description="Adjust the filters or add your first employee." /></TableCell></TableRow>
-              ) : (
-                rows.map((employee) => (
-                  <TableRow key={employee.id} className="hover:bg-slate-50">
-                    <TableCell>
-                      <Link href={`/employees/${employee.id}`} className="font-semibold text-slate-900 hover:text-emerald-700">{employee.full_name}</Link>
-                      <div className="text-xs text-slate-500">{employee.employee_number}{employee.email ? ` · ${employee.email}` : ""}</div>
-                    </TableCell>
-                    <TableCell>
-                      <div className="text-sm text-slate-800">{employee.employment.job_title ?? employee.employment.position?.title ?? "—"}</div>
-                      <div className="text-xs text-slate-500">{employee.employment.grade?.name ?? "No grade"}{employee.employment.step ? ` · Step ${employee.employment.step.step_number}` : ""}</div>
-                    </TableCell>
-                    <TableCell>{employee.employment.department?.name ?? "—"}</TableCell>
-                    <TableCell>{employee.employment.branch?.name ?? "—"}</TableCell>
-                    <TableCell><StatusBadge status={employee.employment.status} /></TableCell>
-                    <TableCell className="text-right tabular-nums">{employee.current_salary ? money(employee.current_salary.basic_salary, employee.current_salary.currency) : "Restricted"}</TableCell>
-                    <TableCell>{date(employee.employment.date)}</TableCell>
-                  </TableRow>
-                ))
-              )}
-            </TableBody>
-          </Table>
-        </div>
+        <DataTable
+          columns={columns}
+          data={rows}
+          getRowId={(employee) => employee.id}
+          emptyMessage={loading ? "Loading employees…" : "No employees found. Adjust the filters or add your first employee."}
+          showPagination={false}
+        />
         <Pagination page={page} lastPage={pagination.lastPage} total={pagination.total} onChange={setPage} />
       </Panel>
     </div>

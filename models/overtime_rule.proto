@@ -1,0 +1,17 @@
+syntax = "proto3";
+
+package payroll.statutory.v1;
+
+import "money.proto";
+
+option php_namespace = "Payroll\\Contracts\\Statutory\\V1";
+
+message OvertimeRule {
+  int64 id = 1;
+  string category = 2;
+  string name = 3;
+  double multiplier = 4;
+  string tax_treatment = 5; // special, marginal, exempt
+  double special_tax_rate = 6;
+  .payroll.common.v1.Money income_threshold = 7;
+}

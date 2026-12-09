@@ -1,0 +1,21 @@
+syntax = "proto3";
+
+package payroll.reporting.v1;
+
+import "money.proto";
+
+option php_namespace = "Payroll\\Contracts\\Reporting\\V1";
+
+message PayrollRegisterRow {
+  string employee_number = 1;
+  string employee_name = 2;
+  string department = 3;
+  string branch = 4;
+  .payroll.common.v1.Money basic_salary = 5;
+  .payroll.common.v1.Money gross = 6;
+  .payroll.common.v1.Money paye = 7;
+  .payroll.common.v1.Money pension = 8;
+  .payroll.common.v1.Money total_deductions = 9;
+  .payroll.common.v1.Money net_pay = 10;
+  .payroll.common.v1.Money employer_cost = 11;
+}

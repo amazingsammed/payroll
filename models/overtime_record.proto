@@ -1,0 +1,18 @@
+syntax = "proto3";
+
+package payroll.workforce.v1;
+
+import "money.proto";
+
+option php_namespace = "Payroll\\Contracts\\Workforce\\V1";
+
+message OvertimeRecord {
+  int64 id = 1;
+  int64 employee_id = 2;
+  string overtime_date = 3;
+  string type = 4; // normal, weekend, public_holiday, night, shift, emergency
+  double hours = 5;
+  double multiplier = 6;
+  .payroll.common.v1.Money amount = 7;
+  string status = 8;
+}

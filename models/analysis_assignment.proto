@@ -1,0 +1,13 @@
+syntax = "proto3";
+
+package payroll.accounting.v1;
+
+option php_namespace = "Payroll\\Contracts\\Accounting\\V1";
+
+message AnalysisAssignment {
+  int64 analysis_dimension_id = 1;
+  int32 slot_number = 2;
+  int64 analysis_dimension_value_id = 3;
+  string dimension_code = 4;
+  string value_code = 5;
+}

@@ -1,0 +1,27 @@
+syntax = "proto3";
+
+package payroll.statutory.v1;
+
+import "bonus_rule.proto";
+import "casual_worker_rule.proto";
+import "overtime_rule.proto";
+import "pension_rule.proto";
+import "tax_bracket.proto";
+
+option php_namespace = "Payroll\\Contracts\\Statutory\\V1";
+
+message StatutoryRuleSet {
+  int64 id = 1;
+  string country_code = 2;
+  string code = 3;
+  string name = 4;
+  string effective_from = 5;
+  string effective_to = 6;
+  string status = 7;
+  bool is_default = 8;
+  repeated TaxBracket tax_brackets = 9;
+  repeated PensionRule pension_rules = 10;
+  BonusRule bonus_rule = 11;
+  repeated OvertimeRule overtime_rules = 12;
+  CasualWorkerRule casual_worker_rule = 13;
+}

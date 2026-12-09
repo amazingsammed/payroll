@@ -1,0 +1,15 @@
+syntax = "proto3";
+
+package payroll.statutory.v1;
+
+import "money.proto";
+
+option php_namespace = "Payroll\\Contracts\\Statutory\\V1";
+
+message CasualWorkerRule {
+  int64 id = 1;
+  string name = 2;
+  double withholding_rate = 3;
+  .payroll.common.v1.Money daily_threshold = 4;
+  bool is_final_tax = 5;
+}

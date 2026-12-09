@@ -1,0 +1,10 @@
+syntax = "proto3";
+
+package payroll.common.v1;
+
+option php_namespace = "Payroll\\Contracts\\Common\\V1";
+
+message DateRange {
+  string start_date = 1; // ISO-8601 date, YYYY-MM-DD
+  string end_date = 2;
+}

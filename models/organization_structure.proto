@@ -1,0 +1,27 @@
+syntax = "proto3";
+
+package payroll.organization.v1;
+
+import "accounting_period.proto";
+import "branch.proto";
+import "business_unit.proto";
+import "cost_centre.proto";
+import "department.proto";
+import "legal_entity.proto";
+import "organization.proto";
+import "payroll_group.proto";
+import "project.proto";
+
+option php_namespace = "Payroll\\Contracts\\Organization\\V1";
+
+message OrganizationStructure {
+  Organization organization = 1;
+  repeated LegalEntity legal_entities = 2;
+  repeated Branch branches = 3;
+  repeated Department departments = 4;
+  repeated CostCentre cost_centres = 5;
+  repeated Project projects = 6;
+  repeated BusinessUnit business_units = 7;
+  repeated PayrollGroup payroll_groups = 8;
+  repeated AccountingPeriod accounting_periods = 9;
+}

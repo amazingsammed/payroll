@@ -1,0 +1,17 @@
+syntax = "proto3";
+
+package payroll.payroll.v1;
+
+import "money.proto";
+
+option php_namespace = "Payroll\\Contracts\\Payroll\\V1";
+
+message TaxBandResult {
+  int32 sequence = 1;
+  .payroll.common.v1.Money bracket_from = 2;
+  .payroll.common.v1.Money bracket_to = 3;
+  double rate = 4;
+  .payroll.common.v1.Money taxable_amount = 5;
+  .payroll.common.v1.Money tax_amount = 6;
+  string kind = 7;
+}

@@ -1,0 +1,18 @@
+syntax = "proto3";
+
+package payroll.workforce.v1;
+
+import "money.proto";
+
+option php_namespace = "Payroll\\Contracts\\Workforce\\V1";
+
+message LoanRepayment {
+  int64 id = 1;
+  int32 installment_number = 2;
+  string due_date = 3;
+  .payroll.common.v1.Money amount = 4;
+  .payroll.common.v1.Money principal_portion = 5;
+  .payroll.common.v1.Money interest_portion = 6;
+  .payroll.common.v1.Money balance_after = 7;
+  string status = 8;
+}

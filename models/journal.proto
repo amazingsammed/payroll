@@ -1,0 +1,23 @@
+syntax = "proto3";
+
+package payroll.accounting.v1;
+
+import "journal_line.proto";
+import "money.proto";
+
+option php_namespace = "Payroll\\Contracts\\Accounting\\V1";
+
+message Journal {
+  int64 id = 1;
+  int64 organization_id = 2;
+  int64 accounting_period_id = 3;
+  string journal_number = 4;
+  string type = 5;
+  string journal_date = 6;
+  string description = 7;
+  string reference = 8;
+  .payroll.common.v1.Money total_debit = 9;
+  .payroll.common.v1.Money total_credit = 10;
+  string status = 11;
+  repeated JournalLine lines = 12;
+}

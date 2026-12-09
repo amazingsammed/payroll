@@ -2,12 +2,12 @@
 
 import { useState } from "react";
 import { ErrorBanner, PageHeader, Panel, StatusBadge } from "@/components/ui";
+import { DataTable, type DataTableColumn } from "@/components/ui/data-table";
 import { api, apiData } from "@/lib/api";
 import { money, number } from "@/lib/format";
 import { buttonPrimary, buttonSecondary, input, label } from "@/lib/ui";
 import { Calculator, TrendingUp } from "lucide-react";
 import { useEffect } from "react";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 
 type Budget = { id: number; year: number; name: string; status: string; total_amount: string; lines?: { id: number; month: number; amount: string; headcount?: number }[] };
 type Scenario = { employees: number; monthly_basic_current: string; monthly_basic_projected: string; annual_cost_current: string; annual_cost_projected: string; annual_impact: string };
@@ -54,6 +54,13 @@ export default function BudgetsPage() {
     }
   }
 
+  const columns: DataTableColumn<Budget>[] = [
+    { key: "budget", header: "Budget", sortValue: (budget) => budget.name, cell: (budget) => <><div className="font-medium text-slate-800">{budget.name}</div><div className="text-xs text-slate-500">{budget.lines?.length ?? 0} monthly lines</div></> },
+    { key: "year", header: "Year", sortValue: (budget) => budget.year, cell: (budget) => budget.year },
+    { key: "amount", header: "Budgeted", headerClassName: "text-right", className: "text-right tabular-nums", cell: (budget) => money(budget.total_amount), sortValue: (budget) => Number(budget.total_amount) },
+    { key: "status", header: "Status", cell: (budget) => <StatusBadge status={budget.status} /> },
+  ];
+
   return (
     <div>
       <PageHeader eyebrow="Planning" title="Payroll budgeting & forecasting" description="Budget by month and dimension, then forecast salary increments through the same compensation assumptions used by payroll." />
@@ -62,22 +69,17 @@ export default function BudgetsPage() {
 
       <div className="grid gap-5 lg:grid-cols-[1.3fr_1fr]">
         <Panel title="Approved and draft budgets" subtitle={`${budgets.length} budget(s)`}>
-          <div className="overflow-x-auto">
-            <Table>
-              <TableHeader><TableRow><TableHead>Budget</TableHead><TableHead>Year</TableHead><TableHead className="text-right">Budgeted</TableHead><TableHead>Status</TableHead><TableHead /></TableRow></TableHeader>
-              <TableBody>
-                {budgets.length === 0 ? <TableRow><TableCell colSpan={5}>No payroll budgets yet.</TableCell></TableRow> : budgets.map((budget) => (
-                  <TableRow key={budget.id}>
-                    <TableCell><div className="font-medium text-slate-800">{budget.name}</div><div className="text-xs text-slate-500">{budget.lines?.length ?? 0} monthly lines</div></TableCell>
-                    <TableCell>{budget.year}</TableCell>
-                    <TableCell className="text-right tabular-nums">{money(budget.total_amount)}</TableCell>
-                    <TableCell><StatusBadge status={budget.status} /></TableCell>
-                    <TableCell className="text-right">{budget.status !== "approved" ? <button className={buttonSecondary} onClick={() => approve(budget.id)}>Approve</button> : null}</TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          </div>
+          <DataTable
+            columns={columns}
+            data={budgets}
+            getRowId={(budget) => budget.id}
+            searchText={(budget) => `${budget.name} ${budget.year} ${budget.status}`}
+            searchPlaceholder="Search budget…"
+            emptyMessage="No payroll budgets yet."
+            pageSize={8}
+            actionsHeader=""
+            actions={(budget) => budget.status !== "approved" ? <button className={buttonSecondary} onClick={() => approve(budget.id)}>Approve</button> : null}
+          />
         </Panel>
 
         <Panel title="Increment scenario" subtitle="Project annual employer cost from current effective salaries">

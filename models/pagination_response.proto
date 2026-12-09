@@ -1,0 +1,12 @@
+syntax = "proto3";
+
+package payroll.common.v1;
+
+option php_namespace = "Payroll\\Contracts\\Common\\V1";
+
+message PaginationResponse {
+  int32 current_page = 1;
+  int32 last_page = 2;
+  int32 per_page = 3;
+  int64 total = 4;
+}

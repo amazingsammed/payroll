@@ -1,0 +1,17 @@
+syntax = "proto3";
+
+package payroll.payroll.v1;
+
+option php_namespace = "Payroll\\Contracts\\Payroll\\V1";
+
+message PayrollPeriod {
+  int64 id = 1;
+  int64 payroll_group_id = 2;
+  string code = 3;
+  string start_date = 4;
+  string end_date = 5;
+  string payment_date = 6;
+  string status = 7;
+  int32 working_days = 8;
+  int64 statutory_rule_set_id = 9;
+}

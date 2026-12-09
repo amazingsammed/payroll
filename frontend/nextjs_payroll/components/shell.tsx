@@ -4,7 +4,6 @@ import {
   BookOpen,
   Building2,
   CalendarDays,
-  ChartNoAxesCombined,
   ChevronDown,
   Clock3,
   FileBarChart2,
@@ -35,15 +34,18 @@ import { cn } from "@/lib/ui";
 
 type Business = { id: number; name: string; code: string; is_default: boolean };
 
-type NavItem = { label: string; href: string; icon: typeof LayoutDashboard; permission?: string; anyOf?: string[] };
+type NavItem = { label: string; href?: string; icon?: typeof LayoutDashboard; permission?: string; anyOf?: string[]; children?: NavItem[] };
+type NavGroup = { label: string; defaultOpen?: boolean; items: NavItem[] };
 
-const navGroups: { label: string; items: NavItem[] }[] = [
+const navGroups: NavGroup[] = [
   {
     label: "Overview",
+    defaultOpen: true,
     items: [{ label: "Dashboard", href: "/dashboard", icon: LayoutDashboard }],
   },
   {
     label: "Workforce",
+    defaultOpen: true,
     items: [
       { label: "Employees", href: "/employees", icon: Users, permission: "employee.view" },
       { label: "Timesheets", href: "/timesheets", icon: Clock3 },
@@ -53,27 +55,43 @@ const navGroups: { label: string; items: NavItem[] }[] = [
   },
   {
     label: "Payroll",
+    defaultOpen: true,
     items: [
       { label: "Payroll Runs", href: "/payroll", icon: Wallet, permission: "payroll.view" },
       { label: "Periods", href: "/periods", icon: CalendarDays, permission: "payroll.configure" },
-      { label: "Earnings", href: "/earning-types", icon: HandCoins, permission: "payroll.configure" },
-      { label: "Deductions", href: "/deduction-types", icon: ReceiptText, permission: "payroll.configure" },
-      { label: "Contributions", href: "/contribution-types", icon: Landmark, permission: "payroll.configure" },
       { label: "Payslips", href: "/payslips", icon: ReceiptText },
       { label: "Payroll Inputs", href: "/payroll-inputs", icon: UploadCloud, anyOf: ["payroll.view", "payroll.calculate"] },
+      {
+        label: "Configuration",
+        icon: Settings,
+        children: [
+          { label: "Earnings", href: "/earning-types", permission: "payroll.configure" },
+          { label: "Deductions", href: "/deduction-types", permission: "payroll.configure" },
+          { label: "Contributions", href: "/contribution-types", permission: "payroll.configure" },
+          { label: "Salary Grades", href: "/settings/compensation", permission: "payroll.configure" },
+        ],
+      },
     ],
   },
   {
     label: "Finance",
+    defaultOpen: true,
     items: [
       { label: "Accounting", href: "/accounting", icon: Landmark, permission: "accounting.report.view" },
-      { label: "Chart of Accounts", href: "/accounts", icon: BookOpen, permission: "accounting.report.view" },
-      { label: "Analytic Dimensions", href: "/analysis", icon: ChartNoAxesCombined, permission: "analysis.configure" },
+      {
+        label: "General Ledger",
+        icon: BookOpen,
+        children: [
+          { label: "Chart of Accounts", href: "/accounts", permission: "accounting.report.view" },
+          { label: "Analytic Dimensions", href: "/analysis", permission: "analysis.configure" },
+        ],
+      },
       { label: "Budgets", href: "/budgets", icon: FileBarChart2, permission: "budget.manage" },
     ],
   },
   {
     label: "Compliance",
+    defaultOpen: true,
     items: [
       { label: "Statutory Rules", href: "/statutory", icon: ShieldCheck, permission: "payroll.view" },
       { label: "Reports", href: "/reports", icon: FileBarChart2, permission: "report.view" },
@@ -82,30 +100,37 @@ const navGroups: { label: string; items: NavItem[] }[] = [
   },
   {
     label: "Administration",
+    defaultOpen: true,
     items: [
       { label: "Data Import & Export", href: "/data", icon: UploadCloud, anyOf: ["import.manage", "export.manage"] },
       { label: "Analysis Codes", href: "/analysis-codes", icon: ListTree, permission: "analysis.configure" },
       { label: "Business", href: "/settings/business", icon: Building2, permission: "business.manage" },
-      { label: "Salary Grades", href: "/settings/compensation", icon: Wallet, permission: "payroll.configure" },
       { label: "Users & Roles", href: "/settings/users", icon: Settings, permission: "user.manage" },
     ],
   },
 ];
 
+function itemContainsPath(item: NavItem, pathname: string): boolean {
+  if (item.href && (pathname === item.href || pathname.startsWith(`${item.href}/`))) return true;
+  return item.children?.some((child) => itemContainsPath(child, pathname)) ?? false;
+}
+
 export function Shell({ children }: { children: ReactNode }) {
   const router = useRouter();
   const pathname = usePathname();
   const [user, setUser] = useState<User | null>(null);
-  const [businesses, setBusinesss] = useState<Business[]>([]);
+  const [businesses, setBusinesses] = useState<Business[]>([]);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [orgOpen, setOrgOpen] = useState(false);
+  const [openGroups, setOpenGroups] = useState<Record<string, boolean>>(() => Object.fromEntries(navGroups.map((group) => [group.label, group.defaultOpen ?? true])));
+  const [openSections, setOpenSections] = useState<Record<string, boolean>>({});
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     Promise.all([apiData<User>("/auth/me"), apiData<Business[]>("/auth/businesses")])
       .then(([profile, orgs]) => {
         setUser(profile);
-        setBusinesss(orgs);
+        setBusinesses(orgs);
       })
       .catch((exception) => {
         if (exception?.status === 401) {
@@ -144,6 +169,60 @@ export function Shell({ children }: { children: ReactNode }) {
     return true;
   };
 
+  const filterVisible = (items: NavItem[]): NavItem[] =>
+    items.flatMap((item) => {
+      if (item.children) {
+        const children = filterVisible(item.children);
+        return children.length ? [{ ...item, children }] : [];
+      }
+      return canSee(item) ? [item] : [];
+    });
+
+  const renderNavItem = (item: NavItem): ReactNode => {
+    const active = itemContainsPath(item, pathname);
+    const Icon = item.icon;
+
+    if (item.children?.length) {
+      const open = openSections[item.label] ?? active;
+      return (
+        <div key={item.label}>
+          <button
+            type="button"
+            onClick={() => setOpenSections((current) => ({ ...current, [item.label]: !open }))}
+            className={cn(
+              "flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-sm transition",
+              active ? "bg-emerald-500/10 font-semibold text-emerald-300" : "text-slate-400 hover:bg-slate-900 hover:text-slate-100",
+            )}
+          >
+            {Icon ? <Icon size={16} className={active ? "text-emerald-400" : "text-slate-500"} /> : <span className="h-4 w-4" />}
+            <span className="flex-1 text-left">{item.label}</span>
+            <ChevronDown size={13} className={cn("transition-transform", open ? "rotate-0" : "-rotate-90")} />
+          </button>
+          {open ? (
+            <div className="ml-4 space-y-0.5 border-l border-slate-800 pl-2">
+              {item.children.map((child) => renderNavItem(child))}
+            </div>
+          ) : null}
+        </div>
+      );
+    }
+
+    return (
+      <Link
+        key={item.href ?? item.label}
+        href={item.href ?? "#"}
+        onClick={() => setMobileOpen(false)}
+        className={cn(
+          "flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm transition",
+          active ? "bg-emerald-500/15 font-semibold text-emerald-300" : "text-slate-400 hover:bg-slate-900 hover:text-slate-100",
+        )}
+      >
+        {Icon ? <Icon size={16} className={active ? "text-emerald-400" : "text-slate-500"} /> : <span className="h-4 w-4" />}
+        {item.label}
+      </Link>
+    );
+  };
+
   const currentBusiness = businesses.find((business) => business.id === user.bus_id) ?? businesses[0];
   const roleLabel = user.roles.map((role) => role.name).join(", ") || "Member";
 
@@ -179,31 +258,20 @@ export function Shell({ children }: { children: ReactNode }) {
 
           <nav className="flex-1 overflow-y-auto px-3 py-4">
             {navGroups.map((group) => {
-              const items = group.items.filter(canSee);
+              const items = filterVisible(group.items);
               if (items.length === 0) return null;
+              const open = openGroups[group.label] ?? true;
               return (
-                <div key={group.label} className="mb-5">
-                  <p className="mb-1.5 px-3 text-[10px] font-semibold uppercase tracking-[0.16em] text-slate-600">{group.label}</p>
-                  <div className="space-y-0.5">
-                    {items.map((item) => {
-                      const active = pathname === item.href || pathname.startsWith(`${item.href}/`);
-                      const Icon = item.icon;
-                      return (
-                        <Link
-                          key={item.href}
-                          href={item.href}
-                          onClick={() => setMobileOpen(false)}
-                          className={cn(
-                            "flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm transition",
-                            active ? "bg-emerald-500/15 font-semibold text-emerald-300" : "text-slate-400 hover:bg-slate-900 hover:text-slate-100",
-                          )}
-                        >
-                          <Icon size={16} className={active ? "text-emerald-400" : "text-slate-500"} />
-                          {item.label}
-                        </Link>
-                      );
-                    })}
-                  </div>
+                <div key={group.label} className="mb-3">
+                  <button
+                    type="button"
+                    onClick={() => setOpenGroups((current) => ({ ...current, [group.label]: !open }))}
+                    className="flex w-full items-center justify-between px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.16em] text-slate-500 hover:text-slate-300"
+                  >
+                    <span>{group.label}</span>
+                    <ChevronDown size={12} className={cn("transition-transform", open ? "rotate-0" : "-rotate-90")} />
+                  </button>
+                  {open ? <div className="space-y-0.5">{items.map((item) => renderNavItem(item))}</div> : null}
                 </div>
               );
             })}

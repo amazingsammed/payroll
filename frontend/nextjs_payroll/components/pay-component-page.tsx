@@ -2,7 +2,7 @@
 
 import { useAuth } from "@/components/auth-context";
 import { ErrorBanner, Modal, PageHeader, Panel } from "@/components/ui";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { DataTable, type DataTableColumn } from "@/components/ui/data-table";
 import { api, apiData } from "@/lib/api";
 import { date, money, titleCase } from "@/lib/format";
 import { buttonPrimary, buttonSecondary, input, label } from "@/lib/ui";
@@ -184,6 +184,32 @@ export function PayComponentPage({
     return account ? `${account.code} · ${account.name}` : "—";
   }
 
+  const columns: DataTableColumn<PayComponent>[] = [
+    { key: "code", header: "Code", cell: (item) => <span className="font-mono text-xs">{item.code}</span>, sortValue: (item) => item.code },
+    {
+      key: "name",
+      header: "Name",
+      sortValue: (item) => item.name,
+      cell: (item) => (
+        <div>
+          <div className="font-medium text-slate-800">{item.name}</div>
+          {item.description ? <div className="text-xs text-slate-500">{item.description}</div> : null}
+        </div>
+      ),
+    },
+    { key: "method", header: "Method", cell: (item) => titleCase(item.calculation_method.replaceAll("_", " ")) },
+    { key: "value", header: "Value", headerClassName: "text-right", className: "text-right tabular-nums", cell: (item) => item.percentage ? `${Number(item.percentage)}%` : money(item.amount) },
+    {
+      key: "effective",
+      header: "Effective",
+      sortValue: (item) => item.effective_from,
+      cell: (item) => item.is_infinite ? "Infinite" : <>{date(item.effective_from)}{item.effective_to ? <div className="text-xs text-slate-400">to {date(item.effective_to)}</div> : null}</>,
+    },
+    { key: "frequency", header: "Frequency", cell: (item) => titleCase(item.frequency) },
+    { key: "account", header: "Account code", cell: (item) => item.account_code ?? accountLabel(item.account_id) },
+    { key: "active", header: "Active", cell: (item) => (item.is_active ? "Yes" : "No") },
+  ];
+
   return (
     <div>
       <PageHeader
@@ -196,48 +222,22 @@ export function PayComponentPage({
       {error ? <div className="mb-4"><ErrorBanner message={error} /></div> : null}
 
       <Panel title="Configured items" subtitle="Available when assigning items to employees">
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead>Code</TableHead>
-              <TableHead>Name</TableHead>
-              <TableHead>Method</TableHead>
-              <TableHead className="text-right">Value</TableHead>
-              <TableHead>Effective</TableHead>
-              <TableHead>Frequency</TableHead>
-              <TableHead>Account code</TableHead>
-              <TableHead>Active</TableHead>
-              <TableHead className="text-right">Actions</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {items.length === 0 ? (
-              <TableRow><TableCell colSpan={9}>No items configured.</TableCell></TableRow>
-            ) : items.map((item) => (
-              <TableRow key={item.id}>
-                <TableCell className="font-mono text-xs">{item.code}</TableCell>
-                <TableCell>
-                  <div className="font-medium text-slate-800">{item.name}</div>
-                  {item.description ? <div className="text-xs text-slate-500">{item.description}</div> : null}
-                </TableCell>
-                <TableCell>{titleCase(item.calculation_method.replaceAll("_", " "))}</TableCell>
-                <TableCell className="text-right tabular-nums">{item.percentage ? `${Number(item.percentage)}%` : money(item.amount)}</TableCell>
-                <TableCell>{item.is_infinite ? "Infinite" : <>{date(item.effective_from)}{item.effective_to ? <div className="text-xs text-slate-400">to {date(item.effective_to)}</div> : null}</>}</TableCell>
-                <TableCell>{titleCase(item.frequency)}</TableCell>
-                <TableCell>{item.account_code ?? accountLabel(item.account_id)}</TableCell>
-                <TableCell>{item.is_active ? "Yes" : "No"}</TableCell>
-                <TableCell className="text-right">
-                  {manage ? (
-                    <div className="flex justify-end gap-1">
-                      <button className="rounded-md p-1.5 text-slate-500 hover:bg-slate-100" onClick={() => open(item)} title="Edit item"><Pencil size={14} /></button>
-                      <button className="rounded-md p-1.5 text-rose-500 hover:bg-rose-50" onClick={() => remove(item)} title="Delete item"><Trash2 size={14} /></button>
-                    </div>
-                  ) : null}
-                </TableCell>
-              </TableRow>
-            ))}
-          </TableBody>
-        </Table>
+        <DataTable
+          columns={columns}
+          data={items}
+          getRowId={(item) => item.id}
+          searchText={(item) => `${item.code} ${item.name} ${item.description ?? ""} ${item.calculation_method}`}
+          searchPlaceholder="Search code, name or method…"
+          emptyMessage="No items configured."
+          pageSize={10}
+          actionsHeader="Actions"
+          actions={(item) => manage ? (
+            <div className="flex justify-end gap-1">
+              <button className="rounded-md p-1.5 text-slate-500 hover:bg-slate-100" onClick={() => open(item)} title="Edit item"><Pencil size={14} /></button>
+              <button className="rounded-md p-1.5 text-rose-500 hover:bg-rose-50" onClick={() => remove(item)} title="Delete item"><Trash2 size={14} /></button>
+            </div>
+          ) : null}
+        />
       </Panel>
 
       <Modal open={modal !== null} onClose={() => setModal(null)} title={modal?.editing ? "Edit item" : "New item"} wide footer={

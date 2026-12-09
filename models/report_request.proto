@@ -1,0 +1,22 @@
+syntax = "proto3";
+
+package payroll.reporting.v1;
+
+option php_namespace = "Payroll\\Contracts\\Reporting\\V1";
+
+message ReportRequest {
+  string report_code = 1;
+  string from_date = 2;
+  string to_date = 3;
+  int64 payroll_run_id = 4;
+  int64 organization_id = 5;
+  int64 branch_id = 6;
+  int64 department_id = 7;
+  int64 cost_centre_id = 8;
+  int64 project_id = 9;
+  int64 employee_id = 10;
+  int64 payroll_group_id = 11;
+  string employee_category = 12;
+  int64 analysis_dimension_id = 13;
+  string format = 14; // json, csv, xlsx, pdf
+}

@@ -1,0 +1,15 @@
+syntax = "proto3";
+
+package payroll.organization.v1;
+
+option php_namespace = "Payroll\\Contracts\\Organization\\V1";
+
+message CostCentre {
+  int64 id = 1;
+  int64 organization_id = 2;
+  int64 branch_id = 3;
+  int64 department_id = 4;
+  string name = 5;
+  string code = 6;
+  bool is_active = 7;
+}

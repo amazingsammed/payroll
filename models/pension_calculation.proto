@@ -1,0 +1,18 @@
+syntax = "proto3";
+
+package payroll.statutory.v1;
+
+import "money.proto";
+
+option php_namespace = "Payroll\\Contracts\\Statutory\\V1";
+
+message PensionCalculation {
+  .payroll.common.v1.Money pensionable_base = 1;
+  .payroll.common.v1.Money employee_tier1 = 2;
+  .payroll.common.v1.Money employee_tier2 = 3;
+  .payroll.common.v1.Money employee_tier3 = 4;
+  .payroll.common.v1.Money employee_total = 5;
+  .payroll.common.v1.Money employer_tier1 = 6;
+  .payroll.common.v1.Money employer_tier2 = 7;
+  .payroll.common.v1.Money employer_total = 8;
+}

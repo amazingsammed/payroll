@@ -1,0 +1,20 @@
+syntax = "proto3";
+
+package payroll.accounting.v1;
+
+import "analysis_assignment.proto";
+import "money.proto";
+
+option php_namespace = "Payroll\\Contracts\\Accounting\\V1";
+
+message JournalLine {
+  int64 id = 1;
+  int32 line_number = 2;
+  int64 account_id = 3;
+  .payroll.common.v1.Money debit = 4;
+  .payroll.common.v1.Money credit = 5;
+  string description = 6;
+  int64 employee_id = 7;
+  double allocation_percentage = 8;
+  repeated AnalysisAssignment analysis = 9; // up to ten dimensions
+}

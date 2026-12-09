@@ -2,6 +2,7 @@
 
 import { useAuth } from "@/components/auth-context";
 import { ErrorBanner, Modal, PageHeader, Pagination, Panel, StatCard, StatusBadge } from "@/components/ui";
+import { DataTable, type DataTableColumn } from "@/components/ui/data-table";
 import { api, apiData } from "@/lib/api";
 import { date, money, titleCase } from "@/lib/format";
 import type { Paginated, PayrollRun } from "@/lib/types";
@@ -9,7 +10,6 @@ import { buttonPrimary, buttonSecondary, input, label } from "@/lib/ui";
 import { Plus, Wallet } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 
 type Meta = {
   payroll_groups: { id: number; name: string; code: string }[];
@@ -64,6 +64,27 @@ export default function PayrollPage() {
 
   const latest = runs[0];
 
+  const columns: DataTableColumn<PayrollRun>[] = [
+    {
+      key: "run",
+      header: "Run",
+      sortValue: (run) => run.run_number,
+      cell: (run) => (
+        <div>
+          <Link href={`/payroll/${run.id}`} className="font-semibold text-slate-900 hover:text-emerald-700">{run.run_number}</Link>
+          <div className="text-xs text-slate-500">{titleCase(run.type)}</div>
+        </div>
+      ),
+    },
+    { key: "period", header: "Period", cell: (run) => <>{run.period?.code}<div className="text-xs text-slate-500">{date(run.period?.payment_date)}</div></> },
+    { key: "group", header: "Group", cell: (run) => run.payroll_group?.name },
+    { key: "status", header: "Status", cell: (run) => <StatusBadge status={run.status} /> },
+    { key: "employees", header: "Employees", headerClassName: "text-right", className: "text-right tabular-nums", cell: (run) => run.employee_count, sortValue: (run) => run.employee_count },
+    { key: "gross", header: "Gross", headerClassName: "text-right", className: "text-right tabular-nums", cell: (run) => money(run.totals.gross), sortValue: (run) => Number(run.totals.gross) },
+    { key: "net", header: "Net", headerClassName: "text-right", className: "text-right tabular-nums", cell: (run) => money(run.totals.net_pay), sortValue: (run) => Number(run.totals.net_pay) },
+    { key: "journal", header: "Journal", cell: (run) => run.journal ? <StatusBadge status={run.journal.status} /> : <span className="text-xs text-slate-400">Not generated</span> },
+  ];
+
   return (
     <div>
       <PageHeader
@@ -89,38 +110,15 @@ export default function PayrollPage() {
       ) : null}
 
       <Panel title="Run history" subtitle="Payroll group and period control the employee population and statutory schedule">
-        <div className="overflow-x-auto">
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Run</TableHead>
-                <TableHead>Period</TableHead>
-                <TableHead>Group</TableHead>
-                <TableHead>Status</TableHead>
-                <TableHead className="text-right">Employees</TableHead>
-                <TableHead className="text-right">Gross</TableHead>
-                <TableHead className="text-right">Net</TableHead>
-                <TableHead>Journal</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {runs.length === 0 ? (
-                <TableRow><TableCell colSpan={8}>No payroll runs yet. Create one to begin.</TableCell></TableRow>
-              ) : runs.map((run) => (
-                <TableRow key={run.id} className="hover:bg-slate-50">
-                  <TableCell><Link href={`/payroll/${run.id}`} className="font-semibold text-slate-900 hover:text-emerald-700">{run.run_number}</Link><div className="text-xs text-slate-500">{titleCase(run.type)}</div></TableCell>
-                  <TableCell>{run.period?.code}<div className="text-xs text-slate-500">{date(run.period?.payment_date)}</div></TableCell>
-                  <TableCell>{run.payroll_group?.name}</TableCell>
-                  <TableCell><StatusBadge status={run.status} /></TableCell>
-                  <TableCell className="text-right tabular-nums">{run.employee_count}</TableCell>
-                  <TableCell className="text-right tabular-nums">{money(run.totals.gross)}</TableCell>
-                  <TableCell className="text-right tabular-nums">{money(run.totals.net_pay)}</TableCell>
-                  <TableCell>{run.journal ? <StatusBadge status={run.journal.status} /> : <span className="text-xs text-slate-400">Not generated</span>}</TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        </div>
+        <DataTable
+          columns={columns}
+          data={runs}
+          getRowId={(run) => run.id}
+          searchText={(run) => `${run.run_number} ${run.period?.code ?? ""} ${run.payroll_group?.name ?? ""} ${run.status}`}
+          searchPlaceholder="Search run, period or group…"
+          emptyMessage="No payroll runs yet. Create one to begin."
+          showPagination={false}
+        />
         <Pagination page={page} lastPage={pagination.lastPage} total={pagination.total} onChange={setPage} />
       </Panel>
 

@@ -1,0 +1,19 @@
+syntax = "proto3";
+
+package payroll.employee.v1;
+
+import "money.proto";
+
+option php_namespace = "Payroll\\Contracts\\Employee\\V1";
+
+message Contract {
+  int64 id = 1;
+  int64 employee_id = 2;
+  string contract_number = 3;
+  string type = 4;
+  string start_date = 5;
+  string end_date = 6;
+  string probation_end_date = 7;
+  string status = 8;
+  .payroll.common.v1.Money contracted_salary = 9;
+}

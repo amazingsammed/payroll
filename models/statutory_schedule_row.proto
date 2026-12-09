@@ -1,0 +1,17 @@
+syntax = "proto3";
+
+package payroll.reporting.v1;
+
+import "money.proto";
+
+option php_namespace = "Payroll\\Contracts\\Reporting\\V1";
+
+message StatutoryScheduleRow {
+  string employee_number = 1;
+  string tin_or_ssnit = 2;
+  string employee_name = 3;
+  .payroll.common.v1.Money taxable_or_pensionable = 4;
+  .payroll.common.v1.Money employee_contribution = 5;
+  .payroll.common.v1.Money employer_contribution = 6;
+  .payroll.common.v1.Money tax_or_total = 7;
+}

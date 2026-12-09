@@ -2,13 +2,13 @@
 
 import { useAuth } from "@/components/auth-context";
 import { ErrorBanner, PageHeader, Pagination, Panel, StatCard, StatusBadge } from "@/components/ui";
+import { DataTable, type DataTableColumn } from "@/components/ui/data-table";
 import { api } from "@/lib/api";
 import { date, number } from "@/lib/format";
 import type { Paginated } from "@/lib/types";
 import { buttonDanger, buttonSecondary } from "@/lib/ui";
 import { CalendarDays, Palmtree, ThermometerSun } from "lucide-react";
 import { useEffect, useState } from "react";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 
 type LeaveApplication = {
   id: number;
@@ -67,6 +67,15 @@ export default function LeavePage() {
   const pending = rows.filter((row) => row.status === "pending").length;
   const totalBalance = balances.reduce((sum, balance) => sum + Number(balance.balance_days ?? 0), 0);
 
+  const columns: DataTableColumn<LeaveApplication>[] = [
+    { key: "employee", header: "Employee", sortValue: (row) => row.employee?.full_name ?? "", cell: (row) => <><div className="font-medium text-slate-800">{row.employee?.full_name}</div><div className="text-xs text-slate-500">{row.employee?.employee_number}</div></> },
+    { key: "type", header: "Type", cell: (row) => row.leave_type?.name },
+    { key: "dates", header: "Dates", sortValue: (row) => row.start_date, cell: (row) => `${date(row.start_date)} – ${date(row.end_date)}` },
+    { key: "days", header: "Days", headerClassName: "text-right", className: "text-right tabular-nums", cell: (row) => number(row.days, 1), sortValue: (row) => Number(row.days) },
+    { key: "paid", header: "Paid", cell: (row) => row.leave_type?.is_paid ? "Yes" : <span className="text-amber-600">Unpaid</span> },
+    { key: "status", header: "Status", cell: (row) => <StatusBadge status={row.status} /> },
+  ];
+
   return (
     <div>
       <PageHeader
@@ -90,31 +99,22 @@ export default function LeavePage() {
       </div>
 
       <Panel title="Applications" subtitle={`${pagination.total} records`}>
-        <div className="overflow-x-auto">
-          <Table>
-            <TableHeader><TableRow><TableHead>Employee</TableHead><TableHead>Type</TableHead><TableHead>Dates</TableHead><TableHead className="text-right">Days</TableHead><TableHead>Paid</TableHead><TableHead>Status</TableHead><TableHead /></TableRow></TableHeader>
-            <TableBody>
-              {rows.length === 0 ? <TableRow><TableCell colSpan={7}>No leave applications found.</TableCell></TableRow> : rows.map((application) => (
-                <TableRow key={application.id} className="hover:bg-slate-50">
-                  <TableCell><div className="font-medium text-slate-800">{application.employee?.full_name}</div><div className="text-xs text-slate-500">{application.employee?.employee_number}</div></TableCell>
-                  <TableCell>{application.leave_type?.name}</TableCell>
-                  <TableCell>{date(application.start_date)} – {date(application.end_date)}</TableCell>
-                  <TableCell className="text-right tabular-nums">{number(application.days, 1)}</TableCell>
-                  <TableCell>{application.leave_type?.is_paid ? "Yes" : <span className="text-amber-600">Unpaid</span>}</TableCell>
-                  <TableCell><StatusBadge status={application.status} /></TableCell>
-                  <TableCell className="text-right">
-                    {can("leave.approve") && application.status === "pending" ? (
-                      <div className="flex justify-end gap-2">
-                        <button className={buttonSecondary} onClick={() => approve(application.id)}>Approve</button>
-                        <button className={buttonDanger} onClick={() => reject(application.id)}>Reject</button>
-                      </div>
-                    ) : null}
-                  </TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        </div>
+        <DataTable
+          columns={columns}
+          data={rows}
+          getRowId={(row) => row.id}
+          searchText={(row) => `${row.employee?.full_name ?? ""} ${row.employee?.employee_number ?? ""} ${row.leave_type?.name ?? ""} ${row.status}`}
+          searchPlaceholder="Search employee, type or status…"
+          emptyMessage="No leave applications found."
+          showPagination={false}
+          actionsHeader=""
+          actions={(row) => can("leave.approve") && row.status === "pending" ? (
+            <div className="flex justify-end gap-2">
+              <button className={buttonSecondary} onClick={() => approve(row.id)}>Approve</button>
+              <button className={buttonDanger} onClick={() => reject(row.id)}>Reject</button>
+            </div>
+          ) : null}
+        />
         <Pagination page={page} lastPage={pagination.lastPage} total={pagination.total} onChange={setPage} />
       </Panel>
     </div>

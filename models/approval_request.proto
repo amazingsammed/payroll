@@ -1,0 +1,17 @@
+syntax = "proto3";
+
+package payroll.audit.v1;
+
+import "approval_action.proto";
+
+option php_namespace = "Payroll\\Contracts\\Audit\\V1";
+
+message ApprovalRequest {
+  int64 id = 1;
+  string approvable_type = 2;
+  int64 approvable_id = 3;
+  string status = 4;
+  int32 current_level = 5;
+  int64 requested_by = 6;
+  repeated ApprovalAction actions = 7;
+}

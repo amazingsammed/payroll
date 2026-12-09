@@ -1,7 +1,7 @@
 "use client";
 
 import { ErrorBanner, Modal, PageHeader, Panel, StatusBadge } from "@/components/ui";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { DataTable } from "@/components/ui/data-table";
 import { api, apiData } from "@/lib/api";
 import { buttonPrimary, buttonSecondary, input, label } from "@/lib/ui";
 import { Pencil, Plus, Trash2 } from "lucide-react";
@@ -150,35 +150,27 @@ export default function AnalysisCodesPage() {
               </div>
             }
           >
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Code</TableHead>
-                  <TableHead>Name</TableHead>
-                  <TableHead>Order</TableHead>
-                  <TableHead>Active</TableHead>
-                  <TableHead className="text-right">Actions</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {dimension.dimensions.length === 0 ? (
-                  <TableRow><TableCell colSpan={5}>No analysis codes yet. Add the first code.</TableCell></TableRow>
-                ) : dimension.dimensions.map((code) => (
-                  <TableRow key={code.id}>
-                    <TableCell className="font-mono text-xs">{code.code}</TableCell>
-                    <TableCell>{code.name}</TableCell>
-                    <TableCell>{code.sort_order}</TableCell>
-                    <TableCell>{code.is_active ? "Yes" : "No"}</TableCell>
-                    <TableCell className="text-right">
-                      <div className="flex justify-end gap-1">
-                        <button className="rounded-md p-1.5 text-slate-500 hover:bg-slate-100" onClick={() => openCode(dimension, code)} title="Edit code"><Pencil size={14} /></button>
-                        <button className="rounded-md p-1.5 text-rose-500 hover:bg-rose-50" onClick={() => removeCode(code)} title="Delete code"><Trash2 size={14} /></button>
-                      </div>
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
+            <DataTable<CodeOption>
+              columns={[
+                { key: "code", header: "Code", cell: (code) => <span className="font-mono text-xs">{code.code}</span>, sortValue: (code) => code.code },
+                { key: "name", header: "Name", cell: (code) => code.name, sortValue: (code) => code.name },
+                { key: "order", header: "Order", cell: (code) => code.sort_order, sortValue: (code) => code.sort_order },
+                { key: "active", header: "Active", cell: (code) => code.is_active ? "Yes" : "No" },
+              ]}
+              data={dimension.dimensions}
+              getRowId={(code) => code.id}
+              searchText={(code) => `${code.code} ${code.name}`}
+              searchPlaceholder="Search codes…"
+              emptyMessage="No analysis codes yet. Add the first code."
+              pageSize={8}
+              actionsHeader="Actions"
+              actions={(code) => (
+                <div className="flex justify-end gap-1">
+                  <button className="rounded-md p-1.5 text-slate-500 hover:bg-slate-100" onClick={() => openCode(dimension, code)} title="Edit code"><Pencil size={14} /></button>
+                  <button className="rounded-md p-1.5 text-rose-500 hover:bg-rose-50" onClick={() => removeCode(code)} title="Delete code"><Trash2 size={14} /></button>
+                </div>
+              )}
+            />
           </Panel>
         ))}
       </div>

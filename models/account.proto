@@ -1,0 +1,16 @@
+syntax = "proto3";
+
+package payroll.accounting.v1;
+
+option php_namespace = "Payroll\\Contracts\\Accounting\\V1";
+
+message Account {
+  int64 id = 1;
+  string code = 2;
+  string name = 3;
+  string type = 4; // asset, liability, equity, income, expense
+  string normal_balance = 5;
+  int64 parent_id = 6;
+  bool is_group = 7;
+  bool is_active = 8;
+}
