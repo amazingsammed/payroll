@@ -7,7 +7,7 @@ logic; Next.js and Flutter are clients that never re-implement payroll formulas.
 introduced in V1.
 
 ```
-contracts/proto ──► Dart contracts ──► Flutter app
+models ──► Dart contracts ──► Flutter app
         │
         └────────► TypeScript contracts ──► Next.js console
         │
@@ -122,7 +122,7 @@ employee/employer pension tiers, loan receivables, other deductions and net pay.
 
 ## Shared contracts
 
-`contracts/proto` is the canonical model definition. Money is always `{ amount: string, currency, scale }`.
+`models` is the canonical model definition. Money is always `{ amount: string, currency, scale }`.
 Generated bindings live in `frontend/flutter_payroll/lib/contracts`,
 `frontend/nextjs_payroll/lib/contracts` and `backend/laravel_payroll/app/Contracts`. See
 `PROTOBUF_GENERATION.md`.

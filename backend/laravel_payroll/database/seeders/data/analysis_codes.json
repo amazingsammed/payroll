@@ -91,5 +91,57 @@
       { "code": "ACC", "name": "Accra Head Office" },
       { "code": "KUM", "name": "Kumasi Branch" }
     ]
+  },
+  {
+    "code": "marital_status",
+    "name": "Marital Status",
+    "description": "Employee marital status options.",
+    "dimensions": [
+      { "code": "single", "name": "Single" },
+      { "code": "married", "name": "Married" },
+      { "code": "divorced", "name": "Divorced" },
+      { "code": "widowed", "name": "Widowed" },
+      { "code": "separated", "name": "Separated" }
+    ]
+  },
+  {
+    "code": "section",
+    "name": "Section",
+    "description": "Organizational section within the business.",
+    "dimensions": [
+      { "code": "ADMIN", "name": "Administration" },
+      { "code": "FIN", "name": "Finance" },
+      { "code": "OPS", "name": "Operations" },
+      { "code": "HR", "name": "Human Resources" },
+      { "code": "SALES", "name": "Sales" },
+      { "code": "IT", "name": "Information Technology" }
+    ]
+  },
+  {
+    "code": "rank_class",
+    "name": "Rank / Class",
+    "description": "Employee rank or job class.",
+    "dimensions": [
+      { "code": "class_1", "name": "Class I" },
+      { "code": "class_2", "name": "Class II" },
+      { "code": "class_3", "name": "Class III" },
+      { "code": "supervisory", "name": "Supervisory" },
+      { "code": "management", "name": "Management" },
+      { "code": "executive", "name": "Executive" }
+    ]
+  },
+  {
+    "code": "bank",
+    "name": "Bank",
+    "description": "Banks used for employee salary payments.",
+    "dimensions": [
+      { "code": "ecobank", "name": "Ecobank Ghana" },
+      { "code": "gcb", "name": "GCB Bank" },
+      { "code": "fidelity", "name": "Fidelity Bank" },
+      { "code": "absa", "name": "Absa Bank Ghana" },
+      { "code": "stanbic", "name": "Stanbic Bank" },
+      { "code": "calbank", "name": "CalBank" },
+      { "code": "zenith", "name": "Zenith Bank" }
+    ]
   }
 ]

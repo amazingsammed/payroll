@@ -88,6 +88,9 @@ return new class extends Migration
             $table->string('ghana_card_number', 32)->nullable();
             $table->string('photo_path')->nullable();
             $table->string('marital_status', 24)->nullable();
+            $table->unsignedSmallInteger('number_of_children')->nullable();
+            $table->string('section', 64)->nullable();
+            $table->string('rank_class', 64)->nullable();
             $table->text('residential_address')->nullable();
             $table->string('phone', 32)->nullable();
             $table->string('email')->nullable();

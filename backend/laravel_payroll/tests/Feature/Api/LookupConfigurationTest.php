@@ -26,7 +26,16 @@ it('lists and manages analysis lookup codes and dimensions', function () {
         ->assertOk()
         ->json('data');
 
-    expect(collect($codes)->pluck('code'))->toContain('employee_type', 'employee_category', 'department', 'branch');
+    expect(collect($codes)->pluck('code'))->toContain(
+        'employee_type',
+        'employee_category',
+        'department',
+        'branch',
+        'marital_status',
+        'section',
+        'rank_class',
+        'bank',
+    );
 
     $employeeType = collect($codes)->firstWhere('code', 'employee_type');
     expect($employeeType['dimensions'])->not->toBeEmpty();
@@ -83,4 +92,33 @@ it('manages salary grades and derives employee basic salary from the grade step'
     expect($employee['employment']['grade']['name'])->toBe('Test Grade')
         ->and($employee['employment']['step']['step_number'])->toBe(2)
         ->and((float) $employee['current_salary']['basic_salary'])->toEqual(1250.0);
+});
+
+it('stores the extended employee profile fields used by the register form', function () {
+    $employee = $this->withHeaders($this->headers)
+        ->postJson('/api/v1/employees', [
+            'employee_number' => 'TST002',
+            'first_name' => 'Extended',
+            'last_name' => 'Profile',
+            'employment_date' => '2026-02-01',
+            'confirmation_date' => '2026-08-01',
+            'exit_date' => '2027-01-31',
+            'marital_status' => 'Married',
+            'number_of_children' => 3,
+            'section' => 'Finance',
+            'rank_class' => 'Class II',
+            'bank_name' => 'Ecobank Ghana',
+            'bank_account_number' => '0123456789',
+        ])
+        ->assertCreated()
+        ->json('data');
+
+    expect($employee['marital_status'])->toBe('Married')
+        ->and($employee['number_of_children'])->toBe(3)
+        ->and($employee['section'])->toBe('Finance')
+        ->and($employee['rank_class'])->toBe('Class II')
+        ->and($employee['employment']['date_engaged'])->toBe('2026-02-01')
+        ->and($employee['employment']['date_confirmed'])->toBe('2026-08-01')
+        ->and($employee['employment']['date_terminated'])->toBe('2027-01-31')
+        ->and($employee['banking']['bank'])->toBe('Ecobank Ghana');
 });

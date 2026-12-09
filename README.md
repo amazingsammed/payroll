@@ -8,7 +8,7 @@ Next.js and Flutter are clients over a versioned REST API with shared protobuf c
 - **Backend:** Laravel 13 / PHP 8.4, Sanctum, queues, scheduler, MySQL/MariaDB (SQLite in local dev)
 - **Web:** Next.js 16 App Router, React 19, TypeScript, Tailwind CSS 4
 - **Mobile:** Flutter 3.47, GetX, secure storage, offline timesheet drafts
-- **Contracts:** Protocol Buffers in `contracts/proto` generated for PHP, TypeScript and Dart
+- **Models:** Protocol Buffers in `models` generated for PHP, TypeScript and Dart
 
 ## Local development
 

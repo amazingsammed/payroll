@@ -27,6 +27,9 @@ class EmployeeResource extends JsonResource
             'ghana_card_number' => $canViewSalary ? $this->ghana_card_number : null,
             'photo_path' => $this->photo_path,
             'marital_status' => $this->marital_status,
+            'number_of_children' => $this->number_of_children,
+            'section' => $this->section,
+            'rank_class' => $this->rank_class,
             'residential_address' => $this->residential_address,
             'phone' => $this->phone,
             'email' => $this->email,
@@ -34,6 +37,9 @@ class EmployeeResource extends JsonResource
             'next_of_kin' => $this->next_of_kin,
             'employment' => [
                 'date' => $this->employment_date?->toDateString(),
+                'date_engaged' => $this->employment_date?->toDateString(),
+                'date_confirmed' => $this->confirmation_date?->toDateString(),
+                'date_terminated' => $this->exit_date?->toDateString(),
                 'confirmation_date' => $this->confirmation_date?->toDateString(),
                 'status' => $this->employment_status,
                 'type' => $this->employment_type,
@@ -68,6 +74,7 @@ class EmployeeResource extends JsonResource
                 'tier3_monthly' => $this->tier3_monthly,
             ] : null,
             'banking' => $canViewBank ? [
+                'bank' => $this->bank_name,
                 'bank_name' => $this->bank_name,
                 'bank_branch' => $this->bank_branch,
                 'bank_account_name' => $this->bank_account_name,
