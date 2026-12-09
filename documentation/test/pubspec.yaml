@@ -1,0 +1,10 @@
+name: mini_payroll
+description: Mini payroll example driven by salary grades, steps and timesheets.
+publish_to: none
+version: 1.0.0
+
+environment:
+  sdk: ">=3.5.0 <4.0.0"
+
+dev_dependencies:
+  test: ^1.29.0
