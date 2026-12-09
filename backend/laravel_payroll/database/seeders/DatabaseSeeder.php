@@ -19,6 +19,7 @@ class DatabaseSeeder extends Seeder
             BusinessSeeder::class,
             AnalysisCodeSeeder::class,
             SalaryGradeSeeder::class,
+            ContributionTypeSeeder::class,
             PermissionSeeder::class,
             RoleSeeder::class,
             UserSeeder::class,

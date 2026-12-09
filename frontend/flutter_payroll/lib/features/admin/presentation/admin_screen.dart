@@ -52,7 +52,7 @@ class _AdminScreenState extends State<AdminScreen> with SingleTickerProviderStat
             labelColor: const Color(0xFF047857),
             indicatorColor: const Color(0xFF047857),
             tabs: const [
-              Tab(text: 'Analysis codes'),
+              Tab(text: 'Analysis dimensions'),
               Tab(text: 'Salary grades'),
               Tab(text: 'Register employee'),
             ],
@@ -120,7 +120,7 @@ class _AnalysisCodesTabState extends State<_AnalysisCodesTab> {
       context: context,
       builder: (context) => StatefulBuilder(
         builder: (context, setDialogState) => AlertDialog(
-          title: Text(code == null ? 'New analysis code' : 'Edit analysis code'),
+          title: Text(code == null ? 'New analysis dimension' : 'Edit analysis dimension'),
           content: SingleChildScrollView(
             child: Column(
               mainAxisSize: MainAxisSize.min,
@@ -176,7 +176,7 @@ class _AnalysisCodesTabState extends State<_AnalysisCodesTab> {
       context: context,
       builder: (context) => StatefulBuilder(
         builder: (context, setDialogState) => AlertDialog(
-          title: Text('${dimension == null ? 'New' : 'Edit'} dimension — ${code['name']}'),
+          title: Text('${dimension == null ? 'New' : 'Edit'} analysis code — ${code['name']}'),
           content: SingleChildScrollView(
             child: Column(
               mainAxisSize: MainAxisSize.min,
@@ -269,8 +269,8 @@ class _AnalysisCodesTabState extends State<_AnalysisCodesTab> {
         children: [
           Row(
             children: [
-              const Expanded(child: Text('Lookup groups and dropdown options', style: TextStyle(fontWeight: FontWeight.w600))),
-              FilledButton.icon(onPressed: () => _editCode(), icon: const Icon(Icons.add), label: const Text('Code')),
+              const Expanded(child: Text('Analysis dimensions are headers; codes are the lines', style: TextStyle(fontWeight: FontWeight.w600))),
+              FilledButton.icon(onPressed: () => _editCode(), icon: const Icon(Icons.add), label: const Text('Dimension')),
             ],
           ),
           const SizedBox(height: 8),
@@ -284,7 +284,7 @@ class _AnalysisCodesTabState extends State<_AnalysisCodesTab> {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.end,
                     children: [
-                      TextButton.icon(onPressed: () => _editDimension(code), icon: const Icon(Icons.add, size: 16), label: const Text('Dimension')),
+                      TextButton.icon(onPressed: () => _editDimension(code), icon: const Icon(Icons.add, size: 16), label: const Text('Analysis code')),
                       IconButton(onPressed: () => _editCode(code: code), icon: const Icon(Icons.edit_outlined, size: 18)),
                       IconButton(onPressed: () => _deleteCode(code), icon: const Icon(Icons.delete_outline, size: 18, color: Color(0xFFBE123C))),
                     ],

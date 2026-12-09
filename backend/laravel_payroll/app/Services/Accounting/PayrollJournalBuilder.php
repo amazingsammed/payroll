@@ -207,6 +207,10 @@ class PayrollJournalBuilder
                     $account = $this->accounts->resolve($run, $employee, 'loan', null, 'credit');
                     $componentType = 'loan';
                     $componentId = null;
+                } elseif ($deduction->source === 'contribution') {
+                    $account = $this->accounts->resolve($run, $employee, 'contribution', $deduction->contribution_type_id, 'credit');
+                    $componentType = 'contribution';
+                    $componentId = $deduction->contribution_type_id;
                 } else {
                     $account = $this->accounts->resolve($run, $employee, 'deduction', $deduction->deduction_type_id, 'credit');
                     $componentType = 'deduction';

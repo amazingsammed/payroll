@@ -3,9 +3,11 @@
 namespace App\Services\Payroll;
 
 use App\Models\AttendanceRecord;
+use App\Models\ContributionType;
 use App\Models\DeductionType;
 use App\Models\EarningType;
 use App\Models\Employee;
+use App\Models\EmployeeContribution;
 use App\Models\LeaveApplication;
 use App\Models\OvertimeRecord;
 use App\Models\PayrollAdjustment;
@@ -116,6 +118,7 @@ class PayrollCalculationService
                 'salaryHistory',
                 'earnings.earningType',
                 'deductions.deductionType',
+                'contributions.contributionType',
                 'loans',
                 'salaryGrade',
                 'jobGrade',
@@ -249,10 +252,10 @@ class PayrollCalculationService
             if (! $this->appliesToEmployee($type, $employee)) {
                 continue;
             }
-            if ($assignment->effective_from->toDateString() > $today) {
+            if ($assignment->effective_from->greaterThan($period->end_date)) {
                 continue;
             }
-            if ($assignment->effective_to && $assignment->effective_to->toDateString() < $today) {
+            if ($assignment->effective_to && $assignment->effective_to->lessThan($period->start_date)) {
                 continue;
             }
             if (in_array($type->calculation_method, ['manual', 'performance'], true)) {
@@ -523,6 +526,7 @@ class PayrollCalculationService
             }
             $deductions[] = array_merge([
                 'deduction_type_id' => null,
+                'contribution_type_id' => null,
                 'loan_id' => null,
                 'code' => $code,
                 'name' => $name,
@@ -542,10 +546,10 @@ class PayrollCalculationService
             if (! $assignment->is_active) {
                 continue;
             }
-            if ($assignment->start_date->toDateString() > $today) {
+            if ($assignment->start_date->greaterThan($period->end_date)) {
                 continue;
             }
-            if ($assignment->end_date && $assignment->end_date->toDateString() < $today) {
+            if ($assignment->end_date && $assignment->end_date->lessThan($period->start_date)) {
                 continue;
             }
             if (! $this->appliesToEmployee($type, $employee)) {
@@ -558,6 +562,28 @@ class PayrollCalculationService
                     'deduction_type_id' => $type->id,
                     'priority' => (int) $type->priority,
                     'source' => 'setup',
+                ]);
+            }
+        }
+
+        foreach ($employee->contributions as $assignment) {
+            $type = $assignment->contributionType;
+            if (! $type || ! $type->is_active || ! $assignment->is_active) {
+                continue;
+            }
+            if ($assignment->effective_from->greaterThan($period->end_date)) {
+                continue;
+            }
+            if ($assignment->effective_to && $assignment->effective_to->lessThan($period->start_date)) {
+                continue;
+            }
+
+            $amount = $this->computeContribution($type, $assignment, $proratedBasic, $gross);
+            if ($amount->isPositive()) {
+                $addDeduction($type->code, $type->name, $amount, [
+                    'contribution_type_id' => $type->id,
+                    'priority' => (int) $type->priority,
+                    'source' => 'contribution',
                 ]);
             }
         }
@@ -829,6 +855,7 @@ class PayrollCalculationService
             PayrollDeduction::query()->create([
                 'payroll_run_employee_id' => $result->id,
                 'deduction_type_id' => $row['deduction_type_id'],
+                'contribution_type_id' => $row['contribution_type_id'] ?? null,
                 'loan_id' => $row['loan_id'],
                 'code' => $row['code'],
                 'name' => $row['name'],
@@ -945,6 +972,18 @@ class PayrollCalculationService
         if ($type->max_amount !== null) {
             $amount = $amount->min(Money::from($type->max_amount));
         }
+
+        return $amount->max(Money::zero());
+    }
+
+    private function computeContribution(ContributionType $type, EmployeeContribution $assignment, Money $basic, Money $gross): Money
+    {
+        $amount = match ($type->calculation_method) {
+            'fixed', 'manual' => Money::from($assignment->amount ?? $type->amount),
+            'percentage_basic', 'percent_basic' => $basic->percentage($assignment->percentage ?? $type->percentage ?? 0),
+            'percentage_gross', 'percent_gross' => $gross->percentage($assignment->percentage ?? $type->percentage ?? 0),
+            default => Money::from($assignment->amount ?? 0),
+        };
 
         return $amount->max(Money::zero());
     }

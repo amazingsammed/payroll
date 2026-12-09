@@ -124,6 +124,11 @@ class Employee extends BaseModel
         return $this->hasMany(EmployeeDeduction::class);
     }
 
+    public function contributions()
+    {
+        return $this->hasMany(EmployeeContribution::class);
+    }
+
     public function leaveBalances()
     {
         return $this->hasMany(EmployeeLeaveBalance::class);

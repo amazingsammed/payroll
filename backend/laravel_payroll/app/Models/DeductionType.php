@@ -22,8 +22,21 @@ class DeductionType extends BaseModel
             'is_statutory' => 'boolean',
             'is_recurring' => 'boolean',
             'affects_net_pay' => 'boolean',
+            'is_infinite' => 'boolean',
             'is_active' => 'boolean',
         ];
+    }
+
+    protected $appends = ['account_code'];
+
+    public function account()
+    {
+        return $this->belongsTo(Account::class);
+    }
+
+    public function getAccountCodeAttribute(): ?string
+    {
+        return $this->account?->code;
     }
 
     public function debitAccount()

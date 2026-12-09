@@ -16,6 +16,7 @@ use App\Http\Controllers\Api\V1\LoanController;
 use App\Http\Controllers\Api\V1\OrganizationController;
 use App\Http\Controllers\Api\V1\PayComponentController;
 use App\Http\Controllers\Api\V1\PayrollController;
+use App\Http\Controllers\Api\V1\PayrollPeriodController;
 use App\Http\Controllers\Api\V1\PayslipController;
 use App\Http\Controllers\Api\V1\ReportController;
 use App\Http\Controllers\Api\V1\SalaryGradeController;
@@ -59,6 +60,11 @@ Route::prefix('v1')->group(function () {
         Route::put('salary-grades/{salaryGrade}', [SalaryGradeController::class, 'update'])->middleware('permission:payroll.configure');
         Route::delete('salary-grades/{salaryGrade}', [SalaryGradeController::class, 'destroy'])->middleware('permission:payroll.configure');
 
+        Route::get('payroll-periods', [PayrollPeriodController::class, 'index']);
+        Route::post('payroll-periods', [PayrollPeriodController::class, 'store'])->middleware('permission:payroll.configure');
+        Route::put('payroll-periods/{payrollPeriod}', [PayrollPeriodController::class, 'update'])->middleware('permission:payroll.configure');
+        Route::delete('payroll-periods/{payrollPeriod}', [PayrollPeriodController::class, 'destroy'])->middleware('permission:payroll.configure');
+
         // Employees and lifecycle
         Route::get('employees', [EmployeeController::class, 'index'])->middleware('permission:employee.view');
         Route::post('employees', [EmployeeController::class, 'store'])->middleware('permission:employee.create');
@@ -87,10 +93,10 @@ Route::prefix('v1')->group(function () {
         Route::put('job-grades/{jobGrade}/steps/{step}', [JobGradeController::class, 'updateStep'])->middleware('permission:payroll.configure');
         Route::delete('job-grades/{jobGrade}/steps/{step}', [JobGradeController::class, 'destroyStep'])->middleware('permission:payroll.configure');
 
-        Route::get('{componentType}', [PayComponentController::class, 'index'])->whereIn('componentType', ['earning-types', 'deduction-types']);
-        Route::post('{componentType}', [PayComponentController::class, 'store'])->whereIn('componentType', ['earning-types', 'deduction-types'])->middleware('permission:payroll.configure');
-        Route::put('{componentType}/{id}', [PayComponentController::class, 'update'])->whereIn('componentType', ['earning-types', 'deduction-types'])->middleware('permission:payroll.configure');
-        Route::delete('{componentType}/{id}', [PayComponentController::class, 'destroy'])->whereIn('componentType', ['earning-types', 'deduction-types'])->middleware('permission:payroll.configure');
+        Route::get('{componentType}', [PayComponentController::class, 'index'])->whereIn('componentType', ['earning-types', 'deduction-types', 'contribution-types']);
+        Route::post('{componentType}', [PayComponentController::class, 'store'])->whereIn('componentType', ['earning-types', 'deduction-types', 'contribution-types'])->middleware('permission:payroll.configure');
+        Route::put('{componentType}/{id}', [PayComponentController::class, 'update'])->whereIn('componentType', ['earning-types', 'deduction-types', 'contribution-types'])->middleware('permission:payroll.configure');
+        Route::delete('{componentType}/{id}', [PayComponentController::class, 'destroy'])->whereIn('componentType', ['earning-types', 'deduction-types', 'contribution-types'])->middleware('permission:payroll.configure');
 
         Route::get('employees/{employee}/earnings', [CompensationAssignmentController::class, 'employeeEarnings']);
         Route::post('employees/{employee}/earnings', [CompensationAssignmentController::class, 'storeEmployeeEarning'])->middleware('permission:employee.salary.update');
@@ -98,6 +104,9 @@ Route::prefix('v1')->group(function () {
         Route::get('employees/{employee}/deductions', [CompensationAssignmentController::class, 'employeeDeductions']);
         Route::post('employees/{employee}/deductions', [CompensationAssignmentController::class, 'storeEmployeeDeduction'])->middleware('permission:employee.salary.update');
         Route::delete('employees/{employee}/deductions/{deduction}', [CompensationAssignmentController::class, 'destroyEmployeeDeduction'])->middleware('permission:employee.salary.update');
+        Route::get('employees/{employee}/contributions', [CompensationAssignmentController::class, 'employeeContributions']);
+        Route::post('employees/{employee}/contributions', [CompensationAssignmentController::class, 'storeEmployeeContribution'])->middleware('permission:employee.salary.update');
+        Route::delete('employees/{employee}/contributions/{contribution}', [CompensationAssignmentController::class, 'destroyEmployeeContribution'])->middleware('permission:employee.salary.update');
         Route::get('payroll-inputs', [CompensationAssignmentController::class, 'payrollInputs']);
         Route::post('payroll-inputs', [CompensationAssignmentController::class, 'storePayrollInput']);
         Route::post('payroll-inputs/{input}/approve', [CompensationAssignmentController::class, 'approvePayrollInput'])->middleware('permission:payroll.approve');

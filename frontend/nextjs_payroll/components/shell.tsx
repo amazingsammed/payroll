@@ -55,6 +55,10 @@ const navGroups: { label: string; items: NavItem[] }[] = [
     label: "Payroll",
     items: [
       { label: "Payroll Runs", href: "/payroll", icon: Wallet, permission: "payroll.view" },
+      { label: "Periods", href: "/periods", icon: CalendarDays, permission: "payroll.configure" },
+      { label: "Earnings", href: "/earning-types", icon: HandCoins, permission: "payroll.configure" },
+      { label: "Deductions", href: "/deduction-types", icon: ReceiptText, permission: "payroll.configure" },
+      { label: "Contributions", href: "/contribution-types", icon: Landmark, permission: "payroll.configure" },
       { label: "Payslips", href: "/payslips", icon: ReceiptText },
       { label: "Payroll Inputs", href: "/payroll-inputs", icon: UploadCloud, anyOf: ["payroll.view", "payroll.calculate"] },
     ],

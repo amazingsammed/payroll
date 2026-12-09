@@ -1,0 +1,44 @@
+[
+  {
+    "code": "PROVIDENT",
+    "name": "Provident Fund",
+    "description": "Employee provident fund contribution.",
+    "calculation_method": "percentage_basic",
+    "amount": 0,
+    "percentage": 5,
+    "frequency": "monthly",
+    "is_statutory": false,
+    "is_pensionable": false,
+    "priority": 50,
+    "effective_from": "2026-01-01",
+    "is_active": true
+  },
+  {
+    "code": "WELFARE",
+    "name": "Welfare Contribution",
+    "description": "Staff welfare fund contribution.",
+    "calculation_method": "fixed",
+    "amount": 20,
+    "percentage": null,
+    "frequency": "monthly",
+    "is_statutory": false,
+    "is_pensionable": false,
+    "priority": 60,
+    "effective_from": "2026-01-01",
+    "is_active": true
+  },
+  {
+    "code": "TIER3",
+    "name": "Third Tier Pension",
+    "description": "Voluntary third-tier pension contribution.",
+    "calculation_method": "percentage_basic",
+    "amount": 0,
+    "percentage": 2,
+    "frequency": "monthly",
+    "is_statutory": true,
+    "is_pensionable": true,
+    "priority": 40,
+    "effective_from": "2026-01-01",
+    "is_active": true
+  }
+]

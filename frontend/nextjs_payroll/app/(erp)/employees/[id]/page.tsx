@@ -13,7 +13,7 @@ import { useEffect, useState } from "react";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 
 type SalaryRow = { id: number; basic_salary: string; currency: string; effective_from: string; effective_to?: string; reason?: string; adjustment_percentage?: string; salary_grade?: { code: string; name: string } | null; salary_step?: number | null; job_grade?: { name: string } | null; legacy_salary_step?: { step_number: number } | null };
-type Assignment = { id: number; amount?: string; percentage?: string; effective_from: string; is_active: boolean; earning_type?: { name: string; code: string }; deduction_type?: { name: string; code: string } };
+type Assignment = { id: number; amount?: string; percentage?: string; effective_from?: string; effective_to?: string; start_date?: string; end_date?: string; is_active: boolean; earning_type?: { name: string; code: string }; deduction_type?: { name: string; code: string }; contribution_type?: { name: string; code: string } };
 type Balance = { id: number; year: number; entitled_days: string; used_days: string; balance_days: string; leave_type?: { name: string } };
 type LoanRow = { id: number; loan_number: string; type: string; principal: string; balance: string; installment_amount: string; status: string };
 type HistoryRow = { id: number; event_type: string; effective_date: string; reason?: string };
@@ -33,7 +33,12 @@ export default function EmployeeProfilePage() {
   const [error, setError] = useState<string | null>(null);
   const [salaryOpen, setSalaryOpen] = useState(false);
   const [earningOpen, setEarningOpen] = useState(false);
+  const [deductionOpen, setDeductionOpen] = useState(false);
+  const [contributionOpen, setContributionOpen] = useState(false);
   const [earningTypes, setEarningTypes] = useState<{ id: number; name: string; code: string }[]>([]);
+  const [deductionTypes, setDeductionTypes] = useState<{ id: number; name: string; code: string }[]>([]);
+  const [contributionTypes, setContributionTypes] = useState<{ id: number; name: string; code: string }[]>([]);
+  const [contributions, setContributions] = useState<Assignment[]>([]);
   const [saving, setSaving] = useState(false);
 
   async function load() {
@@ -47,6 +52,7 @@ export default function EmployeeProfilePage() {
         apiData<Balance[]>(`/leave/balances?employee_id=${id}`),
         apiPage<LoanRow>(`/loans?employee_id=${id}`),
         apiData<HistoryRow[]>(`/employees/${id}/employment-history`),
+        apiData<Assignment[]>(`/employees/${id}/contributions`),
       ]);
       if (results[0].status === "fulfilled") setSalaries(results[0].value);
       if (results[1].status === "fulfilled") setEarnings(results[1].value);
@@ -54,6 +60,7 @@ export default function EmployeeProfilePage() {
       if (results[3].status === "fulfilled") setBalances(results[3].value);
       if (results[4].status === "fulfilled") setLoans(results[4].value.data);
       if (results[5].status === "fulfilled") setHistory(results[5].value);
+      if (results[6].status === "fulfilled") setContributions(results[6].value);
     } catch (exception) {
       setError((exception as Error).message);
     }
@@ -63,6 +70,8 @@ export default function EmployeeProfilePage() {
 
   useEffect(() => {
     apiData<{ id: number; name: string; code: string }[]>("/earning-types?active_only=1").then(setEarningTypes).catch(() => undefined);
+    apiData<{ id: number; name: string; code: string }[]>("/deduction-types?active_only=1").then(setDeductionTypes).catch(() => undefined);
+    apiData<{ id: number; name: string; code: string }[]>("/contribution-types?active_only=1").then(setContributionTypes).catch(() => undefined);
   }, []);
 
   async function adjustSalary(event: React.FormEvent<HTMLFormElement>) {
@@ -99,9 +108,35 @@ export default function EmployeeProfilePage() {
           amount: data.get("amount") || null,
           percentage: data.get("percentage") || null,
           effective_from: data.get("effective_from"),
+          effective_to: data.get("effective_to") || null,
         }),
       });
       setEarningOpen(false);
+      await load();
+    } catch (exception) {
+      setError((exception as Error).message);
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  async function assignItem(event: React.FormEvent<HTMLFormElement>, kind: "deductions" | "contributions") {
+    event.preventDefault();
+    setSaving(true);
+    const data = new FormData(event.currentTarget);
+    try {
+      await api(`/employees/${id}/${kind}`, {
+        method: "POST",
+        body: JSON.stringify({
+          [`${kind === "deductions" ? "deduction" : "contribution"}_type_id`]: data.get("type_id"),
+          amount: data.get("amount") || null,
+          percentage: data.get("percentage") || null,
+          effective_from: data.get("effective_from"),
+          effective_to: data.get("effective_to") || null,
+        }),
+      });
+      if (kind === "deductions") setDeductionOpen(false);
+      if (kind === "contributions") setContributionOpen(false);
       await load();
     } catch (exception) {
       setError((exception as Error).message);
@@ -128,6 +163,8 @@ export default function EmployeeProfilePage() {
             <span className="inline-flex items-center rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-600"><StatusBadge status={employee.employment.status} /></span>
             {can("employee.salary.update") ? <button className={buttonSecondary} onClick={() => setSalaryOpen(true)}>Salary change</button> : null}
             {can("employee.salary.update") ? <button className={buttonPrimary} onClick={() => setEarningOpen(true)}><Plus size={15} /> Assign earning</button> : null}
+            {can("employee.salary.update") ? <button className={buttonSecondary} onClick={() => setDeductionOpen(true)}><Plus size={14} /> Assign deduction</button> : null}
+            {can("employee.salary.update") ? <button className={buttonSecondary} onClick={() => setContributionOpen(true)}><Plus size={14} /> Assign contribution</button> : null}
           </div>
         }
       />
@@ -187,7 +224,7 @@ export default function EmployeeProfilePage() {
                     <TableRow key={earning.id}>
                       <TableCell >{earning.earning_type?.name}<div className="text-xs text-slate-400">{earning.earning_type?.code}</div></TableCell>
                       <TableCell >{earning.amount ? money(earning.amount) : earning.percentage ? `${earning.percentage}%` : "—"}</TableCell>
-                      <TableCell >{date(earning.effective_from)}</TableCell>
+                      <TableCell >{date(earning.effective_from)}{earning.effective_to ? <div className="text-xs text-slate-400">to {date(earning.effective_to)}</div> : null}</TableCell>
                     </TableRow>
                   ))}
                 </TableBody>
@@ -226,8 +263,25 @@ export default function EmployeeProfilePage() {
                     <TableRow key={row.id}>
                       <TableCell >{row.deduction_type?.name}<div className="text-xs text-slate-400">{row.deduction_type?.code}</div></TableCell>
                       <TableCell >{row.amount ? money(row.amount) : row.percentage ? `${row.percentage}%` : "—"}</TableCell>
-                      <TableCell >{date(row.effective_from)}</TableCell>
+                      <TableCell >{date(row.effective_from ?? row.start_date)}{row.effective_to ?? row.end_date ? <div className="text-xs text-slate-400">to {date(row.effective_to ?? row.end_date)}</div> : null}</TableCell>
                       <TableCell >{row.is_active ? "Yes" : "No"}</TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </div>
+          </Panel>
+          <Panel title="Contributions" subtitle="Provident, welfare and other contribution items">
+            <div className="overflow-x-auto">
+              <Table>
+                <TableHeader><TableRow><TableHead>Component</TableHead><TableHead>Value</TableHead><TableHead>Effective</TableHead><TableHead>Active</TableHead></TableRow></TableHeader>
+                <TableBody>
+                  {contributions.length === 0 ? <TableRow><TableCell colSpan={4}>No contributions assigned.</TableCell></TableRow> : contributions.map((row) => (
+                    <TableRow key={row.id}>
+                      <TableCell>{row.contribution_type?.name}<div className="text-xs text-slate-400">{row.contribution_type?.code}</div></TableCell>
+                      <TableCell>{row.amount ? money(row.amount) : row.percentage ? `${row.percentage}%` : "—"}</TableCell>
+                      <TableCell>{date(row.effective_from)}{row.effective_to ? <div className="text-xs text-slate-400">to {date(row.effective_to)}</div> : null}</TableCell>
+                      <TableCell>{row.is_active ? "Yes" : "No"}</TableCell>
                     </TableRow>
                   ))}
                 </TableBody>
@@ -302,7 +356,51 @@ export default function EmployeeProfilePage() {
             <div><label className={label}>Fixed amount</label><input name="amount" className={input} type="number" step="0.01" min="0" /></div>
             <div><label className={label}>Percentage of basic</label><input name="percentage" className={input} type="number" step="0.01" min="0" max="100" /></div>
           </div>
-          <div><label className={label}>Effective from</label><input name="effective_from" className={input} type="date" required defaultValue={new Date().toISOString().slice(0, 10)} /></div>
+          <div className="grid grid-cols-2 gap-4">
+            <div><label className={label}>Effective from</label><input name="effective_from" className={input} type="date" required defaultValue={new Date().toISOString().slice(0, 10)} /></div>
+            <div><label className={label}>Effective to</label><input name="effective_to" className={input} type="date" /></div>
+          </div>
+          <p className="text-xs text-slate-500">The effective dates must fall inside a configured payroll period.</p>
+        </form>
+      </Modal>
+
+      <Modal open={deductionOpen} onClose={() => setDeductionOpen(false)} title="Assign deduction" description="Recurring deductions are evaluated by the payroll engine each period." footer={
+        <>
+          <button className={buttonSecondary} onClick={() => setDeductionOpen(false)}>Cancel</button>
+          <button className={buttonPrimary} form="deduction-form" disabled={saving}>{saving ? "Saving…" : "Assign deduction"}</button>
+        </>
+      }>
+        <form id="deduction-form" onSubmit={(event) => assignItem(event, "deductions")} className="space-y-4">
+          <div><label className={label}>Deduction type</label><select name="type_id" className={input} required>{deductionTypes.map((type) => <option key={type.id} value={type.id}>{type.name} ({type.code})</option>)}</select></div>
+          <div className="grid grid-cols-2 gap-4">
+            <div><label className={label}>Fixed amount</label><input name="amount" className={input} type="number" step="0.01" min="0" /></div>
+            <div><label className={label}>Percentage</label><input name="percentage" className={input} type="number" step="0.01" min="0" max="100" /></div>
+          </div>
+          <div className="grid grid-cols-2 gap-4">
+            <div><label className={label}>Effective from</label><input name="effective_from" className={input} type="date" required defaultValue={new Date().toISOString().slice(0, 10)} /></div>
+            <div><label className={label}>Effective to</label><input name="effective_to" className={input} type="date" /></div>
+          </div>
+          <p className="text-xs text-slate-500">The effective dates must fall inside a configured payroll period.</p>
+        </form>
+      </Modal>
+
+      <Modal open={contributionOpen} onClose={() => setContributionOpen(false)} title="Assign contribution" description="Contribution items are deducted during payroll and reported separately." footer={
+        <>
+          <button className={buttonSecondary} onClick={() => setContributionOpen(false)}>Cancel</button>
+          <button className={buttonPrimary} form="contribution-form" disabled={saving}>{saving ? "Saving…" : "Assign contribution"}</button>
+        </>
+      }>
+        <form id="contribution-form" onSubmit={(event) => assignItem(event, "contributions")} className="space-y-4">
+          <div><label className={label}>Contribution type</label><select name="type_id" className={input} required>{contributionTypes.map((type) => <option key={type.id} value={type.id}>{type.name} ({type.code})</option>)}</select></div>
+          <div className="grid grid-cols-2 gap-4">
+            <div><label className={label}>Fixed amount</label><input name="amount" className={input} type="number" step="0.01" min="0" /></div>
+            <div><label className={label}>Percentage</label><input name="percentage" className={input} type="number" step="0.01" min="0" max="100" /></div>
+          </div>
+          <div className="grid grid-cols-2 gap-4">
+            <div><label className={label}>Effective from</label><input name="effective_from" className={input} type="date" required defaultValue={new Date().toISOString().slice(0, 10)} /></div>
+            <div><label className={label}>Effective to</label><input name="effective_to" className={input} type="date" /></div>
+          </div>
+          <p className="text-xs text-slate-500">The effective dates must fall inside a configured payroll period.</p>
         </form>
       </Modal>
     </div>

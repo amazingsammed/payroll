@@ -3,6 +3,7 @@
 namespace App\Services\Accounting;
 
 use App\Models\Account;
+use App\Models\ContributionType;
 use App\Models\DeductionType;
 use App\Models\EarningType;
 use App\Models\Employee;
@@ -43,7 +44,7 @@ class AccountResolver
 
         if ($componentType === 'earning' && $componentId) {
             $type = EarningType::find($componentId);
-            $accountId = $side === 'debit' ? $type?->debit_account_id : $type?->credit_account_id;
+            $accountId = $type?->account_id ?? ($side === 'debit' ? $type?->debit_account_id : $type?->credit_account_id);
             if ($accountId && ($account = $this->find($run->organization_id, (int) $accountId))) {
                 return $account;
             }
@@ -59,7 +60,17 @@ class AccountResolver
 
         if ($componentType === 'deduction' && $componentId) {
             $type = DeductionType::find($componentId);
-            $accountId = $side === 'debit' ? $type?->debit_account_id : $type?->credit_account_id;
+            $accountId = $type?->account_id ?? ($side === 'debit' ? $type?->debit_account_id : $type?->credit_account_id);
+            if ($accountId && ($account = $this->find($run->organization_id, (int) $accountId))) {
+                return $account;
+            }
+
+            return $this->byCode($run->organization_id, '2180');
+        }
+
+        if ($componentType === 'contribution' && $componentId) {
+            $type = ContributionType::find($componentId);
+            $accountId = $type?->account_id ?? ($side === 'debit' ? $type?->debit_account_id : $type?->credit_account_id);
             if ($accountId && ($account = $this->find($run->organization_id, (int) $accountId))) {
                 return $account;
             }

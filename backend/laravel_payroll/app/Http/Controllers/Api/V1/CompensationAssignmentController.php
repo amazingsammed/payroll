@@ -5,11 +5,13 @@ namespace App\Http\Controllers\Api\V1;
 use App\Models\DeductionType;
 use App\Models\EarningType;
 use App\Models\Employee;
+use App\Models\EmployeeContribution;
 use App\Models\EmployeeDeduction;
 use App\Models\EmployeeEarning;
 use App\Models\PayrollInput;
 use App\Models\PayrollPeriod;
 use App\Models\TaxRelief;
+use App\Support\TenantContext;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -31,6 +33,10 @@ class CompensationAssignmentController extends ApiController
             'effective_to' => ['nullable', 'date', 'after_or_equal:effective_from'],
             'is_active' => ['sometimes', 'boolean'],
         ]);
+
+        if ($error = $this->periodRangeError($data['effective_from'], $data['effective_to'] ?? null)) {
+            return $this->fail($error, 422);
+        }
 
         $data['organization_id'] = $employee->organization_id;
         $data['status'] = 'approved';
@@ -64,10 +70,26 @@ class CompensationAssignmentController extends ApiController
             'percentage' => ['nullable', 'numeric', 'between:0,100'],
             'balance' => ['nullable', 'numeric', 'min:0'],
             'remaining_balance' => ['nullable', 'numeric', 'min:0'],
-            'start_date' => ['required', 'date'],
-            'end_date' => ['nullable', 'date', 'after_or_equal:start_date'],
+            'effective_from' => ['required_without:start_date', 'nullable', 'date'],
+            'effective_to' => ['nullable', 'date'],
+            'start_date' => ['required_without:effective_from', 'nullable', 'date'],
+            'end_date' => ['nullable', 'date'],
             'is_active' => ['sometimes', 'boolean'],
         ]);
+
+        $from = $data['effective_from'] ?? $data['start_date'];
+        $to = $data['effective_to'] ?? $data['end_date'] ?? null;
+
+        if ($to !== null && $to < $from) {
+            return $this->fail('The effective to date must be on or after the effective from date.', 422);
+        }
+        if ($error = $this->periodRangeError($from, $to)) {
+            return $this->fail($error, 422);
+        }
+
+        $data['start_date'] = $from;
+        $data['end_date'] = $to;
+        unset($data['effective_from'], $data['effective_to']);
 
         $data['organization_id'] = $employee->organization_id;
         $data['status'] = 'approved';
@@ -86,6 +108,55 @@ class CompensationAssignmentController extends ApiController
         $deduction->delete();
 
         return $this->ok(null, 'Employee deduction removed.');
+    }
+
+    public function employeeContributions(Employee $employee): JsonResponse
+    {
+        return $this->ok($employee->contributions()->with('contributionType')->get());
+    }
+
+    public function storeEmployeeContribution(Request $request, Employee $employee): JsonResponse
+    {
+        $data = $request->validate([
+            'contribution_type_id' => ['required', 'integer', 'exists:contribution_types,id'],
+            'amount' => ['nullable', 'numeric', 'min:0'],
+            'percentage' => ['nullable', 'numeric', 'between:0,100'],
+            'effective_from' => ['required', 'date'],
+            'effective_to' => ['nullable', 'date', 'after_or_equal:effective_from'],
+            'is_active' => ['sometimes', 'boolean'],
+        ]);
+
+        if ($error = $this->periodRangeError($data['effective_from'], $data['effective_to'] ?? null)) {
+            return $this->fail($error, 422);
+        }
+
+        $data['organization_id'] = $employee->organization_id;
+        $data['status'] = 'approved';
+        $data['approved_by'] = $request->user()->id;
+
+        $assignment = $employee->contributions()->create($data);
+
+        return $this->created($assignment->load('contributionType'), 'Employee contribution assigned.');
+    }
+
+    public function destroyEmployeeContribution(Employee $employee, EmployeeContribution $contribution): JsonResponse
+    {
+        if ($contribution->employee_id !== $employee->id) {
+            abort(404);
+        }
+        $contribution->delete();
+
+        return $this->ok(null, 'Employee contribution removed.');
+    }
+
+    private function periodRangeError(string $from, ?string $to): ?string
+    {
+        $exists = PayrollPeriod::query()
+            ->whereDate('start_date', '<=', $from)
+            ->whereDate('end_date', '>=', $to ?? $from)
+            ->exists();
+
+        return $exists ? null : 'The effective dates must fall inside a configured payroll period.';
     }
 
     public function payrollInputs(Request $request): JsonResponse
@@ -130,7 +201,7 @@ class CompensationAssignmentController extends ApiController
         if (! $component) {
             return $this->fail('The selected pay component does not exist.', 422);
         }
-        if ($component->organization_id !== app(\App\Support\TenantContext::class)->requireId()) {
+        if ($component->organization_id !== app(TenantContext::class)->requireId()) {
             return $this->fail('The selected pay component belongs to another organization.', 422);
         }
 

@@ -48,6 +48,7 @@ class PayrollDemoSeeder extends Seeder
             BusinessSeeder::class,
             AnalysisCodeSeeder::class,
             SalaryGradeSeeder::class,
+            ContributionTypeSeeder::class,
             PermissionSeeder::class,
             RoleSeeder::class,
         ]);
@@ -96,11 +97,11 @@ class PayrollDemoSeeder extends Seeder
 
         $period = PayrollPeriod::query()->updateOrCreate(
             ['organization_id' => $org->id, 'payroll_group_id' => $group->id, 'code' => '2026-12'],
-            ['accounting_period_id' => $accountingPeriod->id, 'start_date' => '2026-12-01', 'end_date' => '2026-12-31', 'payment_date' => '2026-12-28', 'status' => 'open', 'working_days' => 23, 'settings' => ['pay_frequency' => 'monthly']]
+            ['accounting_period_id' => $accountingPeriod->id, 'name' => 'December 2026', 'start_date' => '2026-12-01', 'end_date' => '2026-12-31', 'payment_date' => '2026-12-28', 'status' => 'open', 'working_days' => 23, 'settings' => ['pay_frequency' => 'monthly']]
         );
         PayrollPeriod::query()->updateOrCreate(
             ['organization_id' => $org->id, 'payroll_group_id' => $group->id, 'code' => '2026-11'],
-            ['accounting_period_id' => AccountingPeriod::query()->where('organization_id', $org->id)->where('code', '2026-11')->value('id'), 'start_date' => '2026-11-01', 'end_date' => '2026-11-30', 'payment_date' => '2026-11-27', 'status' => 'closed', 'working_days' => 21, 'settings' => ['pay_frequency' => 'monthly']]
+            ['accounting_period_id' => AccountingPeriod::query()->where('organization_id', $org->id)->where('code', '2026-11')->value('id'), 'name' => 'November 2026', 'start_date' => '2026-11-01', 'end_date' => '2026-11-30', 'payment_date' => '2026-11-27', 'status' => 'closed', 'working_days' => 21, 'settings' => ['pay_frequency' => 'monthly']]
         );
 
         $this->seedCompensation(

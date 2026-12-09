@@ -2,8 +2,12 @@
 
 namespace App\Http\Controllers\Api\V1;
 
+use App\Models\ContributionType;
 use App\Models\DeductionType;
 use App\Models\EarningType;
+use App\Models\EmployeeContribution;
+use App\Models\EmployeeDeduction;
+use App\Models\EmployeeEarning;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -13,7 +17,7 @@ class PayComponentController extends ApiController
     public function index(Request $request, string $type): JsonResponse
     {
         $model = $this->model($type);
-        $query = $model::query();
+        $query = $model::query()->with('account');
 
         if ($request->boolean('active_only')) {
             $query->where('is_active', true);
@@ -48,11 +52,14 @@ class PayComponentController extends ApiController
         $model = $this->model($type);
         $record = $model::query()->findOrFail($id);
 
-        if ($type === 'earning-types' && \App\Models\EmployeeEarning::query()->where('earning_type_id', $id)->where('is_active', true)->exists()) {
+        if ($type === 'earning-types' && EmployeeEarning::query()->where('earning_type_id', $id)->where('is_active', true)->exists()) {
             return $this->fail('This earning type is assigned to employees and cannot be deleted. Deactivate it instead.', 422);
         }
-        if ($type === 'deduction-types' && \App\Models\EmployeeDeduction::query()->where('deduction_type_id', $id)->where('is_active', true)->exists()) {
+        if ($type === 'deduction-types' && EmployeeDeduction::query()->where('deduction_type_id', $id)->where('is_active', true)->exists()) {
             return $this->fail('This deduction type is assigned to employees and cannot be deleted. Deactivate it instead.', 422);
+        }
+        if ($type === 'contribution-types' && EmployeeContribution::query()->where('contribution_type_id', $id)->where('is_active', true)->exists()) {
+            return $this->fail('This contribution type is assigned to employees and cannot be deleted. Deactivate it instead.', 422);
         }
 
         $record->delete();
@@ -65,6 +72,7 @@ class PayComponentController extends ApiController
         return match ($type) {
             'earning-types' => EarningType::class,
             'deduction-types' => DeductionType::class,
+            'contribution-types' => ContributionType::class,
             default => abort(404, 'Unknown pay component type.'),
         };
     }
@@ -84,10 +92,20 @@ class PayComponentController extends ApiController
             'employee_categories' => ['nullable', 'array'],
             'effective_from' => [$r, 'date'],
             'effective_to' => ['nullable', 'date', 'after_or_equal:effective_from'],
+            'is_infinite' => ['sometimes', 'boolean'],
             'is_active' => ['sometimes', 'boolean'],
+            'account_id' => ['nullable', 'integer', 'exists:accounts,id'],
             'debit_account_id' => ['nullable', 'integer', 'exists:accounts,id'],
             'credit_account_id' => ['nullable', 'integer', 'exists:accounts,id'],
         ];
+
+        if ($type === 'contribution-types') {
+            return array_merge($common, [
+                'is_statutory' => ['sometimes', 'boolean'],
+                'is_pensionable' => ['sometimes', 'boolean'],
+                'priority' => ['sometimes', 'integer', 'min:1', 'max:999'],
+            ]);
+        }
 
         if ($type === 'earning-types') {
             return array_merge($common, [

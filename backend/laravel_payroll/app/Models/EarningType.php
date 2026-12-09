@@ -28,8 +28,21 @@ class EarningType extends BaseModel
             'is_commission' => 'boolean',
             'is_casual' => 'boolean',
             'requires_approval' => 'boolean',
+            'is_infinite' => 'boolean',
             'is_active' => 'boolean',
         ];
+    }
+
+    protected $appends = ['account_code'];
+
+    public function account()
+    {
+        return $this->belongsTo(Account::class);
+    }
+
+    public function getAccountCodeAttribute(): ?string
+    {
+        return $this->account?->code;
     }
 
     public function debitAccount()

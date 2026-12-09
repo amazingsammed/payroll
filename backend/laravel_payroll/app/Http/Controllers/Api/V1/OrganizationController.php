@@ -19,6 +19,7 @@ use App\Models\PayrollPeriod;
 use App\Models\Project;
 use App\Models\SalaryGrade;
 use App\Support\TenantContext;
+use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -101,6 +102,11 @@ class OrganizationController extends ApiController
     {
         $model = $this->model($type);
         $data = $request->validate($this->rules($type, true));
+
+        if ($type === 'payroll-periods') {
+            $data = $this->preparePayrollPeriod($data);
+        }
+
         $record = $model::query()->create($data);
 
         return $this->created($record, 'Record created.');
@@ -133,6 +139,48 @@ class OrganizationController extends ApiController
         $record->delete();
 
         return $this->ok(null, 'Record deleted.');
+    }
+
+    /**
+     * @param  array<string, mixed>  $data
+     * @return array<string, mixed>
+     */
+    private function preparePayrollPeriod(array $data): array
+    {
+        $data['payroll_group_id'] ??= PayrollGroup::query()->orderBy('id')->value('id')
+            ?? PayrollGroup::query()->create([
+                'organization_id' => app(TenantContext::class)->requireId(),
+                'name' => 'Default Monthly',
+                'code' => 'DEFAULT',
+                'frequency' => 'monthly',
+                'currency' => 'GHS',
+                'status' => 'active',
+            ])->id;
+
+        $data['payment_date'] = $data['payment_date'] ?? $data['end_date'];
+        $data['name'] = $data['name'] ?? $data['code'];
+
+        if (empty($data['working_days'])) {
+            $data['working_days'] = $this->workingDays($data['start_date'], $data['end_date']);
+        }
+
+        return $data;
+    }
+
+    private function workingDays(string $start, string $end): int
+    {
+        $count = 0;
+        $cursor = Carbon::parse($start);
+        $last = Carbon::parse($end);
+
+        while ($cursor->lessThanOrEqualTo($last)) {
+            if ($cursor->isWeekday()) {
+                $count++;
+            }
+            $cursor->addDay();
+        }
+
+        return $count;
     }
 
     private function model(string $type): string
@@ -231,12 +279,13 @@ class OrganizationController extends ApiController
                 'is_locked' => ['sometimes', 'boolean'],
             ],
             'payroll-periods' => [
-                'payroll_group_id' => [$required, 'integer', 'exists:payroll_groups,id'],
+                'payroll_group_id' => ['nullable', 'integer', 'exists:payroll_groups,id'],
                 'accounting_period_id' => ['nullable', 'integer', 'exists:accounting_periods,id'],
                 'code' => [$required, 'string', 'max:48'],
+                'name' => ['nullable', 'string', 'max:96'],
                 'start_date' => [$required, 'date'],
                 'end_date' => [$required, 'date', 'after_or_equal:start_date'],
-                'payment_date' => [$required, 'date'],
+                'payment_date' => ['nullable', 'date'],
                 'status' => ['sometimes', Rule::in(['open', 'data_collection', 'calculated', 'closed'])],
                 'working_days' => ['sometimes', 'integer', 'min:0', 'max:31'],
                 'settings' => ['nullable', 'array'],
