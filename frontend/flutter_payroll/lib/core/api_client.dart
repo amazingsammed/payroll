@@ -62,6 +62,16 @@ class ApiClient {
     return _unwrap(response.data);
   }
 
+  Future<dynamic> put(String path, {Object? data}) async {
+    final response = await _dio.put(path, data: data);
+    return _unwrap(response.data);
+  }
+
+  Future<dynamic> delete(String path) async {
+    final response = await _dio.delete(path);
+    return _unwrap(response.data);
+  }
+
   dynamic _unwrap(dynamic body) {
     if (body is Map<String, dynamic>) {
       if (body['success'] == false) {

@@ -4,9 +4,10 @@ import { useAuth } from "@/components/auth-context";
 import { ErrorBanner, Modal, PageHeader, Pagination, Panel, StatusBadge } from "@/components/ui";
 import { api, apiData, apiPage } from "@/lib/api";
 import { money } from "@/lib/format";
-import { buttonPrimary, buttonSecondary, input, label, table, td, th } from "@/lib/ui";
+import { buttonPrimary, buttonSecondary, input, label } from "@/lib/ui";
 import { Plus } from "lucide-react";
 import { useEffect, useState } from "react";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 
 type InputRow = { id: number; employee?: { full_name: string; employee_number: string }; period?: { code: string }; component_type: string; component_id: number; amount: string; description?: string; status: string; source: string };
 type Meta = { payroll_periods: { id: number; code: string }[] };
@@ -79,23 +80,23 @@ export default function PayrollInputsPage() {
 
       <Panel title="Submitted inputs" subtitle={`${pagination.total} records`}>
         <div className="overflow-x-auto">
-          <table className={table}>
-            <thead><tr><th className={th}>Employee</th><th className={th}>Period</th><th className={th}>Type</th><th className={th}>Component</th><th className={`${th} text-right`}>Amount</th><th className={th}>Source</th><th className={th}>Status</th><th /></tr></thead>
-            <tbody>
-              {rows.length === 0 ? <tr><td className={td} colSpan={8}>No payroll inputs.</td></tr> : rows.map((row) => (
-                <tr key={row.id} className="hover:bg-slate-50">
-                  <td className={td}>{row.employee?.full_name}<div className="text-xs text-slate-500">{row.employee?.employee_number}</div></td>
-                  <td className={td}>{row.period?.code}</td>
-                  <td className={td}>{row.component_type}</td>
-                  <td className={td}>{earnings.concat(deductions).find((component) => component.id === row.component_id)?.name ?? `#${row.component_id}`}</td>
-                  <td className={`${td} text-right tabular-nums`}>{money(row.amount)}</td>
-                  <td className={td}>{row.source}</td>
-                  <td className={td}><StatusBadge status={row.status} /></td>
-                  <td className={`${td} text-right`}>{can("payroll.approve") && row.status === "pending" ? <button className={buttonSecondary} onClick={() => approve(row.id)}>Approve</button> : null}</td>
-                </tr>
+          <Table>
+            <TableHeader><TableRow><TableHead>Employee</TableHead><TableHead>Period</TableHead><TableHead>Type</TableHead><TableHead>Component</TableHead><TableHead className="text-right">Amount</TableHead><TableHead>Source</TableHead><TableHead>Status</TableHead><TableHead /></TableRow></TableHeader>
+            <TableBody>
+              {rows.length === 0 ? <TableRow><TableCell colSpan={8}>No payroll inputs.</TableCell></TableRow> : rows.map((row) => (
+                <TableRow key={row.id} className="hover:bg-slate-50">
+                  <TableCell>{row.employee?.full_name}<div className="text-xs text-slate-500">{row.employee?.employee_number}</div></TableCell>
+                  <TableCell>{row.period?.code}</TableCell>
+                  <TableCell>{row.component_type}</TableCell>
+                  <TableCell>{earnings.concat(deductions).find((component) => component.id === row.component_id)?.name ?? `#${row.component_id}`}</TableCell>
+                  <TableCell className="text-right tabular-nums">{money(row.amount)}</TableCell>
+                  <TableCell>{row.source}</TableCell>
+                  <TableCell><StatusBadge status={row.status} /></TableCell>
+                  <TableCell className="text-right">{can("payroll.approve") && row.status === "pending" ? <button className={buttonSecondary} onClick={() => approve(row.id)}>Approve</button> : null}</TableCell>
+                </TableRow>
               ))}
-            </tbody>
-          </table>
+            </TableBody>
+          </Table>
         </div>
         <Pagination page={page} lastPage={pagination.lastPage} total={pagination.total} onChange={setPage} />
       </Panel>

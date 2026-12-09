@@ -30,4 +30,9 @@ class EmployeeSalaryHistory extends BaseModel
     {
         return $this->belongsTo(SalaryStep::class);
     }
+
+    public function salaryGrade()
+    {
+        return $this->belongsTo(SalaryGrade::class);
+    }
 }

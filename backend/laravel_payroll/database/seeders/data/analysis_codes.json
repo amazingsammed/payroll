@@ -1,0 +1,95 @@
+[
+  {
+    "code": "employee_type",
+    "name": "Employee Type",
+    "description": "Employment types available when registering an employee.",
+    "dimensions": [
+      { "code": "permanent", "name": "Permanent" },
+      { "code": "contract", "name": "Contract" },
+      { "code": "temporary", "name": "Temporary" },
+      { "code": "casual", "name": "Casual" },
+      { "code": "intern", "name": "Intern" },
+      { "code": "consultant", "name": "Consultant" }
+    ]
+  },
+  {
+    "code": "employee_category",
+    "name": "Employee Category",
+    "description": "Payroll grouping used for reporting and account mapping.",
+    "dimensions": [
+      { "code": "junior", "name": "Junior" },
+      { "code": "senior", "name": "Senior" },
+      { "code": "management", "name": "Management" },
+      { "code": "executive", "name": "Executive" },
+      { "code": "casual", "name": "Casual" },
+      { "code": "general", "name": "General" }
+    ]
+  },
+  {
+    "code": "employment_status",
+    "name": "Employment Status",
+    "description": "Lifecycle status of an employee record.",
+    "dimensions": [
+      { "code": "active", "name": "Active" },
+      { "code": "probation", "name": "Probation" },
+      { "code": "confirmed", "name": "Confirmed" },
+      { "code": "on_leave", "name": "On Leave" },
+      { "code": "suspended", "name": "Suspended" },
+      { "code": "resigned", "name": "Resigned" },
+      { "code": "terminated", "name": "Terminated" },
+      { "code": "retired", "name": "Retired" }
+    ]
+  },
+  {
+    "code": "contract_type",
+    "name": "Contract Type",
+    "description": "Contract duration options.",
+    "dimensions": [
+      { "code": "indefinite", "name": "Indefinite" },
+      { "code": "fixed_term", "name": "Fixed Term" },
+      { "code": "casual", "name": "Casual" },
+      { "code": "consultancy", "name": "Consultancy" }
+    ]
+  },
+  {
+    "code": "payment_method",
+    "name": "Payment Method",
+    "description": "How an employee is paid.",
+    "dimensions": [
+      { "code": "bank", "name": "Bank" },
+      { "code": "cash", "name": "Cash" },
+      { "code": "mobile_money", "name": "Mobile Money" },
+      { "code": "cheque", "name": "Cheque" }
+    ]
+  },
+  {
+    "code": "gender",
+    "name": "Gender",
+    "description": "Employee gender options.",
+    "dimensions": [
+      { "code": "male", "name": "Male" },
+      { "code": "female", "name": "Female" },
+      { "code": "other", "name": "Other" }
+    ]
+  },
+  {
+    "code": "department",
+    "name": "Department",
+    "description": "Mirrors the organization departments for form dropdowns.",
+    "dimensions": [
+      { "code": "FIN", "name": "Finance" },
+      { "code": "OPS", "name": "Operations" },
+      { "code": "HR", "name": "Human Resources" },
+      { "code": "SAL", "name": "Sales" }
+    ]
+  },
+  {
+    "code": "branch",
+    "name": "Branch",
+    "description": "Mirrors the organization branches for form dropdowns.",
+    "dimensions": [
+      { "code": "ACC", "name": "Accra Head Office" },
+      { "code": "KUM", "name": "Kumasi Branch" }
+    ]
+  }
+]

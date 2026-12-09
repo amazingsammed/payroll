@@ -1,0 +1,57 @@
+[
+  {
+    "code": "A1",
+    "name": "Grade A1 - Support",
+    "steps": [
+      { "number": 1, "monthly_basic": 1800 },
+      { "number": 2, "monthly_basic": 2150 },
+      { "number": 3, "monthly_basic": 2500 },
+      { "number": 4, "monthly_basic": 2850 },
+      { "number": 5, "monthly_basic": 3200 }
+    ]
+  },
+  {
+    "code": "B1",
+    "name": "Grade B1 - Officer",
+    "steps": [
+      { "number": 1, "monthly_basic": 3000 },
+      { "number": 2, "monthly_basic": 3750 },
+      { "number": 3, "monthly_basic": 4500 },
+      { "number": 4, "monthly_basic": 5250 },
+      { "number": 5, "monthly_basic": 6000 }
+    ]
+  },
+  {
+    "code": "B2",
+    "name": "Grade B2 - Senior Officer",
+    "steps": [
+      { "number": 1, "monthly_basic": 5000 },
+      { "number": 2, "monthly_basic": 6000 },
+      { "number": 3, "monthly_basic": 7000 },
+      { "number": 4, "monthly_basic": 8000 },
+      { "number": 5, "monthly_basic": 9000 }
+    ]
+  },
+  {
+    "code": "C1",
+    "name": "Grade C1 - Manager",
+    "steps": [
+      { "number": 1, "monthly_basic": 9000 },
+      { "number": 2, "monthly_basic": 10750 },
+      { "number": 3, "monthly_basic": 12500 },
+      { "number": 4, "monthly_basic": 14250 },
+      { "number": 5, "monthly_basic": 16000 }
+    ]
+  },
+  {
+    "code": "EXEC",
+    "name": "Executive Grade",
+    "steps": [
+      { "number": 1, "monthly_basic": 18000 },
+      { "number": 2, "monthly_basic": 23500 },
+      { "number": 3, "monthly_basic": 29000 },
+      { "number": 4, "monthly_basic": 34500 },
+      { "number": 5, "monthly_basic": 40000 }
+    ]
+  }
+]

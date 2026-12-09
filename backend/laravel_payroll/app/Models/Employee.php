@@ -74,6 +74,11 @@ class Employee extends BaseModel
         return $this->belongsTo(SalaryStep::class);
     }
 
+    public function salaryGrade()
+    {
+        return $this->belongsTo(SalaryGrade::class);
+    }
+
     public function supervisor()
     {
         return $this->belongsTo(self::class, 'supervisor_id');

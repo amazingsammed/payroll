@@ -27,6 +27,7 @@ use App\Models\PayrollPeriod;
 use App\Models\PayrollRun;
 use App\Models\Position;
 use App\Models\Project;
+use App\Models\SalaryGrade;
 use App\Models\SalaryStep;
 use App\Models\Shift;
 use Carbon\Carbon;
@@ -45,6 +46,8 @@ class PayrollDemoSeeder extends Seeder
     {
         $this->call([
             BusinessSeeder::class,
+            AnalysisCodeSeeder::class,
+            SalaryGradeSeeder::class,
             PermissionSeeder::class,
             RoleSeeder::class,
         ]);
@@ -266,6 +269,11 @@ class PayrollDemoSeeder extends Seeder
             }
         }
 
+        $salaryGradeModels = SalaryGrade::query()
+            ->where('organization_id', $org->id)
+            ->get()
+            ->keyBy('code');
+
         $positions = [
             ['FIN-MGR', 'Finance Manager', $departments[0]->id, 'C1'],
             ['ACC-OFF', 'Accountant', $departments[0]->id, 'B2'],
@@ -395,6 +403,8 @@ class PayrollDemoSeeder extends Seeder
                     'contract_type' => 'indefinite',
                     'job_title' => $positionModels[$positionCode]->title,
                     'position_id' => $positionModels[$positionCode]->id,
+                    'salary_grade_id' => $salaryGradeModels[$gradeCode]?->id,
+                    'salary_step' => $step,
                     'job_grade_id' => $gradeModels[$gradeCode]->id,
                     'salary_step_id' => SalaryStep::query()->where('job_grade_id', $gradeModels[$gradeCode]->id)->where('step_number', $step)->value('id'),
                     'department_id' => $department->id,
@@ -424,6 +434,8 @@ class PayrollDemoSeeder extends Seeder
                 ['employee_id' => $employee->id, 'effective_from' => Carbon::parse('2026-01-01')],
                 [
                     'organization_id' => $org->id,
+                    'salary_grade_id' => $salaryGradeModels[$gradeCode]?->id,
+                    'salary_step' => $step,
                     'job_grade_id' => $gradeModels[$gradeCode]->id,
                     'salary_step_id' => SalaryStep::query()->where('job_grade_id', $gradeModels[$gradeCode]->id)->where('step_number', $step)->value('id'),
                     'basic_salary' => $basic,

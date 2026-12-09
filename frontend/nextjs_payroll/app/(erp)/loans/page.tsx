@@ -5,9 +5,10 @@ import { ErrorBanner, PageHeader, Pagination, Panel, StatCard, StatusBadge } fro
 import { api } from "@/lib/api";
 import { date, money, titleCase } from "@/lib/format";
 import type { Paginated } from "@/lib/types";
-import { buttonPrimary, buttonSecondary, table, td, th } from "@/lib/ui";
+import { buttonPrimary, buttonSecondary } from "@/lib/ui";
 import { HandCoins, Landmark, Wallet } from "lucide-react";
 import { useEffect, useState } from "react";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 
 type Loan = {
   id: number;
@@ -76,30 +77,30 @@ export default function LoansPage() {
 
       <Panel title="Loan register" subtitle="Interest and repayment schedule are calculated server-side">
         <div className="overflow-x-auto">
-          <table className={table}>
-            <thead><tr><th className={th}>Loan</th><th className={th}>Employee</th><th className={th}>Type</th><th className={`${th} text-right`}>Principal</th><th className={`${th} text-right`}>Balance</th><th className={`${th} text-right`}>Instalment</th><th className={th}>Status</th><th className={th} /></tr></thead>
-            <tbody>
-              {rows.length === 0 ? <tr><td className={td} colSpan={8}>No loans recorded.</td></tr> : rows.map((loan) => (
-                <tr key={loan.id} className="hover:bg-slate-50">
-                  <td className={td}><div className="font-medium text-slate-800">{loan.loan_number}</div><div className="text-xs text-slate-500">{date(loan.start_date)} · {Number(loan.interest_rate)}% · {loan.term_months} months</div></td>
-                  <td className={td}>{loan.employee?.full_name}<div className="text-xs text-slate-500">{loan.employee?.employee_number}</div></td>
-                  <td className={td}>{titleCase(loan.type)}</td>
-                  <td className={`${td} text-right tabular-nums`}>{money(loan.principal)}</td>
-                  <td className={`${td} text-right font-semibold tabular-nums`}>{money(loan.balance)}</td>
-                  <td className={`${td} text-right tabular-nums`}>{money(loan.installment_amount)}</td>
-                  <td className={td}><StatusBadge status={loan.status} /></td>
-                  <td className={`${td} text-right`}>
+          <Table>
+            <TableHeader><TableRow><TableHead>Loan</TableHead><TableHead>Employee</TableHead><TableHead>Type</TableHead><TableHead className="text-right">Principal</TableHead><TableHead className="text-right">Balance</TableHead><TableHead className="text-right">Instalment</TableHead><TableHead>Status</TableHead><TableHead /></TableRow></TableHeader>
+            <TableBody>
+              {rows.length === 0 ? <TableRow><TableCell colSpan={8}>No loans recorded.</TableCell></TableRow> : rows.map((loan) => (
+                <TableRow key={loan.id} className="hover:bg-slate-50">
+                  <TableCell><div className="font-medium text-slate-800">{loan.loan_number}</div><div className="text-xs text-slate-500">{date(loan.start_date)} · {Number(loan.interest_rate)}% · {loan.term_months} months</div></TableCell>
+                  <TableCell>{loan.employee?.full_name}<div className="text-xs text-slate-500">{loan.employee?.employee_number}</div></TableCell>
+                  <TableCell>{titleCase(loan.type)}</TableCell>
+                  <TableCell className="text-right tabular-nums">{money(loan.principal)}</TableCell>
+                  <TableCell className="text-right font-semibold tabular-nums">{money(loan.balance)}</TableCell>
+                  <TableCell className="text-right tabular-nums">{money(loan.installment_amount)}</TableCell>
+                  <TableCell><StatusBadge status={loan.status} /></TableCell>
+                  <TableCell className="text-right">
                     {can("loan.manage") ? (
                       <div className="flex justify-end gap-2">
                         {loan.status === "pending" ? <button className={buttonSecondary} onClick={() => approve(loan.id)}>Approve</button> : null}
                         {["approved", "pending"].includes(loan.status) ? <button className={buttonPrimary} onClick={() => disburse(loan.id)}>Disburse</button> : null}
                       </div>
                     ) : null}
-                  </td>
-                </tr>
+                  </TableCell>
+                </TableRow>
               ))}
-            </tbody>
-          </table>
+            </TableBody>
+          </Table>
         </div>
         <Pagination page={page} lastPage={pagination.lastPage} total={pagination.total} onChange={setPage} />
       </Panel>

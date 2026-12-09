@@ -3,9 +3,10 @@
 import { ErrorBanner, Loading, Modal, PageHeader, Panel, StatusBadge } from "@/components/ui";
 import { api, apiData } from "@/lib/api";
 import { titleCase } from "@/lib/format";
-import { buttonPrimary, buttonSecondary, input, label, table, td, th } from "@/lib/ui";
+import { buttonPrimary, buttonSecondary, input, label } from "@/lib/ui";
 import { Plus } from "lucide-react";
 import { useEffect, useState } from "react";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 
 type Meta = {
   organization: { id: number; name: string; code: string; base_currency: string; country_code: string; timezone: string; status: string };
@@ -109,28 +110,28 @@ export default function OrganizationPage() {
 
         <Panel title="Branches">
           <div className="overflow-x-auto">
-            <table className={table}>
-              <thead><tr><th className={th}>Branch</th><th className={th}>Code</th><th className={th}>Location</th><th className={th}>Head office</th></tr></thead>
-              <tbody>{meta.branches.map((branch) => <tr key={branch.id}><td className={td}>{branch.name}</td><td className={td}>{branch.code}</td><td className={td}>{[branch.city, branch.region].filter(Boolean).join(", ") || "—"}</td><td className={td}>{branch.is_head_office ? "Yes" : "No"}</td></tr>)}</tbody>
-            </table>
+            <Table>
+              <TableHeader><TableRow><TableHead>Branch</TableHead><TableHead>Code</TableHead><TableHead>Location</TableHead><TableHead>Head office</TableHead></TableRow></TableHeader>
+              <TableBody>{meta.branches.map((branch) => <TableRow key={branch.id}><TableCell>{branch.name}</TableCell><TableCell>{branch.code}</TableCell><TableCell>{[branch.city, branch.region].filter(Boolean).join(", ") || "—"}</TableCell><TableCell>{branch.is_head_office ? "Yes" : "No"}</TableCell></TableRow>)}</TableBody>
+            </Table>
           </div>
         </Panel>
 
         <Panel title="Departments">
           <div className="overflow-x-auto">
-            <table className={table}>
-              <thead><tr><th className={th}>Department</th><th className={th}>Code</th><th className={th}>Branch</th></tr></thead>
-              <tbody>{meta.departments.map((department) => <tr key={department.id}><td className={td}>{department.name}</td><td className={td}>{department.code}</td><td className={td}>{meta.branches.find((branch) => branch.id === department.branch_id)?.name ?? "—"}</td></tr>)}</tbody>
-            </table>
+            <Table>
+              <TableHeader><TableRow><TableHead>Department</TableHead><TableHead>Code</TableHead><TableHead>Branch</TableHead></TableRow></TableHeader>
+              <TableBody>{meta.departments.map((department) => <TableRow key={department.id}><TableCell>{department.name}</TableCell><TableCell>{department.code}</TableCell><TableCell>{meta.branches.find((branch) => branch.id === department.branch_id)?.name ?? "—"}</TableCell></TableRow>)}</TableBody>
+            </Table>
           </div>
         </Panel>
 
         <Panel title="Payroll groups">
           <div className="overflow-x-auto">
-            <table className={table}>
-              <thead><tr><th className={th}>Group</th><th className={th}>Code</th><th className={th}>Frequency</th><th className={th}>Status</th></tr></thead>
-              <tbody>{meta.payroll_groups.map((group) => <tr key={group.id}><td className={td}>{group.name}</td><td className={td}>{group.code}</td><td className={td}>{titleCase(group.frequency)}</td><td className={td}><StatusBadge status={group.status} /></td></tr>)}</tbody>
-            </table>
+            <Table>
+              <TableHeader><TableRow><TableHead>Group</TableHead><TableHead>Code</TableHead><TableHead>Frequency</TableHead><TableHead>Status</TableHead></TableRow></TableHeader>
+              <TableBody>{meta.payroll_groups.map((group) => <TableRow key={group.id}><TableCell>{group.name}</TableCell><TableCell>{group.code}</TableCell><TableCell>{titleCase(group.frequency)}</TableCell><TableCell><StatusBadge status={group.status} /></TableCell></TableRow>)}</TableBody>
+            </Table>
           </div>
         </Panel>
       </div>

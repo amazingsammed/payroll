@@ -4,9 +4,10 @@ import { useState } from "react";
 import { ErrorBanner, PageHeader, Panel, StatusBadge } from "@/components/ui";
 import { api, apiData } from "@/lib/api";
 import { money, number } from "@/lib/format";
-import { buttonPrimary, buttonSecondary, input, label, table, td, th } from "@/lib/ui";
+import { buttonPrimary, buttonSecondary, input, label } from "@/lib/ui";
 import { Calculator, TrendingUp } from "lucide-react";
 import { useEffect } from "react";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 
 type Budget = { id: number; year: number; name: string; status: string; total_amount: string; lines?: { id: number; month: number; amount: string; headcount?: number }[] };
 type Scenario = { employees: number; monthly_basic_current: string; monthly_basic_projected: string; annual_cost_current: string; annual_cost_projected: string; annual_impact: string };
@@ -62,20 +63,20 @@ export default function BudgetsPage() {
       <div className="grid gap-5 lg:grid-cols-[1.3fr_1fr]">
         <Panel title="Approved and draft budgets" subtitle={`${budgets.length} budget(s)`}>
           <div className="overflow-x-auto">
-            <table className={table}>
-              <thead><tr><th className={th}>Budget</th><th className={th}>Year</th><th className={`${th} text-right`}>Budgeted</th><th className={th}>Status</th><th /></tr></thead>
-              <tbody>
-                {budgets.length === 0 ? <tr><td className={td} colSpan={5}>No payroll budgets yet.</td></tr> : budgets.map((budget) => (
-                  <tr key={budget.id}>
-                    <td className={td}><div className="font-medium text-slate-800">{budget.name}</div><div className="text-xs text-slate-500">{budget.lines?.length ?? 0} monthly lines</div></td>
-                    <td className={td}>{budget.year}</td>
-                    <td className={`${td} text-right tabular-nums`}>{money(budget.total_amount)}</td>
-                    <td className={td}><StatusBadge status={budget.status} /></td>
-                    <td className={`${td} text-right`}>{budget.status !== "approved" ? <button className={buttonSecondary} onClick={() => approve(budget.id)}>Approve</button> : null}</td>
-                  </tr>
+            <Table>
+              <TableHeader><TableRow><TableHead>Budget</TableHead><TableHead>Year</TableHead><TableHead className="text-right">Budgeted</TableHead><TableHead>Status</TableHead><TableHead /></TableRow></TableHeader>
+              <TableBody>
+                {budgets.length === 0 ? <TableRow><TableCell colSpan={5}>No payroll budgets yet.</TableCell></TableRow> : budgets.map((budget) => (
+                  <TableRow key={budget.id}>
+                    <TableCell><div className="font-medium text-slate-800">{budget.name}</div><div className="text-xs text-slate-500">{budget.lines?.length ?? 0} monthly lines</div></TableCell>
+                    <TableCell>{budget.year}</TableCell>
+                    <TableCell className="text-right tabular-nums">{money(budget.total_amount)}</TableCell>
+                    <TableCell><StatusBadge status={budget.status} /></TableCell>
+                    <TableCell className="text-right">{budget.status !== "approved" ? <button className={buttonSecondary} onClick={() => approve(budget.id)}>Approve</button> : null}</TableCell>
+                  </TableRow>
                 ))}
-              </tbody>
-            </table>
+              </TableBody>
+            </Table>
           </div>
         </Panel>
 

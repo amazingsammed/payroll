@@ -5,9 +5,10 @@ import { ErrorBanner, PageHeader, Pagination, Panel, StatusBadge } from "@/compo
 import { api } from "@/lib/api";
 import { date, number } from "@/lib/format";
 import type { Paginated } from "@/lib/types";
-import { buttonDanger, buttonSecondary, table, td, th } from "@/lib/ui";
+import { buttonDanger, buttonSecondary } from "@/lib/ui";
 import { Clock3 } from "lucide-react";
 import { useEffect, useState, Fragment } from "react";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 
 type Timesheet = {
   id: number;
@@ -78,35 +79,35 @@ export default function TimesheetsPage() {
 
       <Panel title="Timesheet submissions" subtitle={`${pagination.total} records`}>
         <div className="overflow-x-auto">
-          <table className={table}>
-            <thead><tr><th className={th}>Employee</th><th className={th}>Week</th><th className={`${th} text-right`}>Normal hours</th><th className={`${th} text-right`}>Overtime</th><th className={th}>Status</th><th className={th} /></tr></thead>
-            <tbody>
-              {rows.length === 0 ? <tr><td className={td} colSpan={6}>No timesheets found.</td></tr> : rows.map((sheet) => (
+          <Table>
+            <TableHeader><TableRow><TableHead>Employee</TableHead><TableHead>Week</TableHead><TableHead className="text-right">Normal hours</TableHead><TableHead className="text-right">Overtime</TableHead><TableHead>Status</TableHead><TableHead /></TableRow></TableHeader>
+            <TableBody>
+              {rows.length === 0 ? <TableRow><TableCell colSpan={6}>No timesheets found.</TableCell></TableRow> : rows.map((sheet) => (
                 <Fragment key={sheet.id}>
-                  <tr className="cursor-pointer hover:bg-slate-50" onClick={() => setExpanded(expanded === sheet.id ? null : sheet.id)}>
-                    <td className={td}><div className="flex items-center gap-2 font-medium text-slate-800"><Clock3 size={14} className="text-slate-400" />{sheet.employee?.full_name}</div><div className="text-xs text-slate-500">{sheet.employee?.employee_number}</div></td>
-                    <td className={td}>{date(sheet.week_start)} – {date(sheet.week_end)}</td>
-                    <td className={`${td} text-right tabular-nums`}>{number(sheet.total_normal_hours, 1)}</td>
-                    <td className={`${td} text-right tabular-nums`}>{number(sheet.total_overtime_hours, 1)}</td>
-                    <td className={td}><StatusBadge status={sheet.status} /></td>
-                    <td className={`${td} text-right`}>
+                  <TableRow className="cursor-pointer hover:bg-slate-50" onClick={() => setExpanded(expanded === sheet.id ? null : sheet.id)}>
+                    <TableCell><div className="flex items-center gap-2 font-medium text-slate-800"><Clock3 size={14} className="text-slate-400" />{sheet.employee?.full_name}</div><div className="text-xs text-slate-500">{sheet.employee?.employee_number}</div></TableCell>
+                    <TableCell>{date(sheet.week_start)} – {date(sheet.week_end)}</TableCell>
+                    <TableCell className="text-right tabular-nums">{number(sheet.total_normal_hours, 1)}</TableCell>
+                    <TableCell className="text-right tabular-nums">{number(sheet.total_overtime_hours, 1)}</TableCell>
+                    <TableCell><StatusBadge status={sheet.status} /></TableCell>
+                    <TableCell className="text-right">
                       {can("timesheet.approve") && ["submitted", "review"].includes(sheet.status) ? (
                         <div className="flex justify-end gap-2">
                           <button className={buttonSecondary} onClick={(event) => { event.stopPropagation(); approve(sheet.id); }}>Approve</button>
                           <button className={buttonDanger} onClick={(event) => { event.stopPropagation(); reject(sheet.id); }}>Reject</button>
                         </div>
                       ) : <span className="text-xs text-slate-400">{sheet.lines?.length ?? 0} lines</span>}
-                    </td>
-                  </tr>
+                    </TableCell>
+                  </TableRow>
                   {expanded === sheet.id && sheet.lines ? (
-                    <tr><td colSpan={6} className="bg-slate-50 px-6 py-3">
+                    <TableRow><TableCell colSpan={6} className="bg-slate-50 px-6 py-3">
                       <div className="grid gap-2 text-xs sm:grid-cols-4">{sheet.lines.map((line) => <div key={line.id} className="rounded-lg border border-slate-200 bg-white p-2"><p className="font-medium text-slate-700">{date(line.work_date)}</p><p className="text-slate-500">{line.normal_hours}h normal · {line.overtime_hours}h overtime</p><p className="text-slate-400">{line.activity ?? "General"}</p></div>)}</div>
-                    </td></tr>
+                    </TableCell></TableRow>
                   ) : null}
                 </Fragment>
               ))}
-            </tbody>
-          </table>
+            </TableBody>
+          </Table>
         </div>
         <Pagination page={page} lastPage={pagination.lastPage} total={pagination.total} onChange={setPage} />
       </Panel>

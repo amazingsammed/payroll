@@ -24,7 +24,7 @@ Unique constraints:
 
 | Slot | Default type | Example |
 |---|---|---|
-| 01 | Legal entity | Acme Ghana Ltd |
+| 01 | Legal entity | Sammed Tech |
 | 02 | Branch | Accra, Kumasi |
 | 03 | Department | Finance, Operations |
 | 04 | Cost centre | CC-FIN, CC-OPS |

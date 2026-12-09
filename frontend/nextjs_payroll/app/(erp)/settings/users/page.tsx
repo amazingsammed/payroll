@@ -3,9 +3,10 @@
 import { ErrorBanner, Modal, PageHeader, Panel, StatusBadge } from "@/components/ui";
 import { api, apiData } from "@/lib/api";
 import { dateTime } from "@/lib/format";
-import { buttonDanger, buttonPrimary, buttonSecondary, input, label, table, td, th } from "@/lib/ui";
+import { buttonDanger, buttonPrimary, buttonSecondary, input, label } from "@/lib/ui";
 import { Plus, Shield, UserRound } from "lucide-react";
 import { useEffect, useState } from "react";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 
 type UserRow = { id: number; name: string; email: string; phone?: string; is_active: boolean; last_login_at?: string; employee_id?: number; roles: { id: number; name: string; slug: string }[] };
 type Role = { id: number; name: string; slug: string; description?: string; permissions: { id: number; name: string; slug: string; module: string }[] };
@@ -80,21 +81,21 @@ export default function UsersPage() {
       {tab === "users" ? (
         <Panel title="Organization users" subtitle="Membership is required for organization isolation">
           <div className="overflow-x-auto">
-            <table className={table}>
-              <thead><tr><th className={th}>User</th><th className={th}>Roles</th><th className={th}>Status</th><th className={th}>Last login</th><th className={th}>Employee link</th><th /></tr></thead>
-              <tbody>
+            <Table>
+              <TableHeader><TableRow><TableHead>User</TableHead><TableHead>Roles</TableHead><TableHead>Status</TableHead><TableHead>Last login</TableHead><TableHead>Employee link</TableHead><TableHead /></TableRow></TableHeader>
+              <TableBody>
                 {users.map((user) => (
-                  <tr key={user.id} className="hover:bg-slate-50">
-                    <td className={td}><div className="flex items-center gap-2 font-medium text-slate-900"><UserRound size={14} className="text-slate-400" />{user.name}</div><div className="text-xs text-slate-500">{user.email}</div></td>
-                    <td className={td}><div className="flex flex-wrap gap-1">{user.roles.map((role) => <span key={role.id} className="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-semibold text-slate-600">{role.name}</span>)}</div></td>
-                    <td className={td}><StatusBadge status={user.is_active ? "active" : "suspended"} /></td>
-                    <td className={td}>{user.last_login_at ? dateTime(user.last_login_at) : "Never"}</td>
-                    <td className={td}>{user.employee_id ? `#${user.employee_id}` : "—"}</td>
-                    <td className={`${td} text-right`}><button className={buttonDanger} onClick={() => revoke(user)}>Revoke sessions</button></td>
-                  </tr>
+                  <TableRow key={user.id} className="hover:bg-slate-50">
+                    <TableCell><div className="flex items-center gap-2 font-medium text-slate-900"><UserRound size={14} className="text-slate-400" />{user.name}</div><div className="text-xs text-slate-500">{user.email}</div></TableCell>
+                    <TableCell><div className="flex flex-wrap gap-1">{user.roles.map((role) => <span key={role.id} className="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-semibold text-slate-600">{role.name}</span>)}</div></TableCell>
+                    <TableCell><StatusBadge status={user.is_active ? "active" : "suspended"} /></TableCell>
+                    <TableCell>{user.last_login_at ? dateTime(user.last_login_at) : "Never"}</TableCell>
+                    <TableCell>{user.employee_id ? `#${user.employee_id}` : "—"}</TableCell>
+                    <TableCell className="text-right"><button className={buttonDanger} onClick={() => revoke(user)}>Revoke sessions</button></TableCell>
+                  </TableRow>
                 ))}
-              </tbody>
-            </table>
+              </TableBody>
+            </Table>
           </div>
         </Panel>
       ) : (

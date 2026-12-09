@@ -42,8 +42,12 @@ class EmployeeResource extends JsonResource
                 'contract_expiry_date' => $this->contract_expiry_date?->toDateString(),
                 'job_title' => $this->job_title,
                 'position' => $this->whenLoaded('position', fn () => ['id' => $this->position?->id, 'title' => $this->position?->title, 'code' => $this->position?->code]),
-                'grade' => $this->whenLoaded('jobGrade', fn () => ['id' => $this->jobGrade?->id, 'code' => $this->jobGrade?->code, 'name' => $this->jobGrade?->name]),
-                'step' => $this->whenLoaded('salaryStep', fn () => ['id' => $this->salaryStep?->id, 'step_number' => $this->salaryStep?->step_number]),
+                'grade' => $this->salaryGrade
+                    ? ['id' => $this->salaryGrade->id, 'code' => $this->salaryGrade->code, 'name' => $this->salaryGrade->name]
+                    : ($this->jobGrade ? ['id' => $this->jobGrade->id, 'code' => $this->jobGrade->code, 'name' => $this->jobGrade->name] : null),
+                'step' => $this->salary_step
+                    ? ['id' => null, 'step_number' => $this->salary_step]
+                    : ($this->salaryStep ? ['id' => $this->salaryStep->id, 'step_number' => $this->salaryStep->step_number] : null),
                 'department' => $this->whenLoaded('department', fn () => ['id' => $this->department?->id, 'name' => $this->department?->name, 'code' => $this->department?->code]),
                 'branch' => $this->whenLoaded('branch', fn () => ['id' => $this->branch?->id, 'name' => $this->branch?->name, 'code' => $this->branch?->code]),
                 'location' => $this->whenLoaded('location', fn () => ['id' => $this->location?->id, 'name' => $this->location?->name]),
@@ -79,8 +83,9 @@ class EmployeeResource extends JsonResource
                     'basic_salary' => $salary->basic_salary,
                     'currency' => $salary->currency,
                     'effective_from' => $salary->effective_from?->toDateString(),
-                    'grade_id' => $salary->job_grade_id,
+                    'grade_id' => $salary->salary_grade_id ?? $salary->job_grade_id,
                     'step_id' => $salary->salary_step_id,
+                    'step_number' => $salary->salary_step,
                 ] : null;
             }) : null,
             'contracts' => EmploymentContractResource::collection($this->whenLoaded('contracts')),

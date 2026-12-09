@@ -4,9 +4,10 @@ import { useAuth } from "@/components/auth-context";
 import { ErrorBanner, Modal, PageHeader, Panel, StatusBadge } from "@/components/ui";
 import { api, apiData, apiPage, downloadUrl } from "@/lib/api";
 import { dateTime, titleCase } from "@/lib/format";
-import { buttonPrimary, buttonSecondary, input, label, table, td, th } from "@/lib/ui";
+import { buttonPrimary, buttonSecondary, input, label } from "@/lib/ui";
 import { Download, FileUp } from "lucide-react";
 import { useEffect, useState } from "react";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 
 type ImportType = { type: string; columns: string[] };
 type ImportBatch = { id: number; type: string; original_filename: string; status: string; rows_total: number; rows_valid: number; rows_failed: number; rows_imported: number; created_at: string };
@@ -106,24 +107,24 @@ export default function DataPage() {
       {tab === "imports" ? (
         <Panel title="Import history" subtitle="Original files, validation results and commit outcomes">
           <div className="overflow-x-auto">
-            <table className={table}>
-              <thead><tr><th className={th}>Type</th><th className={th}>File</th><th className={th}>Status</th><th className={`${th} text-right`}>Rows</th><th className={`${th} text-right`}>Valid</th><th className={`${th} text-right`}>Failed</th><th className={`${th} text-right`}>Imported</th><th className={th}>Uploaded</th><th /></tr></thead>
-              <tbody>
-                {batches.length === 0 ? <tr><td className={td} colSpan={9}>No import batches.</td></tr> : batches.map((batch) => (
-                  <tr key={batch.id} className="hover:bg-slate-50">
-                    <td className={td}>{titleCase(batch.type)}</td>
-                    <td className={td}><span className="block max-w-xs truncate">{batch.original_filename}</span></td>
-                    <td className={td}><StatusBadge status={batch.status} /></td>
-                    <td className={`${td} text-right tabular-nums`}>{batch.rows_total}</td>
-                    <td className={`${td} text-right tabular-nums`}>{batch.rows_valid}</td>
-                    <td className={`${td} text-right tabular-nums`}>{batch.rows_failed}</td>
-                    <td className={`${td} text-right tabular-nums`}>{batch.rows_imported}</td>
-                    <td className={td}>{dateTime(batch.created_at)}</td>
-                    <td className={`${td} text-right`}><a className={buttonSecondary} href={downloadUrl(`/imports/${batch.id}/download`)} target="_blank" rel="noreferrer">Original</a></td>
-                  </tr>
+            <Table>
+              <TableHeader><TableRow><TableHead>Type</TableHead><TableHead>File</TableHead><TableHead>Status</TableHead><TableHead className="text-right">Rows</TableHead><TableHead className="text-right">Valid</TableHead><TableHead className="text-right">Failed</TableHead><TableHead className="text-right">Imported</TableHead><TableHead>Uploaded</TableHead><TableHead /></TableRow></TableHeader>
+              <TableBody>
+                {batches.length === 0 ? <TableRow><TableCell colSpan={9}>No import batches.</TableCell></TableRow> : batches.map((batch) => (
+                  <TableRow key={batch.id} className="hover:bg-slate-50">
+                    <TableCell>{titleCase(batch.type)}</TableCell>
+                    <TableCell><span className="block max-w-xs truncate">{batch.original_filename}</span></TableCell>
+                    <TableCell><StatusBadge status={batch.status} /></TableCell>
+                    <TableCell className="text-right tabular-nums">{batch.rows_total}</TableCell>
+                    <TableCell className="text-right tabular-nums">{batch.rows_valid}</TableCell>
+                    <TableCell className="text-right tabular-nums">{batch.rows_failed}</TableCell>
+                    <TableCell className="text-right tabular-nums">{batch.rows_imported}</TableCell>
+                    <TableCell>{dateTime(batch.created_at)}</TableCell>
+                    <TableCell className="text-right"><a className={buttonSecondary} href={downloadUrl(`/imports/${batch.id}/download`)} target="_blank" rel="noreferrer">Original</a></TableCell>
+                  </TableRow>
                 ))}
-              </tbody>
-            </table>
+              </TableBody>
+            </Table>
           </div>
         </Panel>
       ) : (
@@ -137,14 +138,14 @@ export default function DataPage() {
           </Panel>
           <Panel title="Export history" subtitle="Files are stored privately and downloaded through an authorised route">
             <div className="overflow-x-auto">
-              <table className={table}>
-                <thead><tr><th className={th}>Dataset</th><th className={th}>Format</th><th className={th}>Status</th><th className={`${th} text-right`}>Rows</th><th className={th}>Created</th><th /></tr></thead>
-                <tbody>
-                  {exports.length === 0 ? <tr><td className={td} colSpan={6}>No exports yet.</td></tr> : exports.map((job) => (
-                    <tr key={job.id}><td className={td}>{titleCase(job.type)}</td><td className={td}>{job.format.toUpperCase()}</td><td className={td}><StatusBadge status={job.status} /></td><td className={`${td} text-right`}>{job.row_count ?? "—"}</td><td className={td}>{dateTime(job.created_at)}</td><td className={`${td} text-right`}>{job.status === "completed" ? <a className={buttonSecondary} href={downloadUrl(`/exports/${job.id}/download`)} target="_blank" rel="noreferrer">Download</a> : null}</td></tr>
+              <Table>
+                <TableHeader><TableRow><TableHead>Dataset</TableHead><TableHead>Format</TableHead><TableHead>Status</TableHead><TableHead className="text-right">Rows</TableHead><TableHead>Created</TableHead><TableHead /></TableRow></TableHeader>
+                <TableBody>
+                  {exports.length === 0 ? <TableRow><TableCell colSpan={6}>No exports yet.</TableCell></TableRow> : exports.map((job) => (
+                    <TableRow key={job.id}><TableCell>{titleCase(job.type)}</TableCell><TableCell>{job.format.toUpperCase()}</TableCell><TableCell><StatusBadge status={job.status} /></TableCell><TableCell className="text-right">{job.row_count ?? "—"}</TableCell><TableCell>{dateTime(job.created_at)}</TableCell><TableCell className="text-right">{job.status === "completed" ? <a className={buttonSecondary} href={downloadUrl(`/exports/${job.id}/download`)} target="_blank" rel="noreferrer">Download</a> : null}</TableCell></TableRow>
                   ))}
-                </tbody>
-              </table>
+                </TableBody>
+              </Table>
             </div>
           </Panel>
         </div>
@@ -183,10 +184,10 @@ export default function DataPage() {
             ) : null}
             {preview.preview.length > 0 ? (
               <div className="max-h-52 overflow-auto">
-                <table className={table}>
-                  <thead><tr>{Object.keys(preview.preview[0]).filter((key) => key !== "__row").map((key) => <th key={key} className={th}>{titleCase(key)}</th>)}</tr></thead>
-                  <tbody>{preview.preview.map((row, index) => <tr key={index}>{Object.entries(row).filter(([key]) => key !== "__row").map(([key, value]) => <td key={key} className={td}>{String(value ?? "")}</td>)}</tr>)}</tbody>
-                </table>
+                <Table>
+                  <TableHeader><TableRow>{Object.keys(preview.preview[0]).filter((key) => key !== "__row").map((key) => <TableHead key={key} >{titleCase(key)}</TableHead>)}</TableRow></TableHeader>
+                  <TableBody>{preview.preview.map((row, index) => <TableRow key={index}>{Object.entries(row).filter(([key]) => key !== "__row").map(([key, value]) => <TableCell key={key} >{String(value ?? "")}</TableCell>)}</TableRow>)}</TableBody>
+                </Table>
               </div>
             ) : null}
           </div>

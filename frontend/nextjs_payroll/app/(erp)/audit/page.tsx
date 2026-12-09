@@ -3,9 +3,10 @@
 import { ErrorBanner, Loading, Modal, PageHeader, Pagination, Panel, StatusBadge } from "@/components/ui";
 import { apiData, apiPage, queryString } from "@/lib/api";
 import { dateTime, titleCase } from "@/lib/format";
-import { input, label, table, td, th } from "@/lib/ui";
+import { input, label } from "@/lib/ui";
 import { Search } from "lucide-react";
 import { useEffect, useState } from "react";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 
 type AuditLog = {
   id: number;
@@ -71,21 +72,21 @@ export default function AuditPage() {
       >
         {loading ? <div className="p-5"><Loading label="Loading audit events" /></div> : (
           <div className="overflow-x-auto">
-            <table className={table}>
-              <thead><tr><th className={th}>When</th><th className={th}>Module</th><th className={th}>Action</th><th className={th}>Actor</th><th className={th}>Record</th><th className={th}>Source</th></tr></thead>
-              <tbody>
-                {rows.length === 0 ? <tr><td className={td} colSpan={6}>No audit events for this filter.</td></tr> : rows.map((row) => (
-                  <tr key={row.id} className="cursor-pointer hover:bg-slate-50" onClick={() => setSelected(row)}>
-                    <td className={td}>{dateTime(row.created_at)}</td>
-                    <td className={td}>{titleCase(row.module)}</td>
-                    <td className={td}><StatusBadge status={row.action} /></td>
-                    <td className={td}>{row.user?.name ?? "System"}<div className="text-xs text-slate-500">{row.user?.email}</div></td>
-                    <td className={td}><span className="text-xs text-slate-500">{row.auditable_type?.split("\\").pop() ?? "—"}{row.auditable_id ? ` #${row.auditable_id}` : ""}</span></td>
-                    <td className={td}>{row.source ?? "—"}</td>
-                  </tr>
+            <Table>
+              <TableHeader><TableRow><TableHead>When</TableHead><TableHead>Module</TableHead><TableHead>Action</TableHead><TableHead>Actor</TableHead><TableHead>Record</TableHead><TableHead>Source</TableHead></TableRow></TableHeader>
+              <TableBody>
+                {rows.length === 0 ? <TableRow><TableCell colSpan={6}>No audit events for this filter.</TableCell></TableRow> : rows.map((row) => (
+                  <TableRow key={row.id} className="cursor-pointer hover:bg-slate-50" onClick={() => setSelected(row)}>
+                    <TableCell>{dateTime(row.created_at)}</TableCell>
+                    <TableCell>{titleCase(row.module)}</TableCell>
+                    <TableCell><StatusBadge status={row.action} /></TableCell>
+                    <TableCell>{row.user?.name ?? "System"}<div className="text-xs text-slate-500">{row.user?.email}</div></TableCell>
+                    <TableCell><span className="text-xs text-slate-500">{row.auditable_type?.split("\\").pop() ?? "—"}{row.auditable_id ? ` #${row.auditable_id}` : ""}</span></TableCell>
+                    <TableCell>{row.source ?? "—"}</TableCell>
+                  </TableRow>
                 ))}
-              </tbody>
-            </table>
+              </TableBody>
+            </Table>
           </div>
         )}
         <Pagination page={page} lastPage={pagination.lastPage} total={pagination.total} onChange={setPage} />

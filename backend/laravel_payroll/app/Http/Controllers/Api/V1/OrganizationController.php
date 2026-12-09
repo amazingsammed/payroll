@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api\V1;
 
 use App\Models\AccountingPeriod;
+use App\Models\AnalysisCode;
 use App\Models\Branch;
 use App\Models\BusinessUnit;
 use App\Models\CostCentre;
@@ -16,6 +17,7 @@ use App\Models\Organization;
 use App\Models\PayrollGroup;
 use App\Models\PayrollPeriod;
 use App\Models\Project;
+use App\Models\SalaryGrade;
 use App\Support\TenantContext;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -70,6 +72,8 @@ class OrganizationController extends ApiController
             'branches' => Branch::query()->orderBy('name')->get(),
             'departments' => Department::query()->with('parent')->orderBy('name')->get(),
             'job_grades' => JobGrade::query()->orderBy('name')->get(),
+            'salary_grades' => SalaryGrade::query()->where('is_active', true)->orderBy('name')->get(),
+            'analysis_codes' => AnalysisCode::query()->with('dimensions')->orderBy('name')->get(),
             'cost_centres' => CostCentre::query()->orderBy('name')->get(),
             'projects' => Project::query()->orderBy('name')->get(),
             'business_units' => BusinessUnit::query()->orderBy('name')->get(),

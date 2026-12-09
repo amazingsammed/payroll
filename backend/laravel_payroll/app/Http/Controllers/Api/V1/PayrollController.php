@@ -205,7 +205,7 @@ class PayrollController extends ApiController
 
     public function results(Request $request, PayrollRun $run): JsonResponse
     {
-        $query = $run->employeeResults()->with(['employee.department', 'employee.branch', 'employee.jobGrade', 'earnings', 'deductions']);
+        $query = $run->employeeResults()->with(['employee.department', 'employee.branch', 'employee.salaryGrade', 'employee.jobGrade', 'earnings', 'deductions']);
 
         if ($search = $request->string('search')->toString()) {
             $query->whereHas('employee', fn ($q) => $q->where('employee_number', 'like', "%{$search}%")->orWhere('first_name', 'like', "%{$search}%")->orWhere('last_name', 'like', "%{$search}%"));
@@ -224,7 +224,7 @@ class PayrollController extends ApiController
         }
 
         return $this->ok(new PayrollRunEmployeeResource($result->load([
-            'employee.department', 'employee.branch', 'employee.jobGrade', 'earnings', 'deductions', 'taxDetails', 'pensionDetails',
+            'employee.department', 'employee.branch', 'employee.salaryGrade', 'employee.jobGrade', 'earnings', 'deductions', 'taxDetails', 'pensionDetails',
         ])));
     }
 

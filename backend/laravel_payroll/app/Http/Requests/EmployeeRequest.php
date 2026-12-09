@@ -48,6 +48,8 @@ class EmployeeRequest extends FormRequest
             'position_id' => ['nullable', $exists('positions')],
             'job_grade_id' => ['nullable', $exists('job_grades')],
             'salary_step_id' => ['nullable', $exists('salary_steps')],
+            'salary_grade_id' => ['nullable', $exists('salary_grades')],
+            'salary_step' => ['nullable', 'integer', 'min:1'],
             'department_id' => ['nullable', $exists('departments')],
             'branch_id' => ['nullable', $exists('branches')],
             'location_id' => ['nullable', $exists('locations')],

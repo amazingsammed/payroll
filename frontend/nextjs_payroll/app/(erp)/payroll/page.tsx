@@ -5,10 +5,11 @@ import { ErrorBanner, Modal, PageHeader, Pagination, Panel, StatCard, StatusBadg
 import { api, apiData } from "@/lib/api";
 import { date, money, titleCase } from "@/lib/format";
 import type { Paginated, PayrollRun } from "@/lib/types";
-import { buttonPrimary, buttonSecondary, input, label, table, td, th } from "@/lib/ui";
+import { buttonPrimary, buttonSecondary, input, label } from "@/lib/ui";
 import { Plus, Wallet } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 
 type Meta = {
   payroll_groups: { id: number; name: string; code: string }[];
@@ -89,36 +90,36 @@ export default function PayrollPage() {
 
       <Panel title="Run history" subtitle="Payroll group and period control the employee population and statutory schedule">
         <div className="overflow-x-auto">
-          <table className={table}>
-            <thead>
-              <tr>
-                <th className={th}>Run</th>
-                <th className={th}>Period</th>
-                <th className={th}>Group</th>
-                <th className={th}>Status</th>
-                <th className={`${th} text-right`}>Employees</th>
-                <th className={`${th} text-right`}>Gross</th>
-                <th className={`${th} text-right`}>Net</th>
-                <th className={th}>Journal</th>
-              </tr>
-            </thead>
-            <tbody>
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Run</TableHead>
+                <TableHead>Period</TableHead>
+                <TableHead>Group</TableHead>
+                <TableHead>Status</TableHead>
+                <TableHead className="text-right">Employees</TableHead>
+                <TableHead className="text-right">Gross</TableHead>
+                <TableHead className="text-right">Net</TableHead>
+                <TableHead>Journal</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
               {runs.length === 0 ? (
-                <tr><td className={td} colSpan={8}>No payroll runs yet. Create one to begin.</td></tr>
+                <TableRow><TableCell colSpan={8}>No payroll runs yet. Create one to begin.</TableCell></TableRow>
               ) : runs.map((run) => (
-                <tr key={run.id} className="hover:bg-slate-50">
-                  <td className={td}><Link href={`/payroll/${run.id}`} className="font-semibold text-slate-900 hover:text-emerald-700">{run.run_number}</Link><div className="text-xs text-slate-500">{titleCase(run.type)}</div></td>
-                  <td className={td}>{run.period?.code}<div className="text-xs text-slate-500">{date(run.period?.payment_date)}</div></td>
-                  <td className={td}>{run.payroll_group?.name}</td>
-                  <td className={td}><StatusBadge status={run.status} /></td>
-                  <td className={`${td} text-right tabular-nums`}>{run.employee_count}</td>
-                  <td className={`${td} text-right tabular-nums`}>{money(run.totals.gross)}</td>
-                  <td className={`${td} text-right tabular-nums`}>{money(run.totals.net_pay)}</td>
-                  <td className={td}>{run.journal ? <StatusBadge status={run.journal.status} /> : <span className="text-xs text-slate-400">Not generated</span>}</td>
-                </tr>
+                <TableRow key={run.id} className="hover:bg-slate-50">
+                  <TableCell><Link href={`/payroll/${run.id}`} className="font-semibold text-slate-900 hover:text-emerald-700">{run.run_number}</Link><div className="text-xs text-slate-500">{titleCase(run.type)}</div></TableCell>
+                  <TableCell>{run.period?.code}<div className="text-xs text-slate-500">{date(run.period?.payment_date)}</div></TableCell>
+                  <TableCell>{run.payroll_group?.name}</TableCell>
+                  <TableCell><StatusBadge status={run.status} /></TableCell>
+                  <TableCell className="text-right tabular-nums">{run.employee_count}</TableCell>
+                  <TableCell className="text-right tabular-nums">{money(run.totals.gross)}</TableCell>
+                  <TableCell className="text-right tabular-nums">{money(run.totals.net_pay)}</TableCell>
+                  <TableCell>{run.journal ? <StatusBadge status={run.journal.status} /> : <span className="text-xs text-slate-400">Not generated</span>}</TableCell>
+                </TableRow>
               ))}
-            </tbody>
-          </table>
+            </TableBody>
+          </Table>
         </div>
         <Pagination page={page} lastPage={pagination.lastPage} total={pagination.total} onChange={setPage} />
       </Panel>

@@ -3,8 +3,10 @@
 namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Resources\PayslipResource;
+use App\Models\PayrollRun;
 use App\Models\Payslip;
 use App\Services\Payroll\PayrollLifecycleService;
+use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -53,12 +55,12 @@ class PayslipController extends ApiController
             abort(403);
         }
 
-        $payslip->load(['employee.organization', 'employee.department', 'employee.branch', 'employee.jobGrade', 'employee.salaryStep', 'employee.payrollGroup']);
+        $payslip->load(['employee.organization', 'employee.department', 'employee.branch', 'employee.salaryGrade', 'employee.jobGrade', 'employee.salaryStep', 'employee.payrollGroup']);
         $data = $payslip->snapshot ?? [];
         $employee = $payslip->employee;
         $organization = $employee->organization;
 
-        return \Barryvdh\DomPDF\Facade\Pdf::loadView('payslips.pdf', compact('payslip', 'employee', 'organization', 'data'))
+        return Pdf::loadView('payslips.pdf', compact('payslip', 'employee', 'organization', 'data'))
             ->setPaper('a4')
             ->download($payslip->payslip_number.'.pdf');
     }
@@ -70,7 +72,7 @@ class PayslipController extends ApiController
         return $this->ok(new PayslipResource($payslip), 'Payslip published.');
     }
 
-    public function publishRun(Request $request, \App\Models\PayrollRun $run): JsonResponse
+    public function publishRun(Request $request, PayrollRun $run): JsonResponse
     {
         $count = $this->lifecycle->publishPayslips($run);
 

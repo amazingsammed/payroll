@@ -135,7 +135,7 @@ class ExportService
 
     private function employeeRegister(int $orgId, array $filters): array
     {
-        $rows = Employee::query()->with(['department', 'branch', 'jobGrade', 'position', 'payrollGroup'])
+        $rows = Employee::query()->with(['department', 'branch', 'salaryGrade', 'jobGrade', 'position', 'payrollGroup'])
             ->when($filters['employment_status'] ?? null, fn ($q, $status) => $q->where('employment_status', $status))
             ->orderBy('employee_number')->get();
 
@@ -144,7 +144,7 @@ class ExportService
             'rows' => $rows->map(fn ($e) => [
                 $e->employee_number, $e->first_name, $e->middle_name, $e->last_name, $e->gender,
                 $e->employment_date?->toDateString(), $e->employment_status, $e->employment_type,
-                $e->job_title, $e->position?->title, $e->jobGrade?->name, $e->department?->name,
+                $e->job_title, $e->position?->title, $e->salaryGrade?->name ?? $e->jobGrade?->name, $e->department?->name,
                 $e->branch?->name, $e->payrollGroup?->name, $e->tin, $e->ssnit_number, $e->phone, $e->email,
             ])->all(),
             'filename' => 'employee-register',

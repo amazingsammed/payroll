@@ -4,9 +4,10 @@ import { ErrorBanner, Loading, PageHeader, Panel, StatCard } from "@/components/
 import { api, apiData, queryString } from "@/lib/api";
 import { money, number, titleCase } from "@/lib/format";
 import type { PayrollRun, ReportRow } from "@/lib/types";
-import { buttonPrimary, cn, input, label, table, td, th } from "@/lib/ui";
+import { buttonPrimary, cn, input, label } from "@/lib/ui";
 import { Download, FileBarChart2 } from "lucide-react";
 import { useEffect, useState } from "react";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 
 type Dimension = { id: number; name: string; slot_number: number };
 
@@ -121,16 +122,16 @@ export default function ReportsPage() {
           actions={totals ? <div className="flex flex-wrap gap-3 text-xs text-slate-500">{Object.entries(totals).map(([key, value]) => <span key={key}>{titleCase(key)}: <strong className="text-slate-800">{currencyColumns.has(key) ? money(value) : value}</strong></span>)}</div> : null}
         >
           <div className="overflow-x-auto">
-            <table className={table}>
-              <thead><tr>{columns.map((column) => <th key={column} className={`${th} ${currencyColumns.has(column) ? "text-right" : ""}`}>{titleCase(column)}</th>)}</tr></thead>
-              <tbody>
-                {rows.length === 0 ? <tr><td className={td} colSpan={Math.max(1, columns.length)}>No data for this selection.</td></tr> : rows.map((row, index) => (
-                  <tr key={index} className="hover:bg-slate-50">
-                    {columns.map((column) => <td key={column} className={`${td} ${currencyColumns.has(column) ? "text-right tabular-nums" : ""}`}>{currencyColumns.has(column) ? money(row[column]) : String(row[column] ?? "—")}</td>)}
-                  </tr>
+            <Table>
+              <TableHeader><TableRow>{columns.map((column) => <TableHead key={column} className={currencyColumns.has(column) ? "text-right" : ""}>{titleCase(column)}</TableHead>)}</TableRow></TableHeader>
+              <TableBody>
+                {rows.length === 0 ? <TableRow><TableCell colSpan={Math.max(1, columns.length)}>No data for this selection.</TableCell></TableRow> : rows.map((row, index) => (
+                  <TableRow key={index} className="hover:bg-slate-50">
+                    {columns.map((column) => <TableCell key={column} className={currencyColumns.has(column) ? "text-right tabular-nums" : ""}>{currencyColumns.has(column) ? money(row[column]) : String(row[column] ?? "—")}</TableCell>)}
+                  </TableRow>
                 ))}
-              </tbody>
-            </table>
+              </TableBody>
+            </Table>
           </div>
         </Panel>
       )}

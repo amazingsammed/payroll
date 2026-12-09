@@ -5,13 +5,14 @@ import { ErrorBanner, Loading, Modal, PageHeader, Panel, StatusBadge } from "@/c
 import { api, apiData, apiPage } from "@/lib/api";
 import { date, money, titleCase } from "@/lib/format";
 import type { Employee } from "@/lib/types";
-import { buttonPrimary, buttonSecondary, input, label, table, td, th } from "@/lib/ui";
+import { buttonPrimary, buttonSecondary, input, label } from "@/lib/ui";
 import { ArrowLeft, Plus } from "lucide-react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useEffect, useState } from "react";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 
-type SalaryRow = { id: number; basic_salary: string; currency: string; effective_from: string; effective_to?: string; reason?: string; adjustment_percentage?: string; job_grade?: { name: string }; salary_step?: { step_number: number } };
+type SalaryRow = { id: number; basic_salary: string; currency: string; effective_from: string; effective_to?: string; reason?: string; adjustment_percentage?: string; salary_grade?: { code: string; name: string } | null; salary_step?: number | null; job_grade?: { name: string } | null; legacy_salary_step?: { step_number: number } | null };
 type Assignment = { id: number; amount?: string; percentage?: string; effective_from: string; is_active: boolean; earning_type?: { name: string; code: string }; deduction_type?: { name: string; code: string } };
 type Balance = { id: number; year: number; entitled_days: string; used_days: string; balance_days: string; leave_type?: { name: string } };
 type LoanRow = { id: number; loan_number: string; type: string; principal: string; balance: string; installment_amount: string; status: string };
@@ -179,18 +180,18 @@ export default function EmployeeProfilePage() {
           </Panel>
           <Panel title="Current compensation" subtitle="Recurring earnings configured for payroll">
             <div className="overflow-x-auto">
-              <table className={table}>
-                <thead><tr><th className={th}>Component</th><th className={th}>Value</th><th className={th}>Effective</th></tr></thead>
-                <tbody>
-                  {earnings.length === 0 ? <tr><td className={td} colSpan={3}>No recurring earnings assigned.</td></tr> : earnings.map((earning) => (
-                    <tr key={earning.id}>
-                      <td className={td}>{earning.earning_type?.name}<div className="text-xs text-slate-400">{earning.earning_type?.code}</div></td>
-                      <td className={td}>{earning.amount ? money(earning.amount) : earning.percentage ? `${earning.percentage}%` : "—"}</td>
-                      <td className={td}>{date(earning.effective_from)}</td>
-                    </tr>
+              <Table>
+                <TableHeader><TableRow><TableHead >Component</TableHead><TableHead >Value</TableHead><TableHead >Effective</TableHead></TableRow></TableHeader>
+                <TableBody>
+                  {earnings.length === 0 ? <TableRow><TableCell  colSpan={3}>No recurring earnings assigned.</TableCell></TableRow> : earnings.map((earning) => (
+                    <TableRow key={earning.id}>
+                      <TableCell >{earning.earning_type?.name}<div className="text-xs text-slate-400">{earning.earning_type?.code}</div></TableCell>
+                      <TableCell >{earning.amount ? money(earning.amount) : earning.percentage ? `${earning.percentage}%` : "—"}</TableCell>
+                      <TableCell >{date(earning.effective_from)}</TableCell>
+                    </TableRow>
                   ))}
-                </tbody>
-              </table>
+                </TableBody>
+              </Table>
             </div>
           </Panel>
         </div>
@@ -200,37 +201,37 @@ export default function EmployeeProfilePage() {
         <div className="grid gap-5 xl:grid-cols-2">
           <Panel title="Salary history" subtitle="Effective-dated; never overwritten">
             <div className="overflow-x-auto">
-              <table className={table}>
-                <thead><tr><th className={th}>Effective</th><th className={th}>Grade / step</th><th className={`${th} text-right`}>Basic</th><th className={th}>Change</th><th className={th}>Reason</th></tr></thead>
-                <tbody>
-                  {salaries.length === 0 ? <tr><td className={td} colSpan={5}>No salary history.</td></tr> : salaries.map((row) => (
-                    <tr key={row.id}>
-                      <td className={td}>{date(row.effective_from)}{row.effective_to ? <div className="text-xs text-slate-400">to {date(row.effective_to)}</div> : null}</td>
-                      <td className={td}>{row.job_grade?.name ?? "—"}{row.salary_step ? ` · ${row.salary_step.step_number}` : ""}</td>
-                      <td className={`${td} text-right tabular-nums`}>{money(row.basic_salary, row.currency)}</td>
-                      <td className={td}>{row.adjustment_percentage ? `${Number(row.adjustment_percentage).toFixed(2)}%` : "—"}</td>
-                      <td className={td}>{row.reason ?? "—"}</td>
-                    </tr>
+              <Table>
+                <TableHeader><TableRow><TableHead >Effective</TableHead><TableHead >Grade / step</TableHead><TableHead className="text-right">Basic</TableHead><TableHead >Change</TableHead><TableHead >Reason</TableHead></TableRow></TableHeader>
+                <TableBody>
+                  {salaries.length === 0 ? <TableRow><TableCell  colSpan={5}>No salary history.</TableCell></TableRow> : salaries.map((row) => (
+                    <TableRow key={row.id}>
+                      <TableCell >{date(row.effective_from)}{row.effective_to ? <div className="text-xs text-slate-400">to {date(row.effective_to)}</div> : null}</TableCell>
+                      <TableCell >{row.salary_grade?.name ?? row.job_grade?.name ?? "—"}{row.salary_step ?? row.legacy_salary_step?.step_number ? ` · Step ${row.salary_step ?? row.legacy_salary_step?.step_number}` : ""}</TableCell>
+                      <TableCell className="text-right tabular-nums">{money(row.basic_salary, row.currency)}</TableCell>
+                      <TableCell >{row.adjustment_percentage ? `${Number(row.adjustment_percentage).toFixed(2)}%` : "—"}</TableCell>
+                      <TableCell >{row.reason ?? "—"}</TableCell>
+                    </TableRow>
                   ))}
-                </tbody>
-              </table>
+                </TableBody>
+              </Table>
             </div>
           </Panel>
           <Panel title="Deductions" subtitle="Recurring and statutory deductions">
             <div className="overflow-x-auto">
-              <table className={table}>
-                <thead><tr><th className={th}>Component</th><th className={th}>Value</th><th className={th}>Effective</th><th className={th}>Active</th></tr></thead>
-                <tbody>
-                  {deductions.length === 0 ? <tr><td className={td} colSpan={4}>No deductions assigned.</td></tr> : deductions.map((row) => (
-                    <tr key={row.id}>
-                      <td className={td}>{row.deduction_type?.name}<div className="text-xs text-slate-400">{row.deduction_type?.code}</div></td>
-                      <td className={td}>{row.amount ? money(row.amount) : row.percentage ? `${row.percentage}%` : "—"}</td>
-                      <td className={td}>{date(row.effective_from)}</td>
-                      <td className={td}>{row.is_active ? "Yes" : "No"}</td>
-                    </tr>
+              <Table>
+                <TableHeader><TableRow><TableHead >Component</TableHead><TableHead >Value</TableHead><TableHead >Effective</TableHead><TableHead >Active</TableHead></TableRow></TableHeader>
+                <TableBody>
+                  {deductions.length === 0 ? <TableRow><TableCell  colSpan={4}>No deductions assigned.</TableCell></TableRow> : deductions.map((row) => (
+                    <TableRow key={row.id}>
+                      <TableCell >{row.deduction_type?.name}<div className="text-xs text-slate-400">{row.deduction_type?.code}</div></TableCell>
+                      <TableCell >{row.amount ? money(row.amount) : row.percentage ? `${row.percentage}%` : "—"}</TableCell>
+                      <TableCell >{date(row.effective_from)}</TableCell>
+                      <TableCell >{row.is_active ? "Yes" : "No"}</TableCell>
+                    </TableRow>
                   ))}
-                </tbody>
-              </table>
+                </TableBody>
+              </Table>
             </div>
           </Panel>
         </div>
@@ -264,14 +265,14 @@ export default function EmployeeProfilePage() {
       {tab === "history" ? (
         <Panel title="Employment history" subtitle="Every change is effective-dated and audited">
           <div className="overflow-x-auto">
-            <table className={table}>
-              <thead><tr><th className={th}>Effective date</th><th className={th}>Event</th><th className={th}>Reason</th></tr></thead>
-              <tbody>
-                {history.length === 0 ? <tr><td className={td} colSpan={3}>No recorded events.</td></tr> : history.map((row) => (
-                  <tr key={row.id}><td className={td}>{date(row.effective_date)}</td><td className={td}>{titleCase(row.event_type)}</td><td className={td}>{row.reason ?? "—"}</td></tr>
+            <Table>
+              <TableHeader><TableRow><TableHead >Effective date</TableHead><TableHead >Event</TableHead><TableHead >Reason</TableHead></TableRow></TableHeader>
+              <TableBody>
+                {history.length === 0 ? <TableRow><TableCell  colSpan={3}>No recorded events.</TableCell></TableRow> : history.map((row) => (
+                  <TableRow key={row.id}><TableCell >{date(row.effective_date)}</TableCell><TableCell >{titleCase(row.event_type)}</TableCell><TableCell >{row.reason ?? "—"}</TableCell></TableRow>
                 ))}
-              </tbody>
-            </table>
+              </TableBody>
+            </Table>
           </div>
         </Panel>
       ) : null}

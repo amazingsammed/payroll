@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  BookOpen,
   Building2,
   CalendarDays,
   ChartNoAxesCombined,
@@ -10,6 +11,7 @@ import {
   HandCoins,
   Landmark,
   LayoutDashboard,
+  ListTree,
   LogOut,
   Menu,
   ReceiptText,
@@ -61,6 +63,7 @@ const navGroups: { label: string; items: NavItem[] }[] = [
     label: "Finance",
     items: [
       { label: "Accounting", href: "/accounting", icon: Landmark, permission: "accounting.report.view" },
+      { label: "Chart of Accounts", href: "/accounts", icon: BookOpen, permission: "accounting.report.view" },
       { label: "Analytic Dimensions", href: "/analysis", icon: ChartNoAxesCombined, permission: "analysis.configure" },
       { label: "Budgets", href: "/budgets", icon: FileBarChart2, permission: "budget.manage" },
     ],
@@ -77,8 +80,9 @@ const navGroups: { label: string; items: NavItem[] }[] = [
     label: "Administration",
     items: [
       { label: "Data Import & Export", href: "/data", icon: UploadCloud, anyOf: ["import.manage", "export.manage"] },
+      { label: "Analysis Codes", href: "/analysis-codes", icon: ListTree, permission: "analysis.configure" },
       { label: "Organization", href: "/settings/organization", icon: Building2, permission: "organization.manage" },
-      { label: "Compensation Setup", href: "/settings/compensation", icon: Wallet, permission: "payroll.configure" },
+      { label: "Salary Grades", href: "/settings/compensation", icon: Wallet, permission: "payroll.configure" },
       { label: "Users & Roles", href: "/settings/users", icon: Settings, permission: "user.manage" },
     ],
   },

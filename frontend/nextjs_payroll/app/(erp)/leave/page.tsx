@@ -5,9 +5,10 @@ import { ErrorBanner, PageHeader, Pagination, Panel, StatCard, StatusBadge } fro
 import { api } from "@/lib/api";
 import { date, number } from "@/lib/format";
 import type { Paginated } from "@/lib/types";
-import { buttonDanger, buttonSecondary, table, td, th } from "@/lib/ui";
+import { buttonDanger, buttonSecondary } from "@/lib/ui";
 import { CalendarDays, Palmtree, ThermometerSun } from "lucide-react";
 import { useEffect, useState } from "react";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 
 type LeaveApplication = {
   id: number;
@@ -90,29 +91,29 @@ export default function LeavePage() {
 
       <Panel title="Applications" subtitle={`${pagination.total} records`}>
         <div className="overflow-x-auto">
-          <table className={table}>
-            <thead><tr><th className={th}>Employee</th><th className={th}>Type</th><th className={th}>Dates</th><th className={`${th} text-right`}>Days</th><th className={th}>Paid</th><th className={th}>Status</th><th className={th} /></tr></thead>
-            <tbody>
-              {rows.length === 0 ? <tr><td className={td} colSpan={7}>No leave applications found.</td></tr> : rows.map((application) => (
-                <tr key={application.id} className="hover:bg-slate-50">
-                  <td className={td}><div className="font-medium text-slate-800">{application.employee?.full_name}</div><div className="text-xs text-slate-500">{application.employee?.employee_number}</div></td>
-                  <td className={td}>{application.leave_type?.name}</td>
-                  <td className={td}>{date(application.start_date)} – {date(application.end_date)}</td>
-                  <td className={`${td} text-right tabular-nums`}>{number(application.days, 1)}</td>
-                  <td className={td}>{application.leave_type?.is_paid ? "Yes" : <span className="text-amber-600">Unpaid</span>}</td>
-                  <td className={td}><StatusBadge status={application.status} /></td>
-                  <td className={`${td} text-right`}>
+          <Table>
+            <TableHeader><TableRow><TableHead>Employee</TableHead><TableHead>Type</TableHead><TableHead>Dates</TableHead><TableHead className="text-right">Days</TableHead><TableHead>Paid</TableHead><TableHead>Status</TableHead><TableHead /></TableRow></TableHeader>
+            <TableBody>
+              {rows.length === 0 ? <TableRow><TableCell colSpan={7}>No leave applications found.</TableCell></TableRow> : rows.map((application) => (
+                <TableRow key={application.id} className="hover:bg-slate-50">
+                  <TableCell><div className="font-medium text-slate-800">{application.employee?.full_name}</div><div className="text-xs text-slate-500">{application.employee?.employee_number}</div></TableCell>
+                  <TableCell>{application.leave_type?.name}</TableCell>
+                  <TableCell>{date(application.start_date)} – {date(application.end_date)}</TableCell>
+                  <TableCell className="text-right tabular-nums">{number(application.days, 1)}</TableCell>
+                  <TableCell>{application.leave_type?.is_paid ? "Yes" : <span className="text-amber-600">Unpaid</span>}</TableCell>
+                  <TableCell><StatusBadge status={application.status} /></TableCell>
+                  <TableCell className="text-right">
                     {can("leave.approve") && application.status === "pending" ? (
                       <div className="flex justify-end gap-2">
                         <button className={buttonSecondary} onClick={() => approve(application.id)}>Approve</button>
                         <button className={buttonDanger} onClick={() => reject(application.id)}>Reject</button>
                       </div>
                     ) : null}
-                  </td>
-                </tr>
+                  </TableCell>
+                </TableRow>
               ))}
-            </tbody>
-          </table>
+            </TableBody>
+          </Table>
         </div>
         <Pagination page={page} lastPage={pagination.lastPage} total={pagination.total} onChange={setPage} />
       </Panel>

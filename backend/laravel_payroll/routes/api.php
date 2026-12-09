@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Api\V1\AccountingController;
+use App\Http\Controllers\Api\V1\AnalysisCodeController;
 use App\Http\Controllers\Api\V1\AuditController;
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\BudgetController;
@@ -17,6 +18,7 @@ use App\Http\Controllers\Api\V1\PayComponentController;
 use App\Http\Controllers\Api\V1\PayrollController;
 use App\Http\Controllers\Api\V1\PayslipController;
 use App\Http\Controllers\Api\V1\ReportController;
+use App\Http\Controllers\Api\V1\SalaryGradeController;
 use App\Http\Controllers\Api\V1\StatutoryController;
 use App\Http\Controllers\Api\V1\UserController;
 use App\Http\Controllers\Api\V1\WorkforceController;
@@ -41,6 +43,21 @@ Route::prefix('v1')->group(function () {
         Route::post('organization/{type}', [OrganizationController::class, 'store'])->middleware('permission:organization.manage');
         Route::put('organization/{type}/{id}', [OrganizationController::class, 'updateRecord'])->middleware('permission:organization.manage');
         Route::delete('organization/{type}/{id}', [OrganizationController::class, 'destroy'])->middleware('permission:organization.manage');
+
+        // Analysis lookup codes/dimensions and salary grades
+        Route::get('analysis-codes', [AnalysisCodeController::class, 'index']);
+        Route::post('analysis-codes', [AnalysisCodeController::class, 'store'])->middleware('permission:analysis.configure');
+        Route::put('analysis-codes/{analysisCode}', [AnalysisCodeController::class, 'update'])->middleware('permission:analysis.configure');
+        Route::delete('analysis-codes/{analysisCode}', [AnalysisCodeController::class, 'destroy'])->middleware('permission:analysis.configure');
+        Route::post('analysis-codes/{analysisCode}/dimensions', [AnalysisCodeController::class, 'storeDimension'])->middleware('permission:analysis.configure');
+        Route::put('analysis-code-dimensions/{dimension}', [AnalysisCodeController::class, 'updateDimension'])->middleware('permission:analysis.configure');
+        Route::delete('analysis-code-dimensions/{dimension}', [AnalysisCodeController::class, 'destroyDimension'])->middleware('permission:analysis.configure');
+
+        Route::get('salary-grades', [SalaryGradeController::class, 'index']);
+        Route::post('salary-grades', [SalaryGradeController::class, 'store'])->middleware('permission:payroll.configure');
+        Route::get('salary-grades/{salaryGrade}', [SalaryGradeController::class, 'show']);
+        Route::put('salary-grades/{salaryGrade}', [SalaryGradeController::class, 'update'])->middleware('permission:payroll.configure');
+        Route::delete('salary-grades/{salaryGrade}', [SalaryGradeController::class, 'destroy'])->middleware('permission:payroll.configure');
 
         // Employees and lifecycle
         Route::get('employees', [EmployeeController::class, 'index'])->middleware('permission:employee.view');

@@ -3,9 +3,10 @@
 import { ErrorBanner, Modal, PageHeader, Panel, StatusBadge } from "@/components/ui";
 import { api, apiData } from "@/lib/api";
 import { titleCase } from "@/lib/format";
-import { buttonPrimary, buttonSecondary, input, label, table, td, th } from "@/lib/ui";
+import { buttonPrimary, buttonSecondary, input, label } from "@/lib/ui";
 import { Plus, SlidersHorizontal } from "lucide-react";
 import { useEffect, useState } from "react";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 
 type Value = { id: number; code: string; name: string; is_active: boolean };
 type Dimension = { id: number; slot_number: number; code: string; name: string; dimension_type: string; is_active: boolean; is_required: boolean; values: Value[] };
@@ -113,21 +114,21 @@ export default function AnalysisPage() {
 
       <Panel className="mt-5" title="Payroll account mappings" subtitle="Component-specific overrides resolve before default chart-of-accounts fallbacks">
         <div className="overflow-x-auto">
-          <table className={table}>
-            <thead><tr><th className={th}>Component</th><th className={th}>Employee category</th><th className={th}>Debit account</th><th className={th}>Credit account</th><th className={th}>Priority</th><th className={th}>Active</th></tr></thead>
-            <tbody>
-              {mappings.length === 0 ? <tr><td className={td} colSpan={6}>No explicit mappings. Payroll uses configured component accounts and default control accounts.</td></tr> : mappings.map((mapping) => (
-                <tr key={mapping.id}>
-                  <td className={td}>{titleCase(mapping.component_type)}</td>
-                  <td className={td}>{mapping.employee_category ?? "All"}</td>
-                  <td className={td}>{mapping.debit_account ? `${mapping.debit_account.code} · ${mapping.debit_account.name}` : "—"}</td>
-                  <td className={td}>{mapping.credit_account ? `${mapping.credit_account.code} · ${mapping.credit_account.name}` : "—"}</td>
-                  <td className={td}>{mapping.priority}</td>
-                  <td className={td}>{mapping.is_active ? "Yes" : "No"}</td>
-                </tr>
+          <Table>
+            <TableHeader><TableRow><TableHead>Component</TableHead><TableHead>Employee category</TableHead><TableHead>Debit account</TableHead><TableHead>Credit account</TableHead><TableHead>Priority</TableHead><TableHead>Active</TableHead></TableRow></TableHeader>
+            <TableBody>
+              {mappings.length === 0 ? <TableRow><TableCell colSpan={6}>No explicit mappings. Payroll uses configured component accounts and default control accounts.</TableCell></TableRow> : mappings.map((mapping) => (
+                <TableRow key={mapping.id}>
+                  <TableCell>{titleCase(mapping.component_type)}</TableCell>
+                  <TableCell>{mapping.employee_category ?? "All"}</TableCell>
+                  <TableCell>{mapping.debit_account ? `${mapping.debit_account.code} · ${mapping.debit_account.name}` : "—"}</TableCell>
+                  <TableCell>{mapping.credit_account ? `${mapping.credit_account.code} · ${mapping.credit_account.name}` : "—"}</TableCell>
+                  <TableCell>{mapping.priority}</TableCell>
+                  <TableCell>{mapping.is_active ? "Yes" : "No"}</TableCell>
+                </TableRow>
               ))}
-            </tbody>
-          </table>
+            </TableBody>
+          </Table>
         </div>
       </Panel>
 

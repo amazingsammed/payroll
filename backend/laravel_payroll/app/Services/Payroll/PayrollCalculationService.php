@@ -117,6 +117,7 @@ class PayrollCalculationService
                 'earnings.earningType',
                 'deductions.deductionType',
                 'loans',
+                'salaryGrade',
                 'jobGrade',
                 'salaryStep',
                 'department',
@@ -156,7 +157,14 @@ class PayrollCalculationService
 
         $monthlyBasic = $salary ? Money::from($salary->basic_salary) : Money::zero();
         if (! $salary) {
-            if ($employee->salaryStep) {
+            $gradeBasic = $employee->salaryGrade && $employee->salary_step
+                ? $employee->salaryGrade->basicForStep((int) $employee->salary_step)
+                : null;
+
+            if ($gradeBasic !== null) {
+                $monthlyBasic = Money::from($gradeBasic);
+                $warnings[] = 'No effective salary history row found; employee salary grade step was used as fallback.';
+            } elseif ($employee->salaryStep) {
                 $monthlyBasic = Money::from($employee->salaryStep->basic_salary);
                 $warnings[] = 'No effective salary history row found; employee salary step was used as fallback.';
             } else {
@@ -698,8 +706,8 @@ class PayrollCalculationService
                 'monthly_basic' => $monthlyBasic->toDecimal(),
                 'prorated_basic' => $proratedBasic->toDecimal(),
                 'proration_factor' => round($prorationFactor, 6),
-                'grade' => $employee->jobGrade?->name,
-                'step' => $employee->salaryStep?->step_number,
+                'grade' => $employee->salaryGrade?->name ?? $employee->jobGrade?->name,
+                'step' => $employee->salary_step ?? $employee->salaryStep?->step_number,
             ],
             'earnings' => array_map(fn ($line) => [
                 'code' => $line['code'],

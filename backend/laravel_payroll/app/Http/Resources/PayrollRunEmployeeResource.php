@@ -17,7 +17,7 @@ class PayrollRunEmployeeResource extends JsonResource
                 'full_name' => $this->employee->full_name,
                 'department' => $this->employee->department?->name,
                 'branch' => $this->employee->branch?->name,
-                'grade' => $this->employee->jobGrade?->name,
+                'grade' => $this->employee->salaryGrade?->name ?? $this->employee->jobGrade?->name,
             ]),
             'basic_salary' => $this->basic_salary,
             'prorated_basic' => $this->prorated_basic,

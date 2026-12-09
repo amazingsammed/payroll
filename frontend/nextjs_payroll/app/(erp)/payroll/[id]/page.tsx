@@ -5,11 +5,12 @@ import { ErrorBanner, Loading, Modal, PageHeader, Panel, StatCard, StatusBadge }
 import { api, apiData, downloadUrl, queryString } from "@/lib/api";
 import { date, dateTime, money, titleCase } from "@/lib/format";
 import type { Paginated, PayrollRun } from "@/lib/types";
-import { badgeBase, buttonDanger, buttonGhost, buttonPrimary, buttonSecondary, cn, table, td, th } from "@/lib/ui";
+import { badgeBase, buttonDanger, buttonGhost, buttonPrimary, buttonSecondary, cn } from "@/lib/ui";
 import { AlertTriangle, ArrowLeft, Banknote, CheckCircle2, FileText, Landmark, Play, Send, ShieldCheck } from "lucide-react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 
 type Result = {
   id: number;
@@ -168,40 +169,40 @@ export default function PayrollRunPage() {
 
         {tab === "results" ? (
           <div className="overflow-x-auto">
-            <table className={table}>
-              <thead>
-                <tr>
-                  <th className={th}>Employee</th>
-                  <th className={th}>Department</th>
-                  <th className={`${th} text-right`}>Basic</th>
-                  <th className={`${th} text-right`}>Gross</th>
-                  <th className={`${th} text-right`}>PAYE</th>
-                  <th className={`${th} text-right`}>Pension</th>
-                  <th className={`${th} text-right`}>Deductions</th>
-                  <th className={`${th} text-right`}>Net pay</th>
-                  <th className={th}>Flags</th>
-                </tr>
-              </thead>
-              <tbody>
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead >Employee</TableHead>
+                  <TableHead >Department</TableHead>
+                  <TableHead className="text-right">Basic</TableHead>
+                  <TableHead className="text-right">Gross</TableHead>
+                  <TableHead className="text-right">PAYE</TableHead>
+                  <TableHead className="text-right">Pension</TableHead>
+                  <TableHead className="text-right">Deductions</TableHead>
+                  <TableHead className="text-right">Net pay</TableHead>
+                  <TableHead >Flags</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
                 {results.length === 0 ? (
-                  <tr><td className={td} colSpan={9}>Calculate the run to produce employee results.</td></tr>
+                  <TableRow><TableCell  colSpan={9}>Calculate the run to produce employee results.</TableCell></TableRow>
                 ) : results.map((result) => (
-                  <tr key={result.id} className="cursor-pointer hover:bg-slate-50" onClick={() => setDetail(result)}>
-                    <td className={td}><span className="font-medium text-slate-900">{result.employee.full_name}</span><div className="text-xs text-slate-500">{result.employee.employee_number}</div></td>
-                    <td className={td}>{result.employee.department ?? "—"}</td>
-                    <td className={`${td} text-right tabular-nums`}>{money(result.basic_salary)}</td>
-                    <td className={`${td} text-right tabular-nums`}>{money(result.gross_earnings)}</td>
-                    <td className={`${td} text-right tabular-nums`}>{money(result.paye)}</td>
-                    <td className={`${td} text-right tabular-nums`}>{money(result.employee_pension)}</td>
-                    <td className={`${td} text-right tabular-nums`}>{money(result.total_deductions)}</td>
-                    <td className={`${td} text-right font-semibold tabular-nums`}>{money(result.net_pay)}</td>
-                    <td className={td}>
+                  <TableRow key={result.id} className="cursor-pointer hover:bg-slate-50" onClick={() => setDetail(result)}>
+                    <TableCell ><span className="font-medium text-slate-900">{result.employee.full_name}</span><div className="text-xs text-slate-500">{result.employee.employee_number}</div></TableCell>
+                    <TableCell >{result.employee.department ?? "—"}</TableCell>
+                    <TableCell className="text-right tabular-nums">{money(result.basic_salary)}</TableCell>
+                    <TableCell className="text-right tabular-nums">{money(result.gross_earnings)}</TableCell>
+                    <TableCell className="text-right tabular-nums">{money(result.paye)}</TableCell>
+                    <TableCell className="text-right tabular-nums">{money(result.employee_pension)}</TableCell>
+                    <TableCell className="text-right tabular-nums">{money(result.total_deductions)}</TableCell>
+                    <TableCell className="text-right font-semibold tabular-nums">{money(result.net_pay)}</TableCell>
+                    <TableCell >
                       {result.warnings?.length ? <span className="rounded-full bg-amber-50 px-2 py-0.5 text-[10px] font-semibold text-amber-700 ring-1 ring-amber-200">{result.warnings.length} warning</span> : <span className="text-xs text-slate-400">Clean</span>}
-                    </td>
-                  </tr>
+                    </TableCell>
+                  </TableRow>
                 ))}
-              </tbody>
-            </table>
+              </TableBody>
+            </Table>
           </div>
         ) : null}
 
@@ -216,20 +217,20 @@ export default function PayrollRunPage() {
                   <span className="text-xs text-slate-500">Debit {money(preview.total_debit)} · Credit {money(preview.total_credit)}</span>
                 </div>
                 <div className="max-h-[540px] overflow-auto">
-                  <table className={table}>
-                    <thead className="sticky top-0"><tr><th className={th}>Account</th><th className={th}>Description</th><th className={th}>Analysis</th><th className={`${th} text-right`}>Debit</th><th className={`${th} text-right`}>Credit</th></tr></thead>
-                    <tbody>
+                  <Table>
+                    <TableHeader className="sticky top-0"><TableRow><TableHead>Account</TableHead><TableHead>Description</TableHead><TableHead>Analysis</TableHead><TableHead className="text-right">Debit</TableHead><TableHead className="text-right">Credit</TableHead></TableRow></TableHeader>
+                    <TableBody>
                       {preview.lines.map((line, index) => (
-                        <tr key={index}>
-                          <td className={td}><div className="font-medium text-slate-800">{line.account_code}</div><div className="text-xs text-slate-500">{line.account_name}</div></td>
-                          <td className={td}><div className="max-w-md truncate text-sm">{line.description}</div>{line.allocation_percentage < 100 ? <span className="text-[10px] font-semibold text-indigo-600">{line.allocation_percentage}% allocation</span> : null}</td>
-                          <td className={td}><span className="text-xs text-slate-500">{Object.keys(line.assignments ?? {}).length} dimension{Object.keys(line.assignments ?? {}).length === 1 ? "" : "s"}</span></td>
-                          <td className={`${td} text-right tabular-nums`}>{Number(line.debit) > 0 ? money(line.debit) : "—"}</td>
-                          <td className={`${td} text-right tabular-nums`}>{Number(line.credit) > 0 ? money(line.credit) : "—"}</td>
-                        </tr>
+                        <TableRow key={index}>
+                          <TableCell ><div className="font-medium text-slate-800">{line.account_code}</div><div className="text-xs text-slate-500">{line.account_name}</div></TableCell>
+                          <TableCell ><div className="max-w-md truncate text-sm">{line.description}</div>{line.allocation_percentage < 100 ? <span className="text-[10px] font-semibold text-indigo-600">{line.allocation_percentage}% allocation</span> : null}</TableCell>
+                          <TableCell ><span className="text-xs text-slate-500">{Object.keys(line.assignments ?? {}).length} dimension{Object.keys(line.assignments ?? {}).length === 1 ? "" : "s"}</span></TableCell>
+                          <TableCell className="text-right tabular-nums">{Number(line.debit) > 0 ? money(line.debit) : "—"}</TableCell>
+                          <TableCell className="text-right tabular-nums">{Number(line.credit) > 0 ? money(line.credit) : "—"}</TableCell>
+                        </TableRow>
                       ))}
-                    </tbody>
-                  </table>
+                    </TableBody>
+                  </Table>
                 </div>
               </>
             )}
@@ -268,11 +269,11 @@ export default function PayrollRunPage() {
             <div className="grid gap-4 md:grid-cols-2">
               <div>
                 <h3 className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-500">Earnings</h3>
-                <table className={table}><tbody>{detail.breakdown?.earnings?.map((earning) => <tr key={earning.code}><td className={td}>{earning.name}</td><td className={`${td} text-right tabular-nums`}>{money(earning.amount)}</td></tr>)}</tbody></table>
+                <Table><TableBody>{detail.breakdown?.earnings?.map((earning) => <TableRow key={earning.code}><TableCell >{earning.name}</TableCell><TableCell className="text-right tabular-nums">{money(earning.amount)}</TableCell></TableRow>)}</TableBody></Table>
               </div>
               <div>
                 <h3 className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-500">Deductions</h3>
-                <table className={table}><tbody>{detail.breakdown?.deductions?.map((deduction) => <tr key={deduction.code}><td className={td}>{deduction.name}{deduction.statutory ? <span className="ml-1 text-[10px] text-emerald-600">statutory</span> : null}</td><td className={`${td} text-right tabular-nums`}>{money(deduction.amount)}</td></tr>)}</tbody></table>
+                <Table><TableBody>{detail.breakdown?.deductions?.map((deduction) => <TableRow key={deduction.code}><TableCell >{deduction.name}{deduction.statutory ? <span className="ml-1 text-[10px] text-emerald-600">statutory</span> : null}</TableCell><TableCell className="text-right tabular-nums">{money(deduction.amount)}</TableCell></TableRow>)}</TableBody></Table>
               </div>
             </div>
             <div className="rounded-lg bg-slate-50 p-4 text-xs text-slate-600">

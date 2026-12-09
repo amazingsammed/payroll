@@ -5,10 +5,11 @@ import { ErrorBanner, Loading, PageHeader, Panel, StatCard, StatusBadge } from "
 import { apiData } from "@/lib/api";
 import { date, money, number, titleCase } from "@/lib/format";
 import type { PayrollRun } from "@/lib/types";
-import { buttonSecondary, table, td, th } from "@/lib/ui";
+import { buttonSecondary } from "@/lib/ui";
 import { AlertTriangle, ArrowUpRight, Banknote, CalendarCheck2, Clock3, ShieldCheck, Users, Wallet } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 
 type DashboardData = {
   headcount: number;
@@ -181,30 +182,30 @@ export default function DashboardPage() {
 
         <Panel title="Recent payroll runs" subtitle="Workflow status and ledger linkage" actions={<Link href="/payroll" className="text-xs font-semibold text-emerald-700">View all</Link>}>
           <div className="overflow-x-auto">
-            <table className={table}>
-              <thead>
-                <tr>
-                  <th className={th}>Run</th>
-                  <th className={th}>Period</th>
-                  <th className={th}>Status</th>
-                  <th className={`${th} text-right`}>Net pay</th>
-                </tr>
-              </thead>
-              <tbody>
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Run</TableHead>
+                  <TableHead>Period</TableHead>
+                  <TableHead>Status</TableHead>
+                  <TableHead className="text-right">Net pay</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
                 {data.recent_runs.length === 0 ? (
-                  <tr><td className={td} colSpan={4}>No runs recorded.</td></tr>
+                  <TableRow><TableCell colSpan={4}>No runs recorded.</TableCell></TableRow>
                 ) : (
                   data.recent_runs.slice(0, 6).map((recent) => (
-                    <tr key={recent.id} className="hover:bg-slate-50">
-                      <td className={td}><Link className="font-medium text-slate-900 hover:text-emerald-700" href={`/payroll/${recent.id}`}>{recent.run_number}</Link></td>
-                      <td className={td}>{recent.period?.code}</td>
-                      <td className={td}><StatusBadge status={recent.status} /></td>
-                      <td className={`${td} text-right tabular-nums`}>{money(recent.totals.net_pay)}</td>
-                    </tr>
+                    <TableRow key={recent.id} className="hover:bg-slate-50">
+                      <TableCell><Link className="font-medium text-slate-900 hover:text-emerald-700" href={`/payroll/${recent.id}`}>{recent.run_number}</Link></TableCell>
+                      <TableCell>{recent.period?.code}</TableCell>
+                      <TableCell><StatusBadge status={recent.status} /></TableCell>
+                      <TableCell className="text-right tabular-nums">{money(recent.totals.net_pay)}</TableCell>
+                    </TableRow>
                   ))
                 )}
-              </tbody>
-            </table>
+              </TableBody>
+            </Table>
           </div>
         </Panel>
       </div>

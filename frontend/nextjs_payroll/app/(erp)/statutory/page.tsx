@@ -4,9 +4,10 @@ import { useAuth } from "@/components/auth-context";
 import { ErrorBanner, Modal, PageHeader, Panel, StatusBadge } from "@/components/ui";
 import { api, apiData } from "@/lib/api";
 import { date, money, number } from "@/lib/format";
-import { buttonPrimary, buttonSecondary, cn, input, label, table, td, th } from "@/lib/ui";
+import { buttonPrimary, buttonSecondary, cn, input, label } from "@/lib/ui";
 import { Calculator, ShieldCheck } from "lucide-react";
 import { useEffect, useState } from "react";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 
 type Bracket = { id: number; sequence: number; lower_bound: string; upper_bound?: string; rate: string; employee_category: string; description?: string };
 type Pension = { id: number; employee_rate: string; employer_rate: string; tier1_rate: string; tier2_rate: string; insurable_earnings_min: string; insurable_earnings_max?: string };
@@ -120,20 +121,20 @@ export default function StatutoryPage() {
               actions={can("statutory.configure") && selected.status !== "active" ? <button className={buttonPrimary} onClick={activate} disabled={busy}><ShieldCheck size={14} /> Activate</button> : <StatusBadge status={selected.status} />}
             >
               <div className="overflow-x-auto">
-                <table className={table}>
-                  <thead><tr><th className={th}>#</th><th className={`${th} text-right`}>From</th><th className={`${th} text-right`}>To</th><th className={`${th} text-right`}>Rate</th><th className={th}>Category</th></tr></thead>
-                  <tbody>
+                <Table>
+                  <TableHeader><TableRow><TableHead>#</TableHead><TableHead className="text-right">From</TableHead><TableHead className="text-right">To</TableHead><TableHead className="text-right">Rate</TableHead><TableHead>Category</TableHead></TableRow></TableHeader>
+                  <TableBody>
                     {selected.tax_brackets.map((bracket) => (
-                      <tr key={bracket.id}>
-                        <td className={td}>{bracket.sequence}</td>
-                        <td className={`${td} text-right tabular-nums`}>{money(bracket.lower_bound)}</td>
-                        <td className={`${td} text-right tabular-nums`}>{bracket.upper_bound ? money(bracket.upper_bound) : "Above"}</td>
-                        <td className={`${td} text-right font-medium tabular-nums`}>{number(bracket.rate, 2)}%</td>
-                        <td className={td}><span className="text-xs text-slate-500">{bracket.employee_category}</span></td>
-                      </tr>
+                      <TableRow key={bracket.id}>
+                        <TableCell>{bracket.sequence}</TableCell>
+                        <TableCell className="text-right tabular-nums">{money(bracket.lower_bound)}</TableCell>
+                        <TableCell className="text-right tabular-nums">{bracket.upper_bound ? money(bracket.upper_bound) : "Above"}</TableCell>
+                        <TableCell className="text-right font-medium tabular-nums">{number(bracket.rate, 2)}%</TableCell>
+                        <TableCell><span className="text-xs text-slate-500">{bracket.employee_category}</span></TableCell>
+                      </TableRow>
                     ))}
-                  </tbody>
-                </table>
+                  </TableBody>
+                </Table>
               </div>
             </Panel>
 

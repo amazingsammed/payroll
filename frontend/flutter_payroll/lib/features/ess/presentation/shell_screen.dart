@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 import '../../../core/session_store.dart';
+import '../../admin/presentation/admin_screen.dart';
 import '../controllers/ess_controllers.dart';
 import 'approvals_screen.dart';
 import 'dashboard_screen.dart';
@@ -30,6 +31,7 @@ class _PayrollShellState extends State<PayrollShell> {
     }
     final session = SessionStore.instance;
     final approver = session.can('timesheet.approve') || session.can('leave.approve');
+    final admin = session.can('analysis.configure') || session.can('payroll.configure') || session.can('employee.create');
 
     _tabs = [
       const _Tab('Home', Icons.home_outlined, Icons.home_rounded),
@@ -37,6 +39,7 @@ class _PayrollShellState extends State<PayrollShell> {
       const _Tab('Leave', Icons.beach_access_outlined, Icons.beach_access_rounded),
       const _Tab('Time', Icons.schedule_outlined, Icons.schedule_rounded),
       if (approver) const _Tab('Approvals', Icons.task_alt_outlined, Icons.task_alt_rounded),
+      if (admin) const _Tab('Admin', Icons.admin_panel_settings_outlined, Icons.admin_panel_settings),
       const _Tab('Profile', Icons.person_outline, Icons.person_rounded),
     ];
   }
@@ -49,6 +52,7 @@ class _PayrollShellState extends State<PayrollShell> {
       const LeaveScreen(),
       const TimesheetScreen(),
       if (_tabs.any((tab) => tab.label == 'Approvals')) const ApprovalsScreen(),
+      if (_tabs.any((tab) => tab.label == 'Admin')) const AdminScreen(),
       const ProfileScreen(),
     ];
 

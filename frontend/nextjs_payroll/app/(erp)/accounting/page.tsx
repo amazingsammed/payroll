@@ -5,9 +5,10 @@ import { ErrorBanner, Loading, Modal, PageHeader, Pagination, Panel, StatCard, S
 import { api, apiData } from "@/lib/api";
 import { date, money } from "@/lib/format";
 import type { Journal, Paginated } from "@/lib/types";
-import { buttonDanger, buttonPrimary, buttonSecondary, cn, table, td, th } from "@/lib/ui";
+import { buttonDanger, buttonPrimary, buttonSecondary, cn } from "@/lib/ui";
 import { BookOpen, CheckCircle2, Landmark, Scale } from "lucide-react";
 import { useEffect, useState } from "react";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 
 type TrialRow = { account_id: number; code: string; name: string; type: string; debit: string; credit: string; balance: string; balance_side: string };
 type Account = { id: number; code: string; name: string; type: string; is_group: boolean; is_active: boolean };
@@ -93,22 +94,22 @@ export default function AccountingPage() {
       {tab === "journals" ? (
         <Panel title="Journal register" subtitle="Payroll, manual and reversal journals">
           <div className="overflow-x-auto">
-            <table className={table}>
-              <thead><tr><th className={th}>Journal</th><th className={th}>Date</th><th className={th}>Type</th><th className={th}>Description</th><th className={`${th} text-right`}>Debit</th><th className={`${th} text-right`}>Credit</th><th className={th}>Status</th></tr></thead>
-              <tbody>
-                {journals.length === 0 ? <tr><td className={td} colSpan={7}>No journals yet.</td></tr> : journals.map((journal) => (
-                  <tr key={journal.id} className="cursor-pointer hover:bg-slate-50" onClick={() => openJournal(journal.id)}>
-                    <td className={td}><div className="flex items-center gap-2 font-medium text-slate-800"><BookOpen size={14} className="text-slate-400" />{journal.journal_number}</div></td>
-                    <td className={td}>{date(journal.journal_date)}</td>
-                    <td className={td}>{journal.type}</td>
-                    <td className={td}><span className="block max-w-md truncate">{journal.description}</span></td>
-                    <td className={`${td} text-right tabular-nums`}>{money(journal.total_debit)}</td>
-                    <td className={`${td} text-right tabular-nums`}>{money(journal.total_credit)}</td>
-                    <td className={td}><StatusBadge status={journal.status} /></td>
-                  </tr>
+            <Table>
+              <TableHeader><TableRow><TableHead>Journal</TableHead><TableHead>Date</TableHead><TableHead>Type</TableHead><TableHead>Description</TableHead><TableHead className="text-right">Debit</TableHead><TableHead className="text-right">Credit</TableHead><TableHead>Status</TableHead></TableRow></TableHeader>
+              <TableBody>
+                {journals.length === 0 ? <TableRow><TableCell colSpan={7}>No journals yet.</TableCell></TableRow> : journals.map((journal) => (
+                  <TableRow key={journal.id} className="cursor-pointer hover:bg-slate-50" onClick={() => openJournal(journal.id)}>
+                    <TableCell><div className="flex items-center gap-2 font-medium text-slate-800"><BookOpen size={14} className="text-slate-400" />{journal.journal_number}</div></TableCell>
+                    <TableCell>{date(journal.journal_date)}</TableCell>
+                    <TableCell>{journal.type}</TableCell>
+                    <TableCell><span className="block max-w-md truncate">{journal.description}</span></TableCell>
+                    <TableCell className="text-right tabular-nums">{money(journal.total_debit)}</TableCell>
+                    <TableCell className="text-right tabular-nums">{money(journal.total_credit)}</TableCell>
+                    <TableCell><StatusBadge status={journal.status} /></TableCell>
+                  </TableRow>
                 ))}
-              </tbody>
-            </table>
+              </TableBody>
+            </Table>
           </div>
           <Pagination page={page} lastPage={pagination.lastPage} total={pagination.total} onChange={setPage} />
         </Panel>
@@ -119,19 +120,19 @@ export default function AccountingPage() {
           {!trial ? <div className="p-5"><Loading label="Calculating trial balance" /></div> : (
             <>
               <div className="overflow-x-auto">
-                <table className={table}>
-                  <thead><tr><th className={th}>Code</th><th className={th}>Account</th><th className={th}>Type</th><th className={`${th} text-right`}>Debit</th><th className={`${th} text-right`}>Credit</th><th className={`${th} text-right`}>Balance</th></tr></thead>
-                  <tbody>
-                    {trial.rows.length === 0 ? <tr><td className={td} colSpan={6}>No posted journals.</td></tr> : trial.rows.map((row) => (
-                      <tr key={row.account_id} className="hover:bg-slate-50">
-                        <td className={td}>{row.code}</td><td className={td}>{row.name}</td><td className={td}>{row.type}</td>
-                        <td className={`${td} text-right tabular-nums`}>{money(row.debit)}</td>
-                        <td className={`${td} text-right tabular-nums`}>{money(row.credit)}</td>
-                        <td className={`${td} text-right font-medium tabular-nums`}>{money(row.balance)} <span className="text-[10px] text-slate-400">{row.balance_side}</span></td>
-                      </tr>
+                <Table>
+                  <TableHeader><TableRow><TableHead>Code</TableHead><TableHead>Account</TableHead><TableHead>Type</TableHead><TableHead className="text-right">Debit</TableHead><TableHead className="text-right">Credit</TableHead><TableHead className="text-right">Balance</TableHead></TableRow></TableHeader>
+                  <TableBody>
+                    {trial.rows.length === 0 ? <TableRow><TableCell colSpan={6}>No posted journals.</TableCell></TableRow> : trial.rows.map((row) => (
+                      <TableRow key={row.account_id} className="hover:bg-slate-50">
+                        <TableCell>{row.code}</TableCell><TableCell>{row.name}</TableCell><TableCell>{row.type}</TableCell>
+                        <TableCell className="text-right tabular-nums">{money(row.debit)}</TableCell>
+                        <TableCell className="text-right tabular-nums">{money(row.credit)}</TableCell>
+                        <TableCell className="text-right font-medium tabular-nums">{money(row.balance)} <span className="text-[10px] text-slate-400">{row.balance_side}</span></TableCell>
+                      </TableRow>
                     ))}
-                  </tbody>
-                </table>
+                  </TableBody>
+                </Table>
               </div>
               <div className="flex justify-end gap-6 border-t border-slate-200 px-5 py-3 text-sm font-semibold">
                 <span>Debit {money(trial.total_debit)}</span><span>Credit {money(trial.total_credit)}</span>
@@ -144,20 +145,20 @@ export default function AccountingPage() {
       {tab === "accounts" ? (
         <Panel title="Chart of accounts" subtitle="Posting accounts used by payroll mapping rules">
           <div className="overflow-x-auto">
-            <table className={table}>
-              <thead><tr><th className={th}>Code</th><th className={th}>Name</th><th className={th}>Type</th><th className={th}>Posting</th><th className={th}>Active</th></tr></thead>
-              <tbody>
+            <Table>
+              <TableHeader><TableRow><TableHead>Code</TableHead><TableHead>Name</TableHead><TableHead>Type</TableHead><TableHead>Posting</TableHead><TableHead>Active</TableHead></TableRow></TableHeader>
+              <TableBody>
                 {accounts.map((account) => (
-                  <tr key={account.id} className={account.is_group ? "bg-slate-50/70" : "hover:bg-slate-50"}>
-                    <td className={`${td} font-mono text-xs`}>{account.code}</td>
-                    <td className={td}>{account.name}</td>
-                    <td className={td}><span className="text-xs uppercase tracking-wide text-slate-500">{account.type}</span></td>
-                    <td className={td}>{account.is_group ? "Group" : "Postable"}</td>
-                    <td className={td}>{account.is_active ? "Yes" : "No"}</td>
-                  </tr>
+                  <TableRow key={account.id} className={account.is_group ? "bg-slate-50/70" : "hover:bg-slate-50"}>
+                    <TableCell className="font-mono text-xs">{account.code}</TableCell>
+                    <TableCell>{account.name}</TableCell>
+                    <TableCell><span className="text-xs uppercase tracking-wide text-slate-500">{account.type}</span></TableCell>
+                    <TableCell>{account.is_group ? "Group" : "Postable"}</TableCell>
+                    <TableCell>{account.is_active ? "Yes" : "No"}</TableCell>
+                  </TableRow>
                 ))}
-              </tbody>
-            </table>
+              </TableBody>
+            </Table>
           </div>
         </Panel>
       ) : null}
@@ -179,21 +180,21 @@ export default function AccountingPage() {
               {selected.balanced ? <span className="font-semibold text-emerald-700">Balanced</span> : <span className="font-semibold text-rose-700">Unbalanced</span>}
             </div>
             <div className="overflow-x-auto">
-              <table className={table}>
-                <thead><tr><th className={th}>#</th><th className={th}>Account</th><th className={th}>Description</th><th className={th}>Analysis</th><th className={`${th} text-right`}>Debit</th><th className={`${th} text-right`}>Credit</th></tr></thead>
-                <tbody>
+              <Table>
+                <TableHeader><TableRow><TableHead>#</TableHead><TableHead>Account</TableHead><TableHead>Description</TableHead><TableHead>Analysis</TableHead><TableHead className="text-right">Debit</TableHead><TableHead className="text-right">Credit</TableHead></TableRow></TableHeader>
+                <TableBody>
                   {selected.lines?.map((line) => (
-                    <tr key={line.id}>
-                      <td className={td}>{line.line_number}</td>
-                      <td className={td}><div className="font-medium">{line.account.code} · {line.account.name}</div></td>
-                      <td className={td}><div className="max-w-xs text-xs">{line.description}</div>{line.allocation_percentage < 100 ? <span className="text-[10px] font-semibold text-indigo-600">{line.allocation_percentage}% split</span> : null}</td>
-                      <td className={td}><div className="flex max-w-xs flex-wrap gap-1">{line.analysis?.slice(0, 4).map((assignment, index) => <span key={index} title={assignment.dimension} className="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] text-slate-600">{assignment.slot}:{assignment.code}</span>)}</div></td>
-                      <td className={`${td} text-right tabular-nums`}>{Number(line.debit) ? money(line.debit) : "—"}</td>
-                      <td className={`${td} text-right tabular-nums`}>{Number(line.credit) ? money(line.credit) : "—"}</td>
-                    </tr>
+                    <TableRow key={line.id}>
+                      <TableCell>{line.line_number}</TableCell>
+                      <TableCell><div className="font-medium">{line.account.code} · {line.account.name}</div></TableCell>
+                      <TableCell><div className="max-w-xs text-xs">{line.description}</div>{line.allocation_percentage < 100 ? <span className="text-[10px] font-semibold text-indigo-600">{line.allocation_percentage}% split</span> : null}</TableCell>
+                      <TableCell><div className="flex max-w-xs flex-wrap gap-1">{line.analysis?.slice(0, 4).map((assignment, index) => <span key={index} title={assignment.dimension} className="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] text-slate-600">{assignment.slot}:{assignment.code}</span>)}</div></TableCell>
+                      <TableCell className="text-right tabular-nums">{Number(line.debit) ? money(line.debit) : "—"}</TableCell>
+                      <TableCell className="text-right tabular-nums">{Number(line.credit) ? money(line.credit) : "—"}</TableCell>
+                    </TableRow>
                   ))}
-                </tbody>
-              </table>
+                </TableBody>
+              </Table>
             </div>
           </div>
         ) : null}

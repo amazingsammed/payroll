@@ -4,9 +4,10 @@ import { PageHeader, Pagination, Panel, StatusBadge } from "@/components/ui";
 import { api, downloadUrl } from "@/lib/api";
 import { date, money } from "@/lib/format";
 import type { Paginated } from "@/lib/types";
-import { buttonSecondary, table, td, th } from "@/lib/ui";
+import { buttonSecondary } from "@/lib/ui";
 import { Download, FileText } from "lucide-react";
 import { useEffect, useState } from "react";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 
 type Payslip = {
   id: number;
@@ -52,25 +53,25 @@ export default function PayslipsPage() {
         }
       >
         <div className="overflow-x-auto">
-          <table className={table}>
-            <thead><tr><th className={th}>Payslip</th><th className={th}>Employee</th><th className={th}>Period</th><th className={`${th} text-right`}>Gross</th><th className={`${th} text-right`}>Deductions</th><th className={`${th} text-right`}>Net</th><th className={th}>Published</th><th className={th} /></tr></thead>
-            <tbody>
-              {loading ? <tr><td className={td} colSpan={8}>Loading payslips…</td></tr> : rows.length === 0 ? <tr><td className={td} colSpan={8}>No published payslips yet. Approve or publish a payroll run first.</td></tr> : rows.map((payslip) => (
-                <tr key={payslip.id} className="hover:bg-slate-50">
-                  <td className={td}><div className="flex items-center gap-2 font-medium text-slate-800"><FileText size={14} className="text-slate-400" />{payslip.payslip_number}</div></td>
-                  <td className={td}>{payslip.employee?.full_name}<div className="text-xs text-slate-500">{payslip.employee?.employee_number}</div></td>
-                  <td className={td}>{payslip.period_code}</td>
-                  <td className={`${td} text-right tabular-nums`}>{money(payslip.gross_pay)}</td>
-                  <td className={`${td} text-right tabular-nums`}>{money(payslip.total_deductions)}</td>
-                  <td className={`${td} text-right font-semibold tabular-nums`}>{money(payslip.net_pay)}</td>
-                  <td className={td}>{payslip.published_at ? date(payslip.published_at) : <StatusBadge status="pending" />}</td>
-                  <td className={`${td} text-right`}>
+          <Table>
+            <TableHeader><TableRow><TableHead>Payslip</TableHead><TableHead>Employee</TableHead><TableHead>Period</TableHead><TableHead className="text-right">Gross</TableHead><TableHead className="text-right">Deductions</TableHead><TableHead className="text-right">Net</TableHead><TableHead>Published</TableHead><TableHead /></TableRow></TableHeader>
+            <TableBody>
+              {loading ? <TableRow><TableCell colSpan={8}>Loading payslips…</TableCell></TableRow> : rows.length === 0 ? <TableRow><TableCell colSpan={8}>No published payslips yet. Approve or publish a payroll run first.</TableCell></TableRow> : rows.map((payslip) => (
+                <TableRow key={payslip.id} className="hover:bg-slate-50">
+                  <TableCell><div className="flex items-center gap-2 font-medium text-slate-800"><FileText size={14} className="text-slate-400" />{payslip.payslip_number}</div></TableCell>
+                  <TableCell>{payslip.employee?.full_name}<div className="text-xs text-slate-500">{payslip.employee?.employee_number}</div></TableCell>
+                  <TableCell>{payslip.period_code}</TableCell>
+                  <TableCell className="text-right tabular-nums">{money(payslip.gross_pay)}</TableCell>
+                  <TableCell className="text-right tabular-nums">{money(payslip.total_deductions)}</TableCell>
+                  <TableCell className="text-right font-semibold tabular-nums">{money(payslip.net_pay)}</TableCell>
+                  <TableCell>{payslip.published_at ? date(payslip.published_at) : <StatusBadge status="pending" />}</TableCell>
+                  <TableCell className="text-right">
                     <a href={downloadUrl(`/payslips/${payslip.id}/pdf`)} target="_blank" rel="noreferrer" className={buttonSecondary}><Download size={14} /> PDF</a>
-                  </td>
-                </tr>
+                  </TableCell>
+                </TableRow>
               ))}
-            </tbody>
-          </table>
+            </TableBody>
+          </Table>
         </div>
         <Pagination page={page} lastPage={pagination.lastPage} total={pagination.total} onChange={setPage} />
       </Panel>

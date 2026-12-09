@@ -22,7 +22,7 @@ class EssController extends ApiController
             return $this->fail('This account is not linked to an employee record.', 404);
         }
 
-        $employee->load(['department', 'branch', 'jobGrade', 'salaryStep', 'position', 'payrollGroup']);
+        $employee->load(['department', 'branch', 'salaryGrade', 'jobGrade', 'salaryStep', 'position', 'payrollGroup']);
 
         $latestPayslip = Payslip::query()->where('employee_id', $employee->id)->whereNotNull('published_at')->orderByDesc('id')->first();
 
@@ -34,8 +34,8 @@ class EssController extends ApiController
                 'job_title' => $employee->job_title,
                 'department' => $employee->department?->name,
                 'branch' => $employee->branch?->name,
-                'grade' => $employee->jobGrade?->name,
-                'step' => $employee->salaryStep?->step_number,
+                'grade' => $employee->salaryGrade?->name ?? $employee->jobGrade?->name,
+                'step' => $employee->salary_step ?? $employee->salaryStep?->step_number,
                 'employment_status' => $employee->employment_status,
             ],
             'latest_payslip' => $latestPayslip ? [

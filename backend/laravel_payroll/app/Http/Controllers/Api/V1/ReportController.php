@@ -5,7 +5,6 @@ namespace App\Http\Controllers\Api\V1;
 use App\Models\AnalysisDimension;
 use App\Models\Employee;
 use App\Models\JournalLine;
-use App\Models\LeaveApplication;
 use App\Models\PayrollBudget;
 use App\Models\PayrollRun;
 use App\Models\PayrollRunEmployee;
@@ -25,10 +24,12 @@ class ReportController extends ApiController
             ->leftJoin('departments', 'departments.id', '=', 'employees.department_id')
             ->leftJoin('branches', 'branches.id', '=', 'employees.branch_id')
             ->leftJoin('job_grades', 'job_grades.id', '=', 'employees.job_grade_id')
+            ->leftJoin('salary_grades', 'salary_grades.id', '=', 'employees.salary_grade_id')
             ->where('payroll_run_employees.payroll_run_id', $run->id)
             ->select([
                 'employees.employee_number', 'employees.first_name', 'employees.last_name',
-                'departments.name as department', 'branches.name as branch', 'job_grades.name as grade',
+                'departments.name as department', 'branches.name as branch',
+                DB::raw('COALESCE(salary_grades.name, job_grades.name) as grade'),
                 'payroll_run_employees.basic_salary', 'payroll_run_employees.gross_earnings',
                 'payroll_run_employees.taxable_earnings', 'payroll_run_employees.employee_pension',
                 'payroll_run_employees.employer_pension', 'payroll_run_employees.paye',
