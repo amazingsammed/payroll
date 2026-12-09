@@ -9,7 +9,7 @@ class AuthController extends GetxController {
 
   final loading = false.obs;
   final error = RxnString();
-  final email = 'ama.mensah@acme.test'.obs;
+  final email = 'ama.mensah@samtech.com'.obs;
   final password = 'Password@123'.obs;
 
   SessionStore get session => SessionStore.instance;

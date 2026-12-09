@@ -1,0 +1,42 @@
+[
+  {
+    "name": "System Administrator",
+    "email": "admin@samtech.com",
+    "role": "super_admin",
+    "phone": "+233200000000",
+    "password": "Password@123",
+    "is_active": true
+  },
+  {
+    "name": "Payroll Administrator",
+    "email": "payroll@samtech.com",
+    "role": "payroll_admin",
+    "phone": "+233200000000",
+    "password": "Password@123",
+    "is_active": true
+  },
+  {
+    "name": "HR Manager",
+    "email": "hr@samtech.com",
+    "role": "hr_manager",
+    "phone": "+233200000000",
+    "password": "Password@123",
+    "is_active": true
+  },
+  {
+    "name": "Finance Manager",
+    "email": "finance@samtech.com",
+    "role": "finance_manager",
+    "phone": "+233200000000",
+    "password": "Password@123",
+    "is_active": true
+  },
+  {
+    "name": "Ama Mensah",
+    "email": "ama.mensah@samtech.com",
+    "role": "employee",
+    "phone": "+233200000000",
+    "password": "Password@123",
+    "is_active": true
+  }
+]

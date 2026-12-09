@@ -8,6 +8,8 @@ use App\Models\BusinessUnit;
 use App\Models\CostCentre;
 use App\Models\Currency;
 use App\Models\Department;
+use App\Models\Employee;
+use App\Models\JobGrade;
 use App\Models\LegalEntity;
 use App\Models\Location;
 use App\Models\Organization;
@@ -67,6 +69,7 @@ class OrganizationController extends ApiController
             'legal_entities' => LegalEntity::query()->orderBy('name')->get(),
             'branches' => Branch::query()->orderBy('name')->get(),
             'departments' => Department::query()->with('parent')->orderBy('name')->get(),
+            'job_grades' => JobGrade::query()->orderBy('name')->get(),
             'cost_centres' => CostCentre::query()->orderBy('name')->get(),
             'projects' => Project::query()->orderBy('name')->get(),
             'business_units' => BusinessUnit::query()->orderBy('name')->get(),
@@ -113,10 +116,10 @@ class OrganizationController extends ApiController
         $model = $this->model($type);
         $record = $model::query()->findOrFail($id);
 
-        if ($type === 'departments' && \App\Models\Employee::query()->where('department_id', $id)->exists()) {
+        if ($type === 'departments' && Employee::query()->where('department_id', $id)->exists()) {
             return $this->fail('Cannot delete a department that has employees assigned.', 422);
         }
-        if ($type === 'branches' && \App\Models\Employee::query()->where('branch_id', $id)->exists()) {
+        if ($type === 'branches' && Employee::query()->where('branch_id', $id)->exists()) {
             return $this->fail('Cannot delete a branch that has employees assigned.', 422);
         }
         if ($type === 'payroll-periods' && $record->runs()->exists()) {

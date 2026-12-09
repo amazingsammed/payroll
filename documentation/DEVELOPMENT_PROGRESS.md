@@ -178,13 +178,13 @@ flutter build web --release
 
 | Role | Email | Password |
 |---|---|---|
-| Super administrator | admin@acme.test | Password@123 |
-| Payroll administrator | payroll@acme.test | Password@123 |
-| HR manager | hr@acme.test | Password@123 |
-| Finance manager | finance@acme.test | Password@123 |
-| Employee | ama.mensah@acme.test | Password@123 |
+| Super administrator | admin@samtech.com | Password@123 |
+| Payroll administrator | payroll@samtech.com | Password@123 |
+| HR manager | hr@samtech.com | Password@123 |
+| Finance manager | finance@samtech.com | Password@123 |
+| Employee | ama.mensah@samtech.com | Password@123 |
 
-The demo organization is “Acme Ghana Ltd” with 10 employees, a December 2026 payroll run, modern statutory
+The demo organization is “Sammed Tech” with 10 employees, a December 2026 payroll run, modern statutory
 schedule, chart of accounts, ten analytic dimensions, loans, leave and timesheets.
 
 ## Module acceptance matrix

@@ -55,11 +55,11 @@ Override with `--dart-define=API_BASE_URL=http://host:8000/api/v1`.
 
 | Role | Email | Password |
 |---|---|---|
-| Administrator | admin@acme.test | Password@123 |
-| Payroll administrator | payroll@acme.test | Password@123 |
-| HR manager | hr@acme.test | Password@123 |
-| Finance manager | finance@acme.test | Password@123 |
-| Employee | ama.mensah@acme.test | Password@123 |
+| Administrator | admin@samtech.com | Password@123 |
+| Payroll administrator | payroll@samtech.com | Password@123 |
+| HR manager | hr@samtech.com | Password@123 |
+| Finance manager | finance@samtech.com | Password@123 |
+| Employee | ama.mensah@samtech.com | Password@123 |
 
 ## What is implemented
 

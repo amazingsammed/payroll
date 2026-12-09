@@ -4,9 +4,9 @@ import '../models/employee.dart';
 List<Employee> buildEmployees() => [
       Employee(
         id: 'EMP001',
-        firstName: 'Alice',
-        lastName: 'Johnson',
-        gradeCode: 'G2',
+        firstName: 'Kofi',
+        lastName: 'Manu',
+        gradeCode: 'G1',
         step: 3,
       ),
       Employee(

@@ -1,17 +1,27 @@
 <?php
 
+use App\Models\Employee;
+use App\Models\Journal;
+use App\Models\LeaveApplication;
+use App\Models\LeaveType;
 use App\Models\Organization;
+use App\Models\PayrollRun;
+use App\Models\Payslip;
+use App\Models\Timesheet;
 use App\Models\User;
+use Database\Seeders\PayrollDemoSeeder;
+use Database\Seeders\StatutorySeeder;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Hash;
 
 beforeEach(function () {
-    $this->seed(\Database\Seeders\StatutorySeeder::class);
-    $this->seed(\Database\Seeders\DemoSeeder::class);
+    $this->seed(StatutorySeeder::class);
+    $this->seed(PayrollDemoSeeder::class);
 
     $this->org = Organization::query()->firstOrFail();
 });
 
-function apiLogin($test, string $email = 'admin@acme.test', string $password = 'Password@123'): array
+function apiLogin($test, string $email = 'admin@samtech.com', string $password = 'Password@123'): array
 {
     $response = $test->postJson('/api/v1/auth/login', ['email' => $email, 'password' => $password])->assertOk();
     app('auth')->forgetGuards();
@@ -23,7 +33,7 @@ it('authenticates a user and returns roles and permissions', function () {
     [$token, $user] = apiLogin($this);
 
     expect($token)->toBeString()
-        ->and($user['email'])->toBe('admin@acme.test')
+        ->and($user['email'])->toBe('admin@samtech.com')
         ->and($user['permissions'])->toContain('payroll.calculate')
         ->and($user['roles'][0]['slug'])->toBe('super_admin');
 });
@@ -39,7 +49,7 @@ it('lists employees with salary data only for authorised users', function () {
     expect($response->json('data'))->toHaveCount(10)
         ->and($response->json('data.0.current_salary'))->not->toBeNull();
 
-    [$employeeToken] = apiLogin($this, 'ama.mensah@acme.test');
+    [$employeeToken] = apiLogin($this, 'ama.mensah@samtech.com');
 
     $other = $this->withToken($employeeToken)
         ->withHeader('X-Organization-Id', (string) $this->org->id)
@@ -58,7 +68,7 @@ it('calculates, approves, posts and payslips a payroll through the API', functio
     [$token] = apiLogin($this);
     $headers = ['Authorization' => 'Bearer '.$token, 'X-Organization-Id' => (string) $this->org->id];
 
-    $runId = \App\Models\PayrollRun::query()->value('id');
+    $runId = PayrollRun::query()->value('id');
 
     $this->withHeaders($headers)->postJson("/api/v1/payroll-runs/{$runId}/calculate")
         ->assertOk()
@@ -74,12 +84,26 @@ it('calculates, approves, posts and payslips a payroll through the API', functio
         ->assertOk()
         ->assertJsonPath('data.status', 'posted');
 
-    $journal = \App\Models\Journal::query()->where('source_id', $runId)->firstOrFail();
+    $journal = Journal::query()->where('source_id', $runId)->firstOrFail();
     expect($journal->status)->toBe('posted')
         ->and($journal->total_debit)->toBe($journal->total_credit);
 
-    $payslip = \App\Models\Payslip::query()->firstOrFail();
+    $payslip = Payslip::query()->firstOrFail();
     $this->withHeaders($headers)->get("/api/v1/payslips/{$payslip->id}/pdf")->assertOk();
+});
+
+it('returns organization meta including job grades for employee forms', function () {
+    [$token] = apiLogin($this);
+
+    $response = $this->withToken($token)
+        ->withHeader('X-Organization-Id', (string) $this->org->id)
+        ->getJson('/api/v1/organization/meta')
+        ->assertOk();
+
+    $jobGrades = $response->json('data.job_grades');
+
+    expect($jobGrades)->toBeArray()->not->toBeEmpty()
+        ->and($jobGrades[0])->toHaveKeys(['id', 'name']);
 });
 
 it('enforces organization isolation for multi-company access', function () {
@@ -111,7 +135,7 @@ it('enforces organization isolation for multi-company access', function () {
 });
 
 it('submits and approves a timesheet and leave application', function () {
-    [$token] = apiLogin($this, 'ama.mensah@acme.test');
+    [$token] = apiLogin($this, 'ama.mensah@samtech.com');
     $headers = ['Authorization' => 'Bearer '.$token, 'X-Organization-Id' => (string) $this->org->id];
 
     $this->withHeaders($headers)->postJson('/api/v1/timesheets', [
@@ -123,7 +147,7 @@ it('submits and approves a timesheet and leave application', function () {
         ],
     ])->assertCreated();
 
-    $timesheetId = \App\Models\Timesheet::query()->value('id');
+    $timesheetId = Timesheet::query()->value('id');
     $this->withHeaders($headers)->postJson("/api/v1/timesheets/{$timesheetId}/submit")->assertOk();
 
     [$adminToken] = apiLogin($this);
@@ -131,7 +155,7 @@ it('submits and approves a timesheet and leave application', function () {
         ->postJson("/api/v1/timesheets/{$timesheetId}/approve")
         ->assertOk();
 
-    $leaveTypeId = \App\Models\LeaveType::query()->where('code', 'ANNUAL')->value('id');
+    $leaveTypeId = LeaveType::query()->where('code', 'ANNUAL')->value('id');
 
     app('auth')->forgetGuards();
     $this->withHeaders($headers)->postJson('/api/v1/leave/applications', [
@@ -141,13 +165,13 @@ it('submits and approves a timesheet and leave application', function () {
         'reason' => 'Family event',
     ])->assertCreated();
 
-    $leaveId = \App\Models\LeaveApplication::query()->value('id');
+    $leaveId = LeaveApplication::query()->value('id');
     app('auth')->forgetGuards();
     $this->withHeaders(['Authorization' => 'Bearer '.$adminToken, 'X-Organization-Id' => (string) $this->org->id])
         ->postJson("/api/v1/leave/applications/{$leaveId}/approve")
         ->assertOk();
 
-    expect(\App\Models\LeaveApplication::query()->find($leaveId)->status)->toBe('approved');
+    expect(LeaveApplication::query()->find($leaveId)->status)->toBe('approved');
 });
 
 it('imports employees through the validation and commit workflow', function () {
@@ -160,7 +184,7 @@ it('imports employees through the validation and commit workflow', function () {
         'IMP002,Ama,Import,2026-01-05,OPS,ACC,4200,2026-01-05',
     ]);
 
-    $file = \Illuminate\Http\UploadedFile::fake()->createWithContent('employees.csv', $csv);
+    $file = UploadedFile::fake()->createWithContent('employees.csv', $csv);
 
     $response = $this->withHeaders($headers)
         ->post('/api/v1/imports', [
@@ -177,5 +201,5 @@ it('imports employees through the validation and commit workflow', function () {
         ->assertOk()
         ->assertJsonPath('data.imported', 2);
 
-    expect(\App\Models\Employee::query()->where('employee_number', 'IMP001')->exists())->toBeTrue();
+    expect(Employee::query()->where('employee_number', 'IMP001')->exists())->toBeTrue();
 });

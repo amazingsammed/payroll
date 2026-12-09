@@ -8,7 +8,7 @@ import { input, label } from "@/lib/ui";
 
 export default function LoginPage() {
   const router = useRouter();
-  const [email, setEmail] = useState("admin@acme.test");
+  const [email, setEmail] = useState("admin@samtech.com");
   const [password, setPassword] = useState("Password@123");
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
@@ -134,9 +134,9 @@ export default function LoginPage() {
           <div className="mt-8 rounded-xl border border-slate-200 bg-white p-4">
             <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Demonstration accounts</p>
             <div className="mt-3 space-y-2 text-xs text-slate-600">
-              <p><span className="font-semibold text-slate-800">Administrator</span> · admin@acme.test / Password@123</p>
-              <p><span className="font-semibold text-slate-800">Payroll officer</span> · payroll@acme.test / Password@123</p>
-              <p><span className="font-semibold text-slate-800">Employee</span> · ama.mensah@acme.test / Password@123</p>
+              <p><span className="font-semibold text-slate-800">Administrator</span> · admin@samtech.com / Password@123</p>
+              <p><span className="font-semibold text-slate-800">Payroll officer</span> · payroll@samtech.com / Password@123</p>
+              <p><span className="font-semibold text-slate-800">Employee</span> · ama.mensah@samtech.com / Password@123</p>
             </div>
           </div>
         </div>

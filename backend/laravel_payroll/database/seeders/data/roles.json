@@ -1,0 +1,129 @@
+[
+  {
+    "slug": "super_admin",
+    "name": "Super Admin",
+    "description": "System role: super_admin",
+    "is_system": true,
+    "permissions": "*"
+  },
+  {
+    "slug": "payroll_admin",
+    "name": "Payroll Admin",
+    "description": "System role: payroll_admin",
+    "is_system": true,
+    "permissions": [
+      "employee.view",
+      "employee.salary.view",
+      "payroll.view",
+      "payroll.configure",
+      "payroll.calculate",
+      "payroll.review",
+      "payroll.approve",
+      "payroll.post",
+      "payroll.export",
+      "payslip.publish",
+      "statutory.configure",
+      "accounting.journal.post",
+      "accounting.report.view",
+      "analysis.configure",
+      "report.view",
+      "export.manage",
+      "import.manage",
+      "payment.manage",
+      "loan.manage"
+    ]
+  },
+  {
+    "slug": "hr_manager",
+    "name": "Hr Manager",
+    "description": "System role: hr_manager",
+    "is_system": true,
+    "permissions": [
+      "employee.create",
+      "employee.view",
+      "employee.update",
+      "employee.salary.view",
+      "employee.salary.update",
+      "employee.bank.view",
+      "contract.manage",
+      "leave.apply",
+      "leave.approve",
+      "timesheet.approve",
+      "attendance.manage",
+      "overtime.approve",
+      "report.view"
+    ]
+  },
+  {
+    "slug": "hr_officer",
+    "name": "Hr Officer",
+    "description": "System role: hr_officer",
+    "is_system": true,
+    "permissions": [
+      "employee.create",
+      "employee.view",
+      "employee.update",
+      "employee.bank.view",
+      "contract.manage",
+      "leave.apply",
+      "timesheet.approve",
+      "attendance.manage"
+    ]
+  },
+  {
+    "slug": "finance_manager",
+    "name": "Finance Manager",
+    "description": "System role: finance_manager",
+    "is_system": true,
+    "permissions": [
+      "employee.view",
+      "payroll.view",
+      "payroll.review",
+      "payroll.approve",
+      "payroll.post",
+      "payroll.export",
+      "accounting.journal.post",
+      "accounting.journal.reverse",
+      "accounting.report.view",
+      "budget.manage",
+      "report.view",
+      "export.manage"
+    ]
+  },
+  {
+    "slug": "supervisor",
+    "name": "Supervisor",
+    "description": "System role: supervisor",
+    "is_system": true,
+    "permissions": [
+      "employee.view",
+      "timesheet.approve",
+      "leave.approve",
+      "overtime.approve",
+      "report.view"
+    ]
+  },
+  {
+    "slug": "employee",
+    "name": "Employee",
+    "description": "System role: employee",
+    "is_system": true,
+    "permissions": [
+      "payslip.view",
+      "timesheet.submit",
+      "leave.apply"
+    ]
+  },
+  {
+    "slug": "auditor",
+    "name": "Auditor",
+    "description": "System role: auditor",
+    "is_system": true,
+    "permissions": [
+      "payroll.view",
+      "report.view",
+      "audit.view",
+      "accounting.report.view"
+    ]
+  }
+]

@@ -24,12 +24,12 @@ use App\Services\Payroll\PayrollCalculationService;
 use App\Services\Payroll\PayrollLifecycleService;
 use App\Support\Money;
 use App\Support\TenantContext;
-use Database\Seeders\DemoSeeder;
+use Database\Seeders\PayrollDemoSeeder;
 use Database\Seeders\StatutorySeeder;
 
 beforeEach(function () {
     $this->seed(StatutorySeeder::class);
-    $this->seed(DemoSeeder::class);
+    $this->seed(PayrollDemoSeeder::class);
 
     $this->org = Organization::query()->firstOrFail();
     app(TenantContext::class)->set($this->org->id);

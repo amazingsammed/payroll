@@ -131,8 +131,8 @@ class _LoginScreenState extends State<LoginScreen> {
                       children: [
                         Text('DEMO ACCOUNTS', style: TextStyle(fontSize: 10, fontWeight: FontWeight.w700, letterSpacing: 0.8, color: Color(0xFF94A3B8))),
                         SizedBox(height: 8),
-                        Text('Employee · ama.mensah@acme.test', style: TextStyle(fontSize: 12, color: Color(0xFF334155))),
-                        Text('Payroll · payroll@acme.test', style: TextStyle(fontSize: 12, color: Color(0xFF334155))),
+                        Text('Employee · ama.mensah@samtech.com', style: TextStyle(fontSize: 12, color: Color(0xFF334155))),
+                        Text('Payroll · payroll@samtech.com', style: TextStyle(fontSize: 12, color: Color(0xFF334155))),
                         Text('Password · Password@123', style: TextStyle(fontSize: 12, color: Color(0xFF334155))),
                       ],
                     ),

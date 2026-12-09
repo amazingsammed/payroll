@@ -6,9 +6,9 @@ List<SalaryGrade> buildSalaryGrades() => [
         code: 'G1',
         name: 'Junior Officer',
         steps: const [
-          SalaryStep(number: 1, monthlyBasic: 1200),
-          SalaryStep(number: 2, monthlyBasic: 1300),
-          SalaryStep(number: 3, monthlyBasic: 1400),
+          SalaryStep(number: 1, monthlyBasic: 1300),
+          SalaryStep(number: 2, monthlyBasic: 1400),
+          SalaryStep(number: 3, monthlyBasic: 1500),
         ],
       ),
       SalaryGrade(

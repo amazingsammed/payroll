@@ -226,7 +226,7 @@ export default function EmployeesPage() {
             <Field label="Grade">
               <select className={input} value={form.job_grade_id} onChange={(e) => setForm({ ...form, job_grade_id: e.target.value })}>
                 <option value="">Select…</option>
-                {meta?.job_grades.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
+                {meta?.job_grades?.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
               </select>
             </Field>
             <Field label="Payroll group">

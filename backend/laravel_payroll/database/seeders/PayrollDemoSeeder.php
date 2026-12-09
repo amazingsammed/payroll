@@ -25,76 +25,57 @@ use App\Models\Organization;
 use App\Models\PayrollGroup;
 use App\Models\PayrollPeriod;
 use App\Models\PayrollRun;
-use App\Models\Permission;
 use App\Models\Position;
 use App\Models\Project;
-use App\Models\Role;
 use App\Models\SalaryStep;
 use App\Models\Shift;
-use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Database\Seeder;
 
-class DemoSeeder extends Seeder
+/**
+ * Full payroll scenario used by the feature tests.
+ *
+ * Default seeding only provisions the business, permissions, roles and users.
+ * This seeder adds the accounting setup, compensation data and a draft payroll
+ * run that the payroll and API tests assert against.
+ */
+class PayrollDemoSeeder extends Seeder
 {
     public function run(): void
     {
-        $org = Organization::query()->updateOrCreate(
-            ['code' => 'ACME-GH'],
-            [
-                'name' => 'Acme Ghana Ltd',
-                'slug' => 'acme-ghana',
-                'country_code' => 'GH',
-                'base_currency' => 'GHS',
-                'timezone' => 'Africa/Accra',
-                'status' => 'active',
-                'settings' => ['payroll_rounding' => 'half_up', 'payroll_currency' => 'GHS'],
-            ]
-        );
+        $this->call([
+            BusinessSeeder::class,
+            PermissionSeeder::class,
+            RoleSeeder::class,
+        ]);
 
-        $entity = LegalEntity::query()->updateOrCreate(
-            ['organization_id' => $org->id, 'code' => 'ACME'],
-            [
-                'name' => 'Acme Ghana Ltd',
-                'tin' => 'C0001234567',
-                'ssnit_employer_number' => 'SSNIT-EMP-001',
-                'address' => '12 Independence Avenue',
-                'city' => 'Accra',
-                'phone' => '+233302000000',
-                'email' => 'payroll@acme.test',
-                'currency' => 'GHS',
-                'fiscal_year_start_month' => 1,
-                'status' => 'active',
-            ]
-        );
+        $org = Organization::query()->where('code', 'SammedPay')->firstOrFail();
+        $entity = LegalEntity::query()->where('organization_id', $org->id)->where('code', 'ACME')->firstOrFail();
 
-        $accra = Branch::query()->updateOrCreate(
-            ['organization_id' => $org->id, 'code' => 'ACC'],
-            ['legal_entity_id' => $entity->id, 'name' => 'Accra Head Office', 'city' => 'Accra', 'region' => 'Greater Accra', 'is_head_office' => true, 'status' => 'active']
-        );
-        $kumasi = Branch::query()->updateOrCreate(
-            ['organization_id' => $org->id, 'code' => 'KUM'],
-            ['legal_entity_id' => $entity->id, 'name' => 'Kumasi Branch', 'city' => 'Kumasi', 'region' => 'Ashanti', 'status' => 'active']
-        );
-
-        $finance = Department::query()->updateOrCreate(['organization_id' => $org->id, 'code' => 'FIN'], ['branch_id' => $accra->id, 'name' => 'Finance', 'status' => 'active']);
-        $operations = Department::query()->updateOrCreate(['organization_id' => $org->id, 'code' => 'OPS'], ['branch_id' => $accra->id, 'name' => 'Operations', 'status' => 'active']);
-        $hr = Department::query()->updateOrCreate(['organization_id' => $org->id, 'code' => 'HR'], ['branch_id' => $accra->id, 'name' => 'Human Resources', 'status' => 'active']);
-        $sales = Department::query()->updateOrCreate(['organization_id' => $org->id, 'code' => 'SAL'], ['branch_id' => $kumasi->id, 'name' => 'Sales', 'status' => 'active']);
-
-        $ccFinance = CostCentre::query()->updateOrCreate(['organization_id' => $org->id, 'code' => 'CC-FIN'], ['branch_id' => $accra->id, 'department_id' => $finance->id, 'name' => 'Finance Cost Centre']);
-        $ccOps = CostCentre::query()->updateOrCreate(['organization_id' => $org->id, 'code' => 'CC-OPS'], ['branch_id' => $accra->id, 'department_id' => $operations->id, 'name' => 'Operations Cost Centre']);
-        $ccHr = CostCentre::query()->updateOrCreate(['organization_id' => $org->id, 'code' => 'CC-HR'], ['branch_id' => $accra->id, 'department_id' => $hr->id, 'name' => 'HR Cost Centre']);
-        $ccSales = CostCentre::query()->updateOrCreate(['organization_id' => $org->id, 'code' => 'CC-SAL'], ['branch_id' => $kumasi->id, 'department_id' => $sales->id, 'name' => 'Sales Cost Centre']);
-
-        $residential = BusinessUnit::query()->updateOrCreate(['organization_id' => $org->id, 'code' => 'RES'], ['name' => 'Residential Division']);
-        $commercial = BusinessUnit::query()->updateOrCreate(['organization_id' => $org->id, 'code' => 'COM'], ['name' => 'Commercial Division']);
-
-        $projectA = Project::query()->updateOrCreate(['organization_id' => $org->id, 'code' => 'PRJ-001'], ['branch_id' => $accra->id, 'name' => 'Accra Estates Phase 1', 'start_date' => '2026-01-01', 'status' => 'active']);
-        $projectB = Project::query()->updateOrCreate(['organization_id' => $org->id, 'code' => 'PRJ-002'], ['branch_id' => $kumasi->id, 'name' => 'Kumasi Commercial Centre', 'start_date' => '2026-03-01', 'status' => 'active']);
+        $accra = Branch::query()->where('organization_id', $org->id)->where('code', 'ACC')->firstOrFail();
+        $kumasi = Branch::query()->where('organization_id', $org->id)->where('code', 'KUM')->firstOrFail();
+        $finance = Department::query()->where('organization_id', $org->id)->where('code', 'FIN')->firstOrFail();
+        $operations = Department::query()->where('organization_id', $org->id)->where('code', 'OPS')->firstOrFail();
+        $humanResources = Department::query()->where('organization_id', $org->id)->where('code', 'HR')->firstOrFail();
+        $sales = Department::query()->where('organization_id', $org->id)->where('code', 'SAL')->firstOrFail();
+        $ccFinance = CostCentre::query()->where('organization_id', $org->id)->where('code', 'CC-FIN')->firstOrFail();
+        $ccOperations = CostCentre::query()->where('organization_id', $org->id)->where('code', 'CC-OPS')->firstOrFail();
+        $ccHumanResources = CostCentre::query()->where('organization_id', $org->id)->where('code', 'CC-HR')->firstOrFail();
+        $ccSales = CostCentre::query()->where('organization_id', $org->id)->where('code', 'CC-SAL')->firstOrFail();
+        $residential = BusinessUnit::query()->where('organization_id', $org->id)->where('code', 'RES')->firstOrFail();
+        $commercial = BusinessUnit::query()->where('organization_id', $org->id)->where('code', 'COM')->firstOrFail();
+        $projectA = Project::query()->where('organization_id', $org->id)->where('code', 'PRJ-001')->firstOrFail();
+        $projectB = Project::query()->where('organization_id', $org->id)->where('code', 'PRJ-002')->firstOrFail();
 
         $this->seedAccounts($org);
-        $this->seedAnalysisDimensions($org, [$accra, $kumasi], [$finance, $operations, $hr, $sales], [$ccFinance, $ccOps, $ccHr, $ccSales], [$residential, $commercial], [$projectA, $projectB]);
+        $this->seedAnalysisDimensions(
+            $org,
+            [$accra, $kumasi],
+            [$finance, $operations, $humanResources, $sales],
+            [$ccFinance, $ccOperations, $ccHumanResources, $ccSales],
+            [$residential, $commercial],
+            [$projectA, $projectB]
+        );
 
         $accountingPeriod = AccountingPeriod::query()->updateOrCreate(
             ['organization_id' => $org->id, 'code' => '2026-12'],
@@ -119,9 +100,17 @@ class DemoSeeder extends Seeder
             ['accounting_period_id' => AccountingPeriod::query()->where('organization_id', $org->id)->where('code', '2026-11')->value('id'), 'start_date' => '2026-11-01', 'end_date' => '2026-11-30', 'payment_date' => '2026-11-27', 'status' => 'closed', 'working_days' => 21, 'settings' => ['pay_frequency' => 'monthly']]
         );
 
-        $this->seedCompensation($org, $group, $period, [$finance, $operations, $hr, $sales], [$accra, $kumasi], [$ccFinance, $ccOps, $ccHr, $ccSales], [$residential, $commercial]);
+        $this->seedCompensation(
+            $org,
+            $group,
+            $period,
+            [$finance, $operations, $humanResources, $sales],
+            [$accra, $kumasi],
+            [$ccFinance, $ccOperations, $ccHumanResources, $ccSales],
+            [$residential, $commercial]
+        );
 
-        $this->seedPermissionsAndUsers($org);
+        $this->call(UserSeeder::class);
     }
 
     private function seedAccounts(Organization $org): void
@@ -170,7 +159,7 @@ class DemoSeeder extends Seeder
     private function seedAnalysisDimensions(Organization $org, array $branches, array $departments, array $costCentres, array $units, array $projects): void
     {
         $dimensions = [
-            [1, 'AN01', 'Legal Entity', 'legal_entity', 'ACME', 'Acme Ghana Ltd'],
+            [1, 'AN01', 'Legal Entity', 'legal_entity', 'ACME', 'Sammed Tech'],
             [2, 'AN02', 'Branch', 'branch', null, null],
             [3, 'AN03', 'Department', 'department', null, null],
             [4, 'AN04', 'Cost Centre', 'cost_centre', null, null],
@@ -397,7 +386,7 @@ class DemoSeeder extends Seeder
                     'marital_status' => 'single',
                     'residential_address' => 'Accra, Ghana',
                     'phone' => '+23324'.str_pad((string) (1000000 + $index), 7, '0', STR_PAD_LEFT),
-                    'email' => strtolower($firstName.'.'.$lastName).'@acme.test',
+                    'email' => strtolower($firstName.'.'.$lastName).'@samtech.com',
                     'next_of_kin' => ['name' => 'Family Contact', 'phone' => '+233201234567'],
                     'employment_date' => '2024-01-15',
                     'confirmation_date' => '2024-07-15',
@@ -534,98 +523,5 @@ class DemoSeeder extends Seeder
             ['organization_id' => $org->id, 'payroll_group_id' => $group->id, 'payroll_period_id' => $period->id, 'run_number' => '2026-12-01'],
             ['type' => 'regular', 'status' => 'draft', 'notes' => 'December 2026 monthly payroll', 'statutory_rule_set_id' => null]
         );
-    }
-
-    private function seedPermissionsAndUsers(Organization $org): void
-    {
-        $permissions = [
-            'organization.manage' => 'System Administration',
-            'user.manage' => 'System Administration',
-            'audit.view' => 'Audit and Compliance',
-            'employee.create' => 'Human Resources',
-            'employee.view' => 'Human Resources',
-            'employee.update' => 'Human Resources',
-            'employee.delete' => 'Human Resources',
-            'employee.salary.view' => 'Compensation',
-            'employee.salary.update' => 'Compensation',
-            'employee.bank.view' => 'Human Resources',
-            'contract.manage' => 'Human Resources',
-            'leave.apply' => 'Leave',
-            'leave.approve' => 'Leave',
-            'timesheet.submit' => 'Workforce',
-            'timesheet.approve' => 'Workforce',
-            'attendance.manage' => 'Workforce',
-            'overtime.approve' => 'Workforce',
-            'payroll.view' => 'Payroll',
-            'payroll.configure' => 'Payroll',
-            'payroll.calculate' => 'Payroll',
-            'payroll.review' => 'Payroll',
-            'payroll.approve' => 'Payroll',
-            'payroll.post' => 'Payroll',
-            'payroll.reverse' => 'Payroll',
-            'payroll.export' => 'Payroll',
-            'payslip.view' => 'Employee Self Service',
-            'payslip.publish' => 'Payroll',
-            'statutory.configure' => 'Statutory Compliance',
-            'accounting.journal.post' => 'Accounting',
-            'accounting.journal.reverse' => 'Accounting',
-            'accounting.report.view' => 'Accounting',
-            'analysis.configure' => 'Analytic Accounting',
-            'budget.manage' => 'Budgeting',
-            'loan.manage' => 'Employee Benefits',
-            'report.view' => 'Reporting',
-            'import.manage' => 'Data Import',
-            'export.manage' => 'Data Export',
-            'payment.manage' => 'Bank Payments',
-        ];
-
-        $permissionModels = [];
-        foreach ($permissions as $slug => $module) {
-            $permissionModels[$slug] = Permission::query()->updateOrCreate(
-                ['slug' => $slug],
-                ['name' => str($slug)->replace('.', ' ')->title()->toString(), 'module' => $module]
-            );
-        }
-
-        $roles = [
-            'super_admin' => array_keys($permissions),
-            'payroll_admin' => ['employee.view', 'employee.salary.view', 'payroll.view', 'payroll.configure', 'payroll.calculate', 'payroll.review', 'payroll.approve', 'payroll.post', 'payroll.export', 'payslip.publish', 'statutory.configure', 'accounting.journal.post', 'accounting.report.view', 'analysis.configure', 'report.view', 'export.manage', 'import.manage', 'payment.manage', 'loan.manage'],
-            'hr_manager' => ['employee.create', 'employee.view', 'employee.update', 'employee.salary.view', 'employee.salary.update', 'employee.bank.view', 'contract.manage', 'leave.apply', 'leave.approve', 'timesheet.approve', 'attendance.manage', 'overtime.approve', 'report.view'],
-            'hr_officer' => ['employee.create', 'employee.view', 'employee.update', 'employee.bank.view', 'contract.manage', 'leave.apply', 'timesheet.approve', 'attendance.manage'],
-            'finance_manager' => ['employee.view', 'payroll.view', 'payroll.review', 'payroll.approve', 'payroll.post', 'payroll.export', 'accounting.journal.post', 'accounting.journal.reverse', 'accounting.report.view', 'budget.manage', 'report.view', 'export.manage'],
-            'supervisor' => ['employee.view', 'timesheet.approve', 'leave.approve', 'overtime.approve', 'report.view'],
-            'employee' => ['payslip.view', 'timesheet.submit', 'leave.apply'],
-            'auditor' => ['payroll.view', 'report.view', 'audit.view', 'accounting.report.view'],
-        ];
-
-        $roleModels = [];
-        foreach ($roles as $slug => $slugs) {
-            $role = Role::query()->updateOrCreate(
-                ['organization_id' => $org->id, 'slug' => $slug],
-                ['name' => str($slug)->replace('_', ' ')->title()->toString(), 'description' => 'System role: '.$slug, 'is_system' => true]
-            );
-            $role->permissions()->sync(collect($slugs)->map(fn ($s) => $permissionModels[$s]->id)->all());
-            $roleModels[$slug] = $role;
-        }
-
-        $users = [
-            ['System Administrator', 'admin@acme.test', 'super_admin'],
-            ['Payroll Administrator', 'payroll@acme.test', 'payroll_admin'],
-            ['HR Manager', 'hr@acme.test', 'hr_manager'],
-            ['Finance Manager', 'finance@acme.test', 'finance_manager'],
-            ['Ama Mensah', 'ama.mensah@acme.test', 'employee'],
-        ];
-
-        foreach ($users as [$name, $email, $roleSlug]) {
-            $user = User::query()->updateOrCreate(
-                ['email' => $email],
-                ['name' => $name, 'organization_id' => $org->id, 'password' => 'Password@123', 'email_verified_at' => now(), 'is_active' => true, 'phone' => '+233200000000']
-            );
-            $user->organizations()->syncWithoutDetaching([$org->id => ['is_default' => true, 'status' => 'active']]);
-            $user->roles()->syncWithoutDetaching([$roleModels[$roleSlug]->id => ['organization_id' => $org->id]]);
-        }
-
-        $employeeUser = User::query()->where('email', 'ama.mensah@acme.test')->first();
-        Employee::query()->where('organization_id', $org->id)->where('employee_number', 'EMP001')->update(['user_id' => $employeeUser->id]);
     }
 }
