@@ -9,7 +9,11 @@
       { "code": "temporary", "name": "Temporary" },
       { "code": "casual", "name": "Casual" },
       { "code": "intern", "name": "Intern" },
-      { "code": "consultant", "name": "Consultant" }
+      { "code": "consultant", "name": "Consultant" },
+      { "code": "part_time", "name": "Part Time" },
+      { "code": "apprentice", "name": "Apprentice" },
+      { "code": "national_service", "name": "National Service" },
+      { "code": "expatriate", "name": "Expatriate" }
     ]
   },
   {
@@ -22,7 +26,12 @@
       { "code": "management", "name": "Management" },
       { "code": "executive", "name": "Executive" },
       { "code": "casual", "name": "Casual" },
-      { "code": "general", "name": "General" }
+      { "code": "general", "name": "General" },
+      { "code": "director", "name": "Director" },
+      { "code": "supervisor", "name": "Supervisor" },
+      { "code": "officer", "name": "Officer" },
+      { "code": "technician", "name": "Technician" },
+      { "code": "intern", "name": "Intern" }
     ]
   },
   {
@@ -48,7 +57,10 @@
       { "code": "indefinite", "name": "Indefinite" },
       { "code": "fixed_term", "name": "Fixed Term" },
       { "code": "casual", "name": "Casual" },
-      { "code": "consultancy", "name": "Consultancy" }
+      { "code": "consultancy", "name": "Consultancy" },
+      { "code": "seasonal", "name": "Seasonal" },
+      { "code": "temporary", "name": "Temporary" },
+      { "code": "graduate_trainee", "name": "Graduate Trainee" }
     ]
   },
   {
@@ -101,7 +113,8 @@
       { "code": "married", "name": "Married" },
       { "code": "divorced", "name": "Divorced" },
       { "code": "widowed", "name": "Widowed" },
-      { "code": "separated", "name": "Separated" }
+      { "code": "separated", "name": "Separated" },
+      { "code": "cohabiting", "name": "Cohabiting" }
     ]
   },
   {
@@ -114,7 +127,11 @@
       { "code": "OPS", "name": "Operations" },
       { "code": "HR", "name": "Human Resources" },
       { "code": "SALES", "name": "Sales" },
-      { "code": "IT", "name": "Information Technology" }
+      { "code": "IT", "name": "Information Technology" },
+      { "code": "LEGAL", "name": "Legal" },
+      { "code": "AUDIT", "name": "Internal Audit" },
+      { "code": "PROCUREMENT", "name": "Procurement" },
+      { "code": "MAINTENANCE", "name": "Maintenance" }
     ]
   },
   {
@@ -127,7 +144,10 @@
       { "code": "class_3", "name": "Class III" },
       { "code": "supervisory", "name": "Supervisory" },
       { "code": "management", "name": "Management" },
-      { "code": "executive", "name": "Executive" }
+      { "code": "executive", "name": "Executive" },
+      { "code": "senior_staff", "name": "Senior Staff" },
+      { "code": "junior_staff", "name": "Junior Staff" },
+      { "code": "director", "name": "Director" }
     ]
   },
   {
@@ -141,7 +161,137 @@
       { "code": "absa", "name": "Absa Bank Ghana" },
       { "code": "stanbic", "name": "Stanbic Bank" },
       { "code": "calbank", "name": "CalBank" },
-      { "code": "zenith", "name": "Zenith Bank" }
+      { "code": "zenith", "name": "Zenith Bank" },
+      { "code": "adb", "name": "Agricultural Development Bank" },
+      { "code": "access", "name": "Access Bank Ghana" },
+      { "code": "first_atlantic", "name": "First Atlantic Bank" },
+      { "code": "stanchart", "name": "Standard Chartered Bank" },
+      { "code": "uba", "name": "United Bank for Africa" },
+      { "code": "republic", "name": "Republic Bank" },
+      { "code": "gtbank", "name": "Guaranty Trust Bank" },
+      { "code": "societe_generale", "name": "Societe Generale Ghana" },
+      { "code": "universal_merchant", "name": "Universal Merchant Bank" },
+      { "code": "bank_of_africa", "name": "Bank of Africa" },
+      { "code": "consolidated_bank", "name": "Consolidated Bank Ghana" }
+    ]
+  },
+  {
+    "code": "relationship",
+    "name": "Next of Kin Relationship",
+    "description": "Relationship options for employee next of kin and emergency contacts.",
+    "dimensions": [
+      { "code": "spouse", "name": "Spouse" },
+      { "code": "parent", "name": "Parent" },
+      { "code": "child", "name": "Child" },
+      { "code": "sibling", "name": "Sibling" },
+      { "code": "guardian", "name": "Guardian" },
+      { "code": "relative", "name": "Relative" },
+      { "code": "friend", "name": "Friend" },
+      { "code": "other", "name": "Other" }
+    ]
+  },
+  {
+    "code": "qualification",
+    "name": "Qualification",
+    "description": "Highest educational qualification of an employee.",
+    "dimensions": [
+      { "code": "basic_education", "name": "Basic Education" },
+      { "code": "secondary", "name": "Secondary / WASSCE" },
+      { "code": "certificate", "name": "Certificate" },
+      { "code": "diploma", "name": "Diploma" },
+      { "code": "hnd", "name": "HND" },
+      { "code": "bachelor", "name": "Bachelor's Degree" },
+      { "code": "master", "name": "Master's Degree" },
+      { "code": "doctorate", "name": "Doctorate" },
+      { "code": "professional", "name": "Professional Qualification" }
+    ]
+  },
+  {
+    "code": "separation_reason",
+    "name": "Separation Reason",
+    "description": "Reasons recorded when an employee leaves the business.",
+    "dimensions": [
+      { "code": "resignation", "name": "Resignation" },
+      { "code": "retirement", "name": "Retirement" },
+      { "code": "dismissal", "name": "Dismissal" },
+      { "code": "redundancy", "name": "Redundancy" },
+      { "code": "end_of_contract", "name": "End of Contract" },
+      { "code": "death", "name": "Death" },
+      { "code": "abscondment", "name": "Abscondment" }
+    ]
+  },
+  {
+    "code": "tax_residency",
+    "name": "Tax Residency",
+    "description": "Tax residency status used by PAYE calculations.",
+    "dimensions": [
+      { "code": "resident", "name": "Resident" },
+      { "code": "non_resident", "name": "Non-Resident" }
+    ]
+  },
+  {
+    "code": "pension_scheme",
+    "name": "Pension Scheme",
+    "description": "Pension arrangement selected for the employee.",
+    "dimensions": [
+      { "code": "ssnit_tier_1_2", "name": "SSNIT Tier 1 & 2" },
+      { "code": "tier_3", "name": "Tier 3 Voluntary" },
+      { "code": "private_scheme", "name": "Private Pension Scheme" },
+      { "code": "none", "name": "None" }
+    ]
+  },
+  {
+    "code": "mobile_money_provider",
+    "name": "Mobile Money Provider",
+    "description": "Mobile money networks used to pay employees.",
+    "dimensions": [
+      { "code": "mtn_momo", "name": "MTN Mobile Money" },
+      { "code": "telecel_cash", "name": "Telecel Cash" },
+      { "code": "airteltigo_money", "name": "AirtelTigo Money" },
+      { "code": "ghanapay", "name": "GhanaPay" }
+    ]
+  },
+  {
+    "code": "document_type",
+    "name": "Document Type",
+    "description": "Employee document categories stored in the document register.",
+    "dimensions": [
+      { "code": "ghana_card", "name": "Ghana Card" },
+      { "code": "passport", "name": "Passport" },
+      { "code": "drivers_license", "name": "Driver's Licence" },
+      { "code": "voters_id", "name": "Voter's ID" },
+      { "code": "ssnit_card", "name": "SSNIT Card" },
+      { "code": "tin_certificate", "name": "TIN Certificate" },
+      { "code": "birth_certificate", "name": "Birth Certificate" },
+      { "code": "contract", "name": "Employment Contract" },
+      { "code": "certificate", "name": "Academic Certificate" },
+      { "code": "other", "name": "Other" }
+    ]
+  },
+  {
+    "code": "loan_type",
+    "name": "Loan Type",
+    "description": "Staff loan and advance types.",
+    "dimensions": [
+      { "code": "staff_loan", "name": "Staff Loan" },
+      { "code": "salary_advance", "name": "Salary Advance" },
+      { "code": "emergency_loan", "name": "Emergency Loan" },
+      { "code": "vehicle_loan", "name": "Vehicle Loan" },
+      { "code": "housing_loan", "name": "Housing Loan" }
+    ]
+  },
+  {
+    "code": "leave_type",
+    "name": "Leave Type",
+    "description": "Leave categories available to employees.",
+    "dimensions": [
+      { "code": "annual", "name": "Annual Leave" },
+      { "code": "sick", "name": "Sick Leave" },
+      { "code": "maternity", "name": "Maternity Leave" },
+      { "code": "paternity", "name": "Paternity Leave" },
+      { "code": "compassionate", "name": "Compassionate Leave" },
+      { "code": "study", "name": "Study Leave" },
+      { "code": "unpaid", "name": "Unpaid Leave" }
     ]
   }
 ]

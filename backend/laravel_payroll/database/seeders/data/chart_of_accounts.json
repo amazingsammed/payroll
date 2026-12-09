@@ -1,0 +1,382 @@
+[
+  {
+    "code": "1000",
+    "name": "Assets",
+    "type": "asset",
+    "normal_balance": "debit",
+    "is_group": true,
+    "description": "Resources owned by the business."
+  },
+  {
+    "code": "1100",
+    "name": "Current Assets",
+    "type": "asset",
+    "normal_balance": "debit",
+    "is_group": true,
+    "parent_code": "1000",
+    "description": "Assets expected to be realised within one year."
+  },
+  {
+    "code": "1110",
+    "name": "Bank",
+    "type": "asset",
+    "normal_balance": "debit",
+    "parent_code": "1100",
+    "description": "Main salary and operating bank account."
+  },
+  {
+    "code": "1120",
+    "name": "Cash on Hand",
+    "type": "asset",
+    "normal_balance": "debit",
+    "parent_code": "1100",
+    "description": "Petty cash and cash payments."
+  },
+  {
+    "code": "1130",
+    "name": "Staff Receivables",
+    "type": "asset",
+    "normal_balance": "debit",
+    "parent_code": "1100",
+    "description": "Amounts recoverable from employees."
+  },
+  {
+    "code": "1140",
+    "name": "Staff Loan Receivables",
+    "type": "asset",
+    "normal_balance": "debit",
+    "parent_code": "1100",
+    "description": "Outstanding staff loan principal."
+  },
+  {
+    "code": "1150",
+    "name": "Staff Advances",
+    "type": "asset",
+    "normal_balance": "debit",
+    "parent_code": "1100",
+    "description": "Salary advances and imprest issued to staff."
+  },
+  {
+    "code": "1160",
+    "name": "Prepayments",
+    "type": "asset",
+    "normal_balance": "debit",
+    "parent_code": "1100",
+    "description": "Expenses paid in advance."
+  },
+  {
+    "code": "1170",
+    "name": "Statutory Receivables",
+    "type": "asset",
+    "normal_balance": "debit",
+    "parent_code": "1100",
+    "description": "Overpayments recoverable from statutory bodies."
+  },
+  {
+    "code": "1200",
+    "name": "Non-Current Assets",
+    "type": "asset",
+    "normal_balance": "debit",
+    "is_group": true,
+    "parent_code": "1000",
+    "description": "Long-term assets used by the business."
+  },
+  {
+    "code": "1210",
+    "name": "Property, Plant and Equipment",
+    "type": "asset",
+    "normal_balance": "debit",
+    "parent_code": "1200",
+    "description": "Land, buildings, furniture, vehicles and equipment."
+  },
+  {
+    "code": "1220",
+    "name": "Accumulated Depreciation",
+    "type": "asset",
+    "normal_balance": "credit",
+    "parent_code": "1200",
+    "description": "Contra-asset for depreciation charged to date."
+  },
+  {
+    "code": "2000",
+    "name": "Liabilities",
+    "type": "liability",
+    "normal_balance": "credit",
+    "is_group": true,
+    "description": "Obligations owed by the business."
+  },
+  {
+    "code": "2100",
+    "name": "Current Liabilities",
+    "type": "liability",
+    "normal_balance": "credit",
+    "is_group": true,
+    "parent_code": "2000",
+    "description": "Obligations due within one year."
+  },
+  {
+    "code": "2110",
+    "name": "PAYE Payable",
+    "type": "liability",
+    "normal_balance": "credit",
+    "parent_code": "2100",
+    "description": "Pay-as-you-earn tax withheld from employees."
+  },
+  {
+    "code": "2120",
+    "name": "SSNIT Employee Payable",
+    "type": "liability",
+    "normal_balance": "credit",
+    "parent_code": "2100",
+    "description": "Tier 1 employee contributions payable to SSNIT."
+  },
+  {
+    "code": "2130",
+    "name": "SSNIT Employer Payable",
+    "type": "liability",
+    "normal_balance": "credit",
+    "parent_code": "2100",
+    "description": "Tier 1 employer contributions payable to SSNIT."
+  },
+  {
+    "code": "2140",
+    "name": "Tier 2 Pension Payable",
+    "type": "liability",
+    "normal_balance": "credit",
+    "parent_code": "2100",
+    "description": "Tier 2 contributions payable to approved trustees."
+  },
+  {
+    "code": "2150",
+    "name": "Third Tier Pension Payable",
+    "type": "liability",
+    "normal_balance": "credit",
+    "parent_code": "2100",
+    "description": "Voluntary tier 3 contributions payable."
+  },
+  {
+    "code": "2160",
+    "name": "Net Salaries Payable",
+    "type": "liability",
+    "normal_balance": "credit",
+    "parent_code": "2100",
+    "description": "Net pay owed to employees after deductions."
+  },
+  {
+    "code": "2170",
+    "name": "Staff Loan Deductions Payable",
+    "type": "liability",
+    "normal_balance": "credit",
+    "parent_code": "2100",
+    "description": "Loan instalments collected and awaiting remittance."
+  },
+  {
+    "code": "2180",
+    "name": "Other Payroll Deductions Payable",
+    "type": "liability",
+    "normal_balance": "credit",
+    "parent_code": "2100",
+    "description": "Union dues, cooperative and other payroll deductions."
+  },
+  {
+    "code": "2190",
+    "name": "Payroll Accruals",
+    "type": "liability",
+    "normal_balance": "credit",
+    "parent_code": "2100",
+    "description": "Accrued salaries, bonuses and leave provisions."
+  },
+  {
+    "code": "2200",
+    "name": "Non-Current Liabilities",
+    "type": "liability",
+    "normal_balance": "credit",
+    "is_group": true,
+    "parent_code": "2000",
+    "description": "Obligations due after one year."
+  },
+  {
+    "code": "2210",
+    "name": "Bank Loans",
+    "type": "liability",
+    "normal_balance": "credit",
+    "parent_code": "2200",
+    "description": "Long-term borrowings from financial institutions."
+  },
+  {
+    "code": "2220",
+    "name": "Long Service Gratuity Provision",
+    "type": "liability",
+    "normal_balance": "credit",
+    "parent_code": "2200",
+    "description": "Provision for long service awards and gratuities."
+  },
+  {
+    "code": "3000",
+    "name": "Equity",
+    "type": "equity",
+    "normal_balance": "credit",
+    "is_group": true,
+    "description": "Owners' residual interest in the business."
+  },
+  {
+    "code": "3100",
+    "name": "Retained Earnings",
+    "type": "equity",
+    "normal_balance": "credit",
+    "parent_code": "3000",
+    "description": "Accumulated profits retained in the business."
+  },
+  {
+    "code": "3110",
+    "name": "Opening Balance Equity",
+    "type": "equity",
+    "normal_balance": "credit",
+    "parent_code": "3000",
+    "description": "Balancing account used when opening the ledger."
+  },
+  {
+    "code": "4000",
+    "name": "Income",
+    "type": "income",
+    "normal_balance": "credit",
+    "is_group": true,
+    "description": "Revenue earned by the business."
+  },
+  {
+    "code": "4100",
+    "name": "Payroll Recoveries",
+    "type": "income",
+    "normal_balance": "credit",
+    "parent_code": "4000",
+    "description": "Amounts recovered from staff and third parties."
+  },
+  {
+    "code": "4200",
+    "name": "Other Income",
+    "type": "income",
+    "normal_balance": "credit",
+    "parent_code": "4000",
+    "description": "Sundry non-payroll income."
+  },
+  {
+    "code": "5000",
+    "name": "Expenses",
+    "type": "expense",
+    "normal_balance": "debit",
+    "is_group": true,
+    "description": "Costs incurred in running the business."
+  },
+  {
+    "code": "5100",
+    "name": "Basic Salary Expense",
+    "type": "expense",
+    "normal_balance": "debit",
+    "parent_code": "5000",
+    "description": "Basic salaries and wages earned by employees."
+  },
+  {
+    "code": "5200",
+    "name": "Allowance Expense",
+    "type": "expense",
+    "normal_balance": "debit",
+    "parent_code": "5000",
+    "description": "Housing, responsibility and other taxable allowances."
+  },
+  {
+    "code": "5300",
+    "name": "Transport Allowance Expense",
+    "type": "expense",
+    "normal_balance": "debit",
+    "parent_code": "5000",
+    "description": "Transport and commuting allowances."
+  },
+  {
+    "code": "5400",
+    "name": "Overtime Expense",
+    "type": "expense",
+    "normal_balance": "debit",
+    "parent_code": "5000",
+    "description": "Overtime and extra-hours pay."
+  },
+  {
+    "code": "5500",
+    "name": "Bonus Expense",
+    "type": "expense",
+    "normal_balance": "debit",
+    "parent_code": "5000",
+    "description": "Annual, performance and other bonuses."
+  },
+  {
+    "code": "5600",
+    "name": "Employer Pension Expense",
+    "type": "expense",
+    "normal_balance": "debit",
+    "parent_code": "5000",
+    "description": "Employer Tier 1 and Tier 2 contributions."
+  },
+  {
+    "code": "5700",
+    "name": "Medical Benefits Expense",
+    "type": "expense",
+    "normal_balance": "debit",
+    "parent_code": "5000",
+    "description": "Medical allowances and health insurance benefits."
+  },
+  {
+    "code": "5800",
+    "name": "Other Staff Benefits Expense",
+    "type": "expense",
+    "normal_balance": "debit",
+    "parent_code": "5000",
+    "description": "Non-cash benefits and miscellaneous staff costs."
+  },
+  {
+    "code": "5810",
+    "name": "Staff Welfare Expense",
+    "type": "expense",
+    "normal_balance": "debit",
+    "parent_code": "5000",
+    "description": "Welfare, recreation and staff events."
+  },
+  {
+    "code": "5820",
+    "name": "Training and Development Expense",
+    "type": "expense",
+    "normal_balance": "debit",
+    "parent_code": "5000",
+    "description": "Training, certification and development costs."
+  },
+  {
+    "code": "5830",
+    "name": "Recruitment Expense",
+    "type": "expense",
+    "normal_balance": "debit",
+    "parent_code": "5000",
+    "description": "Advertising, interviewing and onboarding costs."
+  },
+  {
+    "code": "5840",
+    "name": "Statutory Penalties Expense",
+    "type": "expense",
+    "normal_balance": "debit",
+    "parent_code": "5000",
+    "description": "Penalties, interest and late-filing charges."
+  },
+  {
+    "code": "5850",
+    "name": "Bank Charges",
+    "type": "expense",
+    "normal_balance": "debit",
+    "parent_code": "5000",
+    "description": "Salary payment and bank transaction charges."
+  },
+  {
+    "code": "5999",
+    "name": "Payroll Rounding / Control",
+    "type": "expense",
+    "normal_balance": "debit",
+    "parent_code": "5000",
+    "description": "Rounding differences and payroll control account."
+  }
+]

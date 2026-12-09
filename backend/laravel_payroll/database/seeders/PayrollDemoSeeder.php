@@ -46,9 +46,11 @@ class PayrollDemoSeeder extends Seeder
     {
         $this->call([
             BusinessSeeder::class,
+            ChartOfAccountSeeder::class,
             AnalysisCodeSeeder::class,
             SalaryGradeSeeder::class,
             ContributionTypeSeeder::class,
+            PayrollGroupSeeder::class,
             PermissionSeeder::class,
             RoleSeeder::class,
         ]);
@@ -71,7 +73,6 @@ class PayrollDemoSeeder extends Seeder
         $projectA = Project::query()->where('bus_id', $org->id)->where('code', 'PRJ-001')->firstOrFail();
         $projectB = Project::query()->where('bus_id', $org->id)->where('code', 'PRJ-002')->firstOrFail();
 
-        $this->seedAccounts($org);
         $this->seedAnalysisDimensions(
             $org,
             [$accra, $kumasi],
@@ -115,49 +116,6 @@ class PayrollDemoSeeder extends Seeder
         );
 
         $this->call(UserSeeder::class);
-    }
-
-    private function seedAccounts(Business $org): void
-    {
-        $accounts = [
-            ['1000', 'Assets', 'asset', 'debit', true, null],
-            ['1100', 'Current Assets', 'asset', 'debit', true, '1000'],
-            ['1110', 'Bank', 'asset', 'debit', false, '1100'],
-            ['1130', 'Staff Receivables', 'asset', 'debit', false, '1100'],
-            ['1140', 'Staff Loan Receivables', 'asset', 'debit', false, '1100'],
-            ['2000', 'Liabilities', 'liability', 'credit', true, null],
-            ['2100', 'Current Liabilities', 'liability', 'credit', true, '2000'],
-            ['2110', 'PAYE Payable', 'liability', 'credit', false, '2100'],
-            ['2120', 'SSNIT Employee Payable', 'liability', 'credit', false, '2100'],
-            ['2130', 'SSNIT Employer Payable', 'liability', 'credit', false, '2100'],
-            ['2140', 'Tier 2 Pension Payable', 'liability', 'credit', false, '2100'],
-            ['2150', 'Third Tier Pension Payable', 'liability', 'credit', false, '2100'],
-            ['2160', 'Net Salaries Payable', 'liability', 'credit', false, '2100'],
-            ['2170', 'Staff Loan Deductions Payable', 'liability', 'credit', false, '2100'],
-            ['2180', 'Other Payroll Deductions Payable', 'liability', 'credit', false, '2100'],
-            ['3000', 'Equity', 'equity', 'credit', true, null],
-            ['3100', 'Retained Earnings', 'equity', 'credit', false, '3000'],
-            ['4000', 'Income', 'income', 'credit', true, null],
-            ['4100', 'Payroll Recoveries', 'income', 'credit', false, '4000'],
-            ['5000', 'Expenses', 'expense', 'debit', true, null],
-            ['5100', 'Basic Salary Expense', 'expense', 'debit', false, '5000'],
-            ['5200', 'Allowance Expense', 'expense', 'debit', false, '5000'],
-            ['5300', 'Transport Allowance Expense', 'expense', 'debit', false, '5000'],
-            ['5400', 'Overtime Expense', 'expense', 'debit', false, '5000'],
-            ['5500', 'Bonus Expense', 'expense', 'debit', false, '5000'],
-            ['5600', 'Employer Pension Expense', 'expense', 'debit', false, '5000'],
-            ['5700', 'Medical Benefits Expense', 'expense', 'debit', false, '5000'],
-            ['5800', 'Other Staff Benefits Expense', 'expense', 'debit', false, '5000'],
-            ['5999', 'Payroll Rounding / Control', 'expense', 'debit', false, '5000'],
-        ];
-
-        $byCode = [];
-        foreach ($accounts as [$code, $name, $type, $normal, $isGroup, $parentCode]) {
-            $byCode[$code] = Account::query()->updateOrCreate(
-                ['bus_id' => $org->id, 'code' => $code],
-                ['name' => $name, 'type' => $type, 'normal_balance' => $normal, 'is_group' => $isGroup, 'parent_id' => $parentCode ? ($byCode[$parentCode]->id ?? null) : null, 'currency' => 'GHS', 'is_active' => true]
-            );
-        }
     }
 
     private function seedAnalysisDimensions(Business $org, array $branches, array $departments, array $costCentres, array $units, array $projects): void

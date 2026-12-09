@@ -1,0 +1,26 @@
+[
+  {
+    "business": "SammedPay",
+    "legal_entity": "ACME",
+    "branch": "ACC",
+    "code": "MONTHLY",
+    "name": "Monthly Staff",
+    "frequency": "monthly",
+    "currency": "GHS",
+    "payment_day": 28,
+    "employee_selection_rule": "all",
+    "status": "active"
+  },
+  {
+    "business": "SammedPay",
+    "legal_entity": "ACME",
+    "branch": "ACC",
+    "code": "WEEKLY",
+    "name": "Weekly / Casual Workers",
+    "frequency": "weekly",
+    "currency": "GHS",
+    "payment_day": 5,
+    "employee_selection_rule": "all",
+    "status": "active"
+  }
+]
