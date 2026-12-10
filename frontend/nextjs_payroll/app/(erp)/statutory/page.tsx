@@ -1,44 +1,31 @@
 "use client";
 
 import { useAuth } from "@/components/auth-context";
+import { StatutoryRuleForm } from "@/components/statutory-rule-form";
 import { ErrorBanner, Modal, PageHeader, Panel, StatusBadge } from "@/components/ui";
 import { api, apiData } from "@/lib/api";
 import { date, money, number } from "@/lib/format";
+import { ruleFormFromRuleSet, type RuleFormValues, type StatutoryRuleSet } from "@/lib/statutory";
 import { buttonPrimary, buttonSecondary, cn, input, label } from "@/lib/ui";
-import { Calculator, ShieldCheck } from "lucide-react";
+import { Calculator, Copy, Pencil, Plus, ShieldCheck } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-
-type Bracket = { id: number; sequence: number; lower_bound: string; upper_bound?: string; rate: string; employee_category: string; description?: string };
-type Pension = { id: number; employee_rate: string; employer_rate: string; tier1_rate: string; tier2_rate: string; insurable_earnings_min: string; insurable_earnings_max?: string };
-type RuleSet = {
-  id: number;
-  code: string;
-  name: string;
-  effective_from: string;
-  effective_to?: string;
-  status: string;
-  is_default: boolean;
-  tax_brackets: Bracket[];
-  pension_rules: Pension[];
-  bonus_rule?: { qualifying_percent_of_annual_basic: string; bonus_tax_rate: string };
-  overtime_rules?: { id: number; category: string; multiplier: string; tax_treatment: string; special_tax_rate?: string }[];
-  casual_worker_rule?: { withholding_rate: string };
-};
 
 type TestResult = { rule_set: { code: string; name: string }; gross: string; employee_pension: string; employer_pension: string; chargeable_income: string; paye: string; effective_rate: number; net_after_tax_and_pension: string; bands: { rate: string; taxable_amount: string; tax_amount: string }[] };
 
 export default function StatutoryPage() {
   const { can } = useAuth();
-  const [ruleSets, setRuleSets] = useState<RuleSet[]>([]);
+  const [ruleSets, setRuleSets] = useState<StatutoryRuleSet[]>([]);
   const [selectedId, setSelectedId] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [testOpen, setTestOpen] = useState(false);
   const [result, setResult] = useState<TestResult | null>(null);
   const [busy, setBusy] = useState(false);
+  const [ruleModal, setRuleModal] = useState<{ mode: "create" | "edit"; initial: RuleFormValues; key: number } | null>(null);
+  const [savingRule, setSavingRule] = useState(false);
 
   function load() {
-    apiData<RuleSet[]>("/statutory/rule-sets")
+    apiData<StatutoryRuleSet[]>("/statutory/rule-sets")
       .then((data) => {
         setRuleSets(data);
         if (!selectedId && data.length) setSelectedId(data[0].id);
@@ -63,6 +50,50 @@ export default function StatutoryPage() {
     }
   }
 
+  function openCreate() {
+    const source = selected ?? ruleSets.find((item) => item.is_default) ?? ruleSets[0] ?? null;
+    const initial = ruleFormFromRuleSet(source);
+
+    if (source) {
+      initial.code = `${source.code}-NEW`;
+      initial.name = `${source.name} (new)`;
+      initial.effective_from = new Date().toISOString().slice(0, 10);
+      initial.effective_to = "";
+    }
+
+    setRuleModal({ mode: "create", initial, key: Date.now() });
+  }
+
+  function openEdit() {
+    if (!selected) return;
+    if (selected.status === "active") {
+      setError("Active statutory versions are immutable. Clone this version to create a draft you can amend.");
+      return;
+    }
+
+    setRuleModal({ mode: "edit", initial: ruleFormFromRuleSet(selected), key: Date.now() });
+  }
+
+  async function saveRule(payload: Record<string, unknown>) {
+    if (!ruleModal) return;
+    setSavingRule(true);
+    setError(null);
+
+    try {
+      const editing = ruleModal.mode === "edit";
+      await api(editing ? `/statutory/rule-sets/${selected?.id}` : "/statutory/rule-sets", {
+        method: editing ? "PUT" : "POST",
+        body: JSON.stringify(payload),
+      });
+      setRuleModal(null);
+      load();
+    } catch (exception) {
+      setError((exception as Error).message);
+    } finally {
+      setSavingRule(false);
+    }
+  }
+
   async function runTest(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setBusy(true);
@@ -84,6 +115,8 @@ export default function StatutoryPage() {
     }
   }
 
+  const canConfigure = can("statutory.configure");
+
   return (
     <div>
       <PageHeader
@@ -91,7 +124,10 @@ export default function StatutoryPage() {
         title="Ghana statutory rules"
         description="Effective-dated PAYE bands, three-tier SSNIT and bonus rules. Active versions are immutable so historical payroll remains reproducible."
         actions={
-          <button className={buttonPrimary} onClick={() => setTestOpen(true)}><Calculator size={15} /> Test calculator</button>
+          <div className="flex flex-wrap items-center gap-2">
+            {canConfigure ? <button className={buttonSecondary} onClick={openCreate}><Plus size={15} /> New version</button> : null}
+            <button className={buttonPrimary} onClick={() => setTestOpen(true)}><Calculator size={15} /> Test calculator</button>
+          </div>
         }
       />
 
@@ -118,7 +154,20 @@ export default function StatutoryPage() {
             <Panel
               title={`${selected.code} · PAYE bands`}
               subtitle={`${selected.name} · effective ${date(selected.effective_from)}`}
-              actions={can("statutory.configure") && selected.status !== "active" ? <button className={buttonPrimary} onClick={activate} disabled={busy}><ShieldCheck size={14} /> Activate</button> : <StatusBadge status={selected.status} />}
+              actions={canConfigure ? (
+                <div className="flex flex-wrap items-center gap-2">
+                  {selected.status === "active" ? (
+                    <button className={buttonSecondary} onClick={openCreate}><Copy size={14} /> Clone to draft</button>
+                  ) : (
+                    <button className={buttonSecondary} onClick={openEdit}><Pencil size={14} /> Amend</button>
+                  )}
+                  {selected.status !== "active" ? (
+                    <button className={buttonPrimary} onClick={activate} disabled={busy}><ShieldCheck size={14} /> Activate</button>
+                  ) : (
+                    <StatusBadge status={selected.status} />
+                  )}
+                </div>
+              ) : <StatusBadge status={selected.status} />}
             >
               <div className="overflow-x-auto">
                 <Table>
@@ -167,6 +216,15 @@ export default function StatutoryPage() {
           <Panel><p className="p-6 text-sm text-slate-500">No statutory versions configured.</p></Panel>
         )}
       </div>
+
+      <Modal open={ruleModal !== null} onClose={() => setRuleModal(null)} title={ruleModal?.mode === "edit" ? `Amend ${selected?.code}` : "Create statutory version"} description="Create a draft, review the PAYE bands and statutory rates, then activate it when it is ready." wide footer={
+        <>
+          <button className={buttonSecondary} onClick={() => setRuleModal(null)}>Cancel</button>
+          <button className={buttonPrimary} form="statutory-rule-form" disabled={savingRule}>{savingRule ? "Saving…" : ruleModal?.mode === "edit" ? "Save changes" : "Create draft"}</button>
+        </>
+      }>
+        {ruleModal ? <StatutoryRuleForm key={ruleModal.key} initial={ruleModal.initial} onSubmit={saveRule} lockCode={ruleModal.mode === "edit"} /> : null}
+      </Modal>
 
       <Modal open={testOpen} onClose={() => { setTestOpen(false); setResult(null); }} title="Statutory test calculator" description={`Uses ${selected?.code ?? "the active schedule"} without persisting any payroll.`} footer={
         <>

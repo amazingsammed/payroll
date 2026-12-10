@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Models\EmployeeCategory;
 use App\Support\TenantContext;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -11,6 +12,25 @@ class EmployeeRequest extends FormRequest
     public function authorize(): bool
     {
         return true;
+    }
+
+    protected function prepareForValidation(): void
+    {
+        $code = $this->input('employee_category');
+        $orgId = app(TenantContext::class)->id();
+
+        if (! $code || ! $orgId) {
+            return;
+        }
+
+        $category = EmployeeCategory::query()
+            ->where('bus_id', $orgId)
+            ->where('code', $code)
+            ->first();
+
+        if ($category) {
+            $this->merge(['employee_category_id' => $category->id]);
+        }
     }
 
     public function rules(): array
@@ -62,6 +82,7 @@ class EmployeeRequest extends FormRequest
             'business_unit_id' => ['nullable', $exists('business_units')],
             'payroll_group_id' => [$sometimes, $exists('payroll_groups')],
             'employee_category' => [$sometimes, 'string', 'max:32'],
+            'employee_category_id' => ['nullable', $exists('employee_categories')],
             'tin' => [$sometimes, 'string', 'max:32'],
             'ssnit_number' => [$sometimes, 'string', 'max:32'],
             'tax_residency' => ['sometimes', Rule::in(['resident', 'non_resident'])],

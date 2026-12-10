@@ -53,6 +53,9 @@ export type Employee = {
     position?: { id: number; title: string } | null;
     payroll_group?: { id: number; name: string; code: string } | null;
     employee_category: string;
+    employee_category_id?: number | null;
+    employee_category_name?: string | null;
+    is_timesheet_based?: boolean | null;
   };
   current_salary?: { basic_salary: string; currency: string; effective_from: string } | null;
   statutory?: {

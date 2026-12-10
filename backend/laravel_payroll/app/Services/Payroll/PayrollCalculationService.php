@@ -128,6 +128,7 @@ class PayrollCalculationService
                 'businessUnit',
                 'costCentre',
                 'position',
+                'category',
             ])
             ->where('payroll_group_id', $group?->id)
             ->whereIn('employment_status', ['active', 'probation', 'confirmed', 'suspended', 'on_leave'])
@@ -189,15 +190,19 @@ class PayrollCalculationService
         $prorationFactor = min(1, $payableDays / $periodDays);
         $proratedBasic = $monthlyBasic->multiply($prorationFactor);
 
-        $timedEmployee = in_array($employee->employment_type, ['casual', 'hourly', 'daily'], true)
-            || in_array($employee->employee_category, ['casual', 'daily', 'hourly'], true);
+        $timedEmployee = $employee->category
+            ? (bool) $employee->category->is_timesheet_based
+            : (in_array($employee->employment_type, ['casual', 'hourly', 'daily'], true)
+                || in_array($employee->employee_category, ['casual', 'daily', 'hourly'], true));
 
         if ($timedEmployee) {
             $hours = $this->approvedTimesheetHours($employee, $period, 'normal');
-            if ($hours > 0) {
-                $hourlyRate = $monthlyBasic->divide(max(1, $periodDays * 8));
-                $proratedBasic = $hourlyRate->multiply($hours);
-                $payableDays = $hours / 8;
+            $hourlyRate = $monthlyBasic->divide(max(1, $periodDays * 8));
+            $proratedBasic = $hourlyRate->multiply($hours);
+            $payableDays = $hours / 8;
+
+            if ($hours <= 0) {
+                $warnings[] = 'Basic salary is timesheet-based but no approved timesheet hours were found for this period.';
             }
         }
 

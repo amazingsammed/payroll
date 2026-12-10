@@ -69,6 +69,7 @@ const navGroups: NavGroup[] = [
           { label: "Deductions", href: "/deduction-types", permission: "payroll.configure" },
           { label: "Contributions", href: "/contribution-types", permission: "payroll.configure" },
           { label: "Salary Grades", href: "/settings/compensation", permission: "payroll.configure" },
+          { label: "Employee Categories", href: "/settings/employee-categories", permission: "payroll.configure" },
         ],
       },
     ],

@@ -234,6 +234,7 @@ export default function EmployeeProfilePage() {
                 ["Section", employee.section],
                 ["Rank / class", employee.rank_class],
                 ["Trade union", employee.trade_union],
+                ["Salary basis", employee.employment.is_timesheet_based ? "Approved timesheet hours" : "Fixed monthly salary"],
                 ["Position", employee.employment.position?.title],
                 ["Grade", employee.employment.grade?.name],
                 ["Step", employee.employment.step?.step_number ? String(employee.employment.step.step_number) : null],

@@ -19,7 +19,7 @@ type PayComponent = {
   calculation_method: string;
   amount: string;
   percentage?: string | null;
-  frequency: string;
+  frequency?: string;
   effective_from: string;
   effective_to?: string | null;
   is_active: boolean;
@@ -116,7 +116,7 @@ export function PayComponentPage({
             calculation_method: item.calculation_method,
             amount: String(item.amount ?? ""),
             percentage: item.percentage ? String(item.percentage) : "",
-            frequency: item.frequency,
+            frequency: item.frequency ?? "monthly",
             effective_from: item.effective_from?.slice(0, 10) ?? "",
             effective_to: item.effective_to?.slice(0, 10) ?? "",
             is_active: item.is_active,
@@ -138,14 +138,13 @@ export function PayComponentPage({
     setError(null);
     try {
       const editing = modal?.editing;
-      const payload = {
+      const payload: Record<string, unknown> = {
         code: form.code,
         name: form.name,
         description: form.description || null,
         calculation_method: form.calculation_method,
         amount: form.amount ? Number(form.amount) : 0,
         percentage: form.percentage ? Number(form.percentage) : null,
-        frequency: form.frequency,
         effective_from: form.is_infinite ? "2000-01-01" : form.effective_from,
         effective_to: form.is_infinite ? null : (form.effective_to || null),
         is_infinite: form.is_infinite,
@@ -156,6 +155,7 @@ export function PayComponentPage({
         priority: form.priority ? Number(form.priority) : 50,
         account_id: form.account_id ? Number(form.account_id) : null,
       };
+      if (type !== "deduction-types") payload.frequency = form.frequency;
       await api(editing ? `/${type}/${editing.id}` : `/${type}`, {
         method: editing ? "PUT" : "POST",
         body: JSON.stringify(payload),
@@ -197,7 +197,7 @@ export function PayComponentPage({
         </div>
       ),
     },
-    { key: "method", header: "Method", cell: (item) => titleCase(item.calculation_method.replaceAll("_", " ")) },
+    { key: "method", header: "Method", cell: (item) => titleCase(item.calculation_method) },
     { key: "value", header: "Value", headerClassName: "text-right", className: "text-right tabular-nums", cell: (item) => item.percentage ? `${Number(item.percentage)}%` : money(item.amount) },
     {
       key: "effective",
@@ -205,7 +205,7 @@ export function PayComponentPage({
       sortValue: (item) => item.effective_from,
       cell: (item) => item.is_infinite ? "Infinite" : <>{date(item.effective_from)}{item.effective_to ? <div className="text-xs text-slate-400">to {date(item.effective_to)}</div> : null}</>,
     },
-    { key: "frequency", header: "Frequency", cell: (item) => titleCase(item.frequency) },
+    { key: "frequency", header: "Frequency", cell: (item) => (item.frequency ? titleCase(item.frequency) : "—") },
     { key: "account", header: "Account code", cell: (item) => item.account_code ?? accountLabel(item.account_id) },
     { key: "active", header: "Active", cell: (item) => (item.is_active ? "Yes" : "No") },
   ];

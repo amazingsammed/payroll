@@ -13,6 +13,7 @@ use App\Models\DeductionType;
 use App\Models\Department;
 use App\Models\EarningType;
 use App\Models\Employee;
+use App\Models\EmployeeCategory;
 use App\Models\EmployeeDeduction;
 use App\Models\EmployeeEarning;
 use App\Models\EmployeeLeaveBalance;
@@ -48,6 +49,7 @@ class PayrollDemoSeeder extends Seeder
             ChartOfAccountSeeder::class,
             AnalysisCodeSeeder::class,
             SalaryGradeSeeder::class,
+            EmployeeCategorySeeder::class,
             ContributionTypeSeeder::class,
             EarningTypeSeeder::class,
             DeductionTypeSeeder::class,
@@ -256,6 +258,7 @@ class PayrollDemoSeeder extends Seeder
 
         $earningModels = EarningType::query()->where('bus_id', $org->id)->get()->keyBy('code');
         $deductionModels = DeductionType::query()->where('bus_id', $org->id)->get()->keyBy('code');
+        $categoryModels = EmployeeCategory::query()->where('bus_id', $org->id)->get()->keyBy('code');
 
         $employees = [
             ['EMP001', 'Ama', 'Akosua', 'Mensah', 'F', 'C1', 3, 'FIN-MGR', 0, 14500, 'senior', 'FIN', 0, 'MGMT'],
@@ -309,6 +312,7 @@ class PayrollDemoSeeder extends Seeder
                     'business_unit_id' => $units[$index % count($units)]->id,
                     'payroll_group_id' => $group->id,
                     'employee_category' => $category,
+                    'employee_category_id' => $categoryModels[$category]?->id,
                     'supervisor_id' => $index === 3 ? $employeeModels[0]->id ?? null : null,
                     'tin' => 'P00'.str_pad((string) ($index + 1), 8, '0', STR_PAD_LEFT),
                     'ssnit_number' => 'SSNIT'.str_pad((string) ($index + 1), 6, '0', STR_PAD_LEFT),

@@ -156,6 +156,70 @@ it('updates the employee profile fields used by the edit form', function () {
         ->and($updated['banking']['bank_account_number'])->toBe('9999999999');
 });
 
+it('manages employee categories and their timesheet basis', function () {
+    $category = $this->withHeaders($this->headers)
+        ->postJson('/api/v1/employee-categories', [
+            'code' => 'shift_worker',
+            'name' => 'Shift Worker',
+            'description' => 'Paid from approved timesheet hours.',
+            'is_timesheet_based' => true,
+            'is_active' => true,
+            'sort_order' => 200,
+        ])
+        ->assertCreated()
+        ->json('data');
+
+    expect($category['code'])->toBe('shift_worker')
+        ->and($category['is_timesheet_based'])->toBeTrue();
+
+    $updated = $this->withHeaders($this->headers)
+        ->putJson("/api/v1/employee-categories/{$category['id']}", [
+            'name' => 'Shift Worker (Monthly)',
+            'is_timesheet_based' => false,
+        ])
+        ->assertOk()
+        ->json('data');
+
+    expect($updated['name'])->toBe('Shift Worker (Monthly)')
+        ->and($updated['is_timesheet_based'])->toBeFalse();
+});
+
+it('creates and amends a draft statutory version', function () {
+    $created = $this->withHeaders($this->headers)
+        ->postJson('/api/v1/statutory/rule-sets', [
+            'code' => 'GH-TEST-2027',
+            'name' => 'Test statutory 2027',
+            'effective_from' => '2027-01-01',
+            'effective_to' => '2027-12-31',
+            'brackets' => [
+                ['sequence' => 1, 'lower_bound' => 0, 'upper_bound' => null, 'rate' => 0, 'employee_category' => 'all'],
+            ],
+            'pension' => ['employee_rate' => 5.5, 'employer_rate' => 13, 'insurable_earnings_min' => 0],
+            'bonus' => ['qualifying_percent_of_annual_basic' => 15, 'bonus_tax_rate' => 5],
+            'overtime' => [['category' => 'all', 'name' => 'Default', 'multiplier' => 1.5, 'tax_treatment' => 'marginal']],
+            'casual' => ['name' => 'Casual withholding', 'withholding_rate' => 5],
+        ])
+        ->assertCreated()
+        ->json('data');
+
+    expect($created['status'])->toBe('draft')
+        ->and($created['tax_brackets'])->toHaveCount(1);
+
+    $updated = $this->withHeaders($this->headers)
+        ->putJson("/api/v1/statutory/rule-sets/{$created['id']}", [
+            'name' => 'Test statutory 2027 amended',
+            'brackets' => [
+                ['sequence' => 1, 'lower_bound' => 0, 'upper_bound' => 1000, 'rate' => 0, 'employee_category' => 'all'],
+                ['sequence' => 2, 'lower_bound' => 1000, 'upper_bound' => null, 'rate' => 20, 'employee_category' => 'all'],
+            ],
+        ])
+        ->assertOk()
+        ->json('data');
+
+    expect($updated['name'])->toBe('Test statutory 2027 amended')
+        ->and($updated['tax_brackets'])->toHaveCount(2);
+});
+
 function validEmployeePayload(array $overrides = []): array
 {
     $org = Business::query()->firstOrFail();

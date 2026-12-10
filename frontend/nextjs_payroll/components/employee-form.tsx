@@ -14,6 +14,7 @@ export type EmployeeFormMeta = {
   payroll_groups: { id: number; name: string }[];
   departments: { id: number; code: string; name: string }[];
   branches: { id: number; code: string; name: string }[];
+  employee_categories?: { id: number; code: string; name: string; is_timesheet_based: boolean }[];
 };
 
 export type EmployeeFormValues = {
@@ -192,7 +193,13 @@ export function EmployeeForm({
           </Field>
           <Field label="Employee category" required>
             <select className={input} required value={values.employee_category} onChange={(event) => onChange("employee_category", event.target.value)}>
-              {options("employee_category").map((item) => <option key={item.id} value={item.code}>{item.name}</option>)}
+              <option value="">Select…</option>
+              {(meta.employee_categories?.length
+                ? meta.employee_categories
+                : options("employee_category").map((item) => ({ id: item.id, code: item.code, name: item.name, is_timesheet_based: false }))
+              ).map((item) => (
+                <option key={item.id} value={item.code}>{item.name}{item.is_timesheet_based ? " · timesheet" : ""}</option>
+              ))}
             </select>
           </Field>
           <Field label="Contract type" required>

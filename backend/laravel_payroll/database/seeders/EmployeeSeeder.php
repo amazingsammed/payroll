@@ -6,6 +6,7 @@ use App\Models\Branch;
 use App\Models\Business;
 use App\Models\Department;
 use App\Models\Employee;
+use App\Models\EmployeeCategory;
 use App\Models\EmployeeSalaryHistory;
 use App\Models\LegalEntity;
 use App\Models\PayrollGroup;
@@ -25,6 +26,7 @@ class EmployeeSeeder extends Seeder
             $department = Department::query()->where('bus_id', $org->id)->where('code', $row['department_code'])->first();
             $branch = Branch::query()->where('bus_id', $org->id)->where('code', $row['branch_code'])->first();
             $group = PayrollGroup::query()->where('bus_id', $org->id)->where('code', $row['payroll_group_code'])->first();
+            $category = EmployeeCategory::query()->where('bus_id', $org->id)->where('code', $row['employee_category'])->first();
             $grade = SalaryGrade::query()->where('bus_id', $org->id)->where('code', $row['salary_grade_code'])->first();
             $step = (int) $row['salary_step'];
             $basic = $grade?->basicForStep($step) ?? ($row['basic_salary'] ?? 0);
@@ -59,6 +61,7 @@ class EmployeeSeeder extends Seeder
                     'salary_grade_id' => $grade?->id,
                     'salary_step' => $step,
                     'employee_category' => $row['employee_category'] ?? 'general',
+                    'employee_category_id' => $category?->id,
                     'tin' => $row['tin'],
                     'ssnit_number' => $row['ssnit_number'],
                     'tax_residency' => $row['tax_residency'] ?? 'resident',

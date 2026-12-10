@@ -55,6 +55,11 @@ class Employee extends BaseModel
         return $this->belongsTo(Branch::class);
     }
 
+    public function category()
+    {
+        return $this->belongsTo(EmployeeCategory::class, 'employee_category_id');
+    }
+
     public function location()
     {
         return $this->belongsTo(Location::class);

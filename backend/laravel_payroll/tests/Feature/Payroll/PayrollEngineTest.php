@@ -7,6 +7,7 @@ use App\Models\DeductionType;
 use App\Models\EarningType;
 use App\Models\Employee;
 use App\Models\EmployeeAnalysisAllocation;
+use App\Models\EmployeeCategory;
 use App\Models\EmployeeDeduction;
 use App\Models\EmployeeLoan;
 use App\Models\Journal;
@@ -37,6 +38,20 @@ beforeEach(function () {
     $this->run = PayrollRun::query()->firstOrFail();
     $this->calculator = app(PayrollCalculationService::class);
     $this->lifecycle = app(PayrollLifecycleService::class);
+});
+
+it('pays a fixed basic salary unless the employee category is timesheet based', function () {
+    $employee = Employee::query()->where('employee_number', 'EMP001')->firstOrFail();
+    $casual = EmployeeCategory::query()->where('code', 'casual')->firstOrFail();
+
+    $employee->update(['employee_category' => 'casual', 'employee_category_id' => $casual->id]);
+
+    $run = $this->calculator->calculate($this->run->fresh());
+    $result = $run->employeeResults->first(fn ($row) => $row->employee_id === $employee->id);
+
+    expect((float) $result->basic_salary)->toBe(14500.0)
+        ->and((float) $result->prorated_basic)->toBe(0.0)
+        ->and($result->warnings)->toContain('Basic salary is timesheet-based but no approved timesheet hours were found for this period.');
 });
 
 it('calculates a complete gross to net payroll for the seeded population', function () {

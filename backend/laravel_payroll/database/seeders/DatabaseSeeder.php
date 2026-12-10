@@ -20,6 +20,7 @@ class DatabaseSeeder extends Seeder
             ChartOfAccountSeeder::class,
             AnalysisCodeSeeder::class,
             SalaryGradeSeeder::class,
+            EmployeeCategorySeeder::class,
             ContributionTypeSeeder::class,
             EarningTypeSeeder::class,
             DeductionTypeSeeder::class,

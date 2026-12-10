@@ -23,6 +23,22 @@ beforeEach(function () {
     ];
 });
 
+it('creates a deduction type without a pay frequency input', function () {
+    $response = $this->withHeaders($this->headers)
+        ->postJson('/api/v1/deduction-types', [
+            'code' => 'TEST-DED',
+            'name' => 'Test Deduction',
+            'calculation_method' => 'fixed',
+            'amount' => 25,
+            'effective_from' => '2026-01-01',
+        ])
+        ->assertCreated();
+
+    expect($response->json('data.code'))->toBe('TEST-DED')
+        ->and((float) $response->json('data.amount'))->toBe(25.0)
+        ->and($response->json('data.frequency'))->toBeNull();
+});
+
 it('creates payroll periods from code, name, start and end dates', function () {
     $response = $this->withHeaders($this->headers)
         ->postJson('/api/v1/payroll-periods', [

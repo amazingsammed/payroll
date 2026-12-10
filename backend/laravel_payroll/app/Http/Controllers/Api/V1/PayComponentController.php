@@ -128,7 +128,7 @@ class PayComponentController extends ApiController
             ]);
         }
 
-        return array_merge($common, [
+        $rules = array_merge($common, [
             'max_amount' => ['nullable', 'numeric', 'min:0'],
             'min_amount' => ['nullable', 'numeric', 'min:0'],
             'start_date' => ['nullable', 'date'],
@@ -140,5 +140,10 @@ class PayComponentController extends ApiController
             'is_recurring' => ['sometimes', 'boolean'],
             'affects_net_pay' => ['sometimes', 'boolean'],
         ]);
+
+        // Deduction types do not store a pay frequency; it is a monthly deduction by design.
+        unset($rules['frequency']);
+
+        return $rules;
     }
 }

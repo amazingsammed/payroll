@@ -6,6 +6,7 @@ use App\Models\Business;
 use App\Models\DeductionType;
 use App\Models\EarningType;
 use App\Models\Employee;
+use App\Models\EmployeeCategory;
 use App\Models\PayrollGroup;
 use App\Models\Permission;
 use App\Models\Role;
@@ -50,7 +51,11 @@ it('seeds businesses, permissions, roles and users by default', function () {
 
     expect(Employee::query()->count())->toBe(20)
         ->and(Employee::query()->where('employee_number', 'EMP020')->exists())->toBeTrue()
-        ->and(Employee::query()->where('employee_number', 'EMP001')->firstOrFail()->trade_union)->toBe('UNICOF');
+        ->and(Employee::query()->where('employee_number', 'EMP001')->firstOrFail()->trade_union)->toBe('UNICOF')
+        ->and(Employee::query()->where('employee_number', 'EMP001')->firstOrFail()->employee_category_id)->not->toBeNull();
+
+    expect(EmployeeCategory::query()->where('code', 'casual')->firstOrFail()->is_timesheet_based)->toBeTrue()
+        ->and(EmployeeCategory::query()->where('code', 'junior')->firstOrFail()->is_timesheet_based)->toBeFalse();
 
     expect(EarningType::query()->where('code', 'BASIC')->exists())->toBeTrue()
         ->and(EarningType::query()->count())->toBeGreaterThanOrEqual(16)
@@ -72,6 +77,7 @@ it('seeds the default data idempotently', function () {
         'businesses' => Business::query()->count(),
         'accounts' => Account::query()->count(),
         'analysis_codes' => AnalysisCode::query()->count(),
+        'employee_categories' => EmployeeCategory::query()->count(),
         'earning_types' => EarningType::query()->count(),
         'deduction_types' => DeductionType::query()->count(),
         'payroll_groups' => PayrollGroup::query()->count(),
@@ -87,6 +93,7 @@ it('seeds the default data idempotently', function () {
         'businesses' => Business::query()->count(),
         'accounts' => Account::query()->count(),
         'analysis_codes' => AnalysisCode::query()->count(),
+        'employee_categories' => EmployeeCategory::query()->count(),
         'earning_types' => EarningType::query()->count(),
         'deduction_types' => DeductionType::query()->count(),
         'payroll_groups' => PayrollGroup::query()->count(),

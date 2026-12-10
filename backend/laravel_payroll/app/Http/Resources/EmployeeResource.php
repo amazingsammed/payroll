@@ -64,6 +64,9 @@ class EmployeeResource extends JsonResource
                 'business_unit' => $this->whenLoaded('businessUnit', fn () => ['id' => $this->businessUnit?->id, 'name' => $this->businessUnit?->name]),
                 'payroll_group' => $this->whenLoaded('payrollGroup', fn () => ['id' => $this->payrollGroup?->id, 'name' => $this->payrollGroup?->name, 'code' => $this->payrollGroup?->code]),
                 'employee_category' => $this->employee_category,
+                'employee_category_id' => $this->employee_category_id,
+                'employee_category_name' => $this->whenLoaded('category', fn () => $this->category?->name),
+                'is_timesheet_based' => $this->whenLoaded('category', fn () => $this->category?->is_timesheet_based),
             ],
             'statutory' => $canViewSalary ? [
                 'tin' => $this->tin,

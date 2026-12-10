@@ -1,0 +1,106 @@
+[
+  {
+    "code": "junior",
+    "name": "Junior",
+    "description": "Junior monthly-paid staff.",
+    "is_timesheet_based": false,
+    "is_active": true,
+    "sort_order": 10
+  },
+  {
+    "code": "senior",
+    "name": "Senior",
+    "description": "Senior monthly-paid staff.",
+    "is_timesheet_based": false,
+    "is_active": true,
+    "sort_order": 20
+  },
+  {
+    "code": "management",
+    "name": "Management",
+    "description": "Management and departmental heads.",
+    "is_timesheet_based": false,
+    "is_active": true,
+    "sort_order": 30
+  },
+  {
+    "code": "executive",
+    "name": "Executive",
+    "description": "Executive and C-suite roles.",
+    "is_timesheet_based": false,
+    "is_active": true,
+    "sort_order": 40
+  },
+  {
+    "code": "director",
+    "name": "Director",
+    "description": "Board and non-executive directors.",
+    "is_timesheet_based": false,
+    "is_active": true,
+    "sort_order": 50
+  },
+  {
+    "code": "supervisor",
+    "name": "Supervisor",
+    "description": "First-line supervisors and team leads.",
+    "is_timesheet_based": false,
+    "is_active": true,
+    "sort_order": 60
+  },
+  {
+    "code": "officer",
+    "name": "Officer",
+    "description": "Professional and administrative officers.",
+    "is_timesheet_based": false,
+    "is_active": true,
+    "sort_order": 70
+  },
+  {
+    "code": "technician",
+    "name": "Technician",
+    "description": "Technical and maintenance staff.",
+    "is_timesheet_based": false,
+    "is_active": true,
+    "sort_order": 80
+  },
+  {
+    "code": "general",
+    "name": "General",
+    "description": "General monthly-paid staff.",
+    "is_timesheet_based": false,
+    "is_active": true,
+    "sort_order": 90
+  },
+  {
+    "code": "intern",
+    "name": "Intern",
+    "description": "Interns and trainees.",
+    "is_timesheet_based": false,
+    "is_active": true,
+    "sort_order": 100
+  },
+  {
+    "code": "casual",
+    "name": "Casual",
+    "description": "Casual workers paid from approved timesheet hours.",
+    "is_timesheet_based": true,
+    "is_active": true,
+    "sort_order": 110
+  },
+  {
+    "code": "daily",
+    "name": "Daily",
+    "description": "Daily-rated workers paid from approved timesheet days.",
+    "is_timesheet_based": true,
+    "is_active": true,
+    "sort_order": 120
+  },
+  {
+    "code": "hourly",
+    "name": "Hourly",
+    "description": "Hourly-rated workers paid from approved timesheet hours.",
+    "is_timesheet_based": true,
+    "is_active": true,
+    "sort_order": 130
+  }
+]

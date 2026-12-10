@@ -7,6 +7,7 @@ use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\BudgetController;
 use App\Http\Controllers\Api\V1\BusinessController;
 use App\Http\Controllers\Api\V1\CompensationAssignmentController;
+use App\Http\Controllers\Api\V1\EmployeeCategoryController;
 use App\Http\Controllers\Api\V1\EmployeeController;
 use App\Http\Controllers\Api\V1\EssController;
 use App\Http\Controllers\Api\V1\ExportController;
@@ -53,6 +54,11 @@ Route::prefix('v1')->group(function () {
         Route::post('analysis-codes/{analysisCode}/dimensions', [AnalysisCodeController::class, 'storeDimension'])->middleware('permission:analysis.configure');
         Route::put('analysis-code-dimensions/{dimension}', [AnalysisCodeController::class, 'updateDimension'])->middleware('permission:analysis.configure');
         Route::delete('analysis-code-dimensions/{dimension}', [AnalysisCodeController::class, 'destroyDimension'])->middleware('permission:analysis.configure');
+
+        Route::get('employee-categories', [EmployeeCategoryController::class, 'index'])->middleware('permission:payroll.view');
+        Route::post('employee-categories', [EmployeeCategoryController::class, 'store'])->middleware('permission:payroll.configure');
+        Route::put('employee-categories/{employeeCategory}', [EmployeeCategoryController::class, 'update'])->middleware('permission:payroll.configure');
+        Route::delete('employee-categories/{employeeCategory}', [EmployeeCategoryController::class, 'destroy'])->middleware('permission:payroll.configure');
 
         Route::get('salary-grades', [SalaryGradeController::class, 'index']);
         Route::post('salary-grades', [SalaryGradeController::class, 'store'])->middleware('permission:payroll.configure');

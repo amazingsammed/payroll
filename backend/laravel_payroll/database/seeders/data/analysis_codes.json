@@ -31,7 +31,9 @@
       { "code": "supervisor", "name": "Supervisor" },
       { "code": "officer", "name": "Officer" },
       { "code": "technician", "name": "Technician" },
-      { "code": "intern", "name": "Intern" }
+      { "code": "intern", "name": "Intern" },
+      { "code": "daily", "name": "Daily" },
+      { "code": "hourly", "name": "Hourly" }
     ]
   },
   {

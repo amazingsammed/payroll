@@ -11,6 +11,7 @@ use App\Models\CostCentre;
 use App\Models\Currency;
 use App\Models\Department;
 use App\Models\Employee;
+use App\Models\EmployeeCategory;
 use App\Models\JobGrade;
 use App\Models\LegalEntity;
 use App\Models\Location;
@@ -72,6 +73,7 @@ class BusinessController extends ApiController
             'legal_entities' => LegalEntity::query()->orderBy('name')->get(),
             'branches' => Branch::query()->orderBy('name')->get(),
             'departments' => Department::query()->with('parent')->orderBy('name')->get(),
+            'employee_categories' => EmployeeCategory::query()->where('is_active', true)->orderBy('sort_order')->orderBy('name')->get(),
             'job_grades' => JobGrade::query()->orderBy('name')->get(),
             'salary_grades' => SalaryGrade::query()->where('is_active', true)->orderBy('name')->get(),
             'analysis_codes' => AnalysisCode::query()->with('dimensions')->orderBy('name')->get(),

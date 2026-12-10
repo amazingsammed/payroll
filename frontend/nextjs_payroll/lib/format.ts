@@ -31,7 +31,8 @@ export function dateTime(value: string | null | undefined): string {
   }).format(new Date(value));
 }
 
-export function titleCase(value: string): string {
+export function titleCase(value: string | null | undefined): string {
+  if (!value) return "—";
   return value.replaceAll("_", " ").replace(/\b\w/g, (character) => character.toUpperCase());
 }
 

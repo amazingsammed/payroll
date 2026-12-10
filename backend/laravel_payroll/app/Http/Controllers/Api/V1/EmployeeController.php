@@ -23,7 +23,7 @@ class EmployeeController extends ApiController
 {
     public function index(Request $request): JsonResponse
     {
-        $query = Employee::query()->with(['department', 'branch', 'salaryGrade', 'jobGrade', 'salaryStep', 'position', 'payrollGroup', 'location', 'costCentre', 'businessUnit', 'supervisor', 'salaryHistory']);
+        $query = Employee::query()->with(['department', 'branch', 'salaryGrade', 'jobGrade', 'salaryStep', 'position', 'payrollGroup', 'location', 'costCentre', 'businessUnit', 'supervisor', 'category', 'salaryHistory']);
 
         if ($search = $request->string('search')->toString()) {
             $query->where(fn ($q) => $q->where('employee_number', 'like', "%{$search}%")
@@ -77,7 +77,7 @@ class EmployeeController extends ApiController
             return $employee;
         });
 
-        return $this->created(new EmployeeResource($employee->load(['department', 'branch', 'salaryGrade', 'jobGrade', 'salaryStep', 'position', 'salaryHistory'])), 'Employee created.');
+        return $this->created(new EmployeeResource($employee->load(['department', 'branch', 'salaryGrade', 'jobGrade', 'salaryStep', 'position', 'payrollGroup', 'category', 'salaryHistory'])), 'Employee created.');
     }
 
     public function show(Request $request, Employee $employee): JsonResponse
@@ -89,7 +89,7 @@ class EmployeeController extends ApiController
             return $this->fail('You do not have permission to view this employee.', 403);
         }
 
-        $employee->load(['department', 'branch', 'salaryGrade', 'jobGrade', 'salaryStep', 'position', 'payrollGroup', 'location', 'costCentre', 'businessUnit', 'supervisor', 'contracts', 'salaryHistory', 'leaveBalances.leaveType', 'loans']);
+        $employee->load(['department', 'branch', 'salaryGrade', 'jobGrade', 'salaryStep', 'position', 'payrollGroup', 'location', 'costCentre', 'businessUnit', 'supervisor', 'category', 'contracts', 'salaryHistory', 'leaveBalances.leaveType', 'loans']);
 
         return $this->ok(new EmployeeResource($employee));
     }
@@ -102,7 +102,7 @@ class EmployeeController extends ApiController
             return $this->fail('This user account is not linked to an employee record.', 404);
         }
 
-        $employee->load(['department', 'branch', 'salaryGrade', 'jobGrade', 'salaryStep', 'position', 'payrollGroup', 'location', 'costCentre', 'businessUnit', 'salaryHistory', 'leaveBalances.leaveType', 'loans']);
+        $employee->load(['department', 'branch', 'salaryGrade', 'jobGrade', 'salaryStep', 'position', 'payrollGroup', 'location', 'costCentre', 'businessUnit', 'category', 'salaryHistory', 'leaveBalances.leaveType', 'loans']);
 
         return $this->ok(new EmployeeResource($employee));
     }
@@ -119,7 +119,7 @@ class EmployeeController extends ApiController
 
         $employee->update($data);
 
-        return $this->ok(new EmployeeResource($employee->fresh(['department', 'branch', 'salaryGrade', 'jobGrade', 'salaryStep', 'position', 'salaryHistory'])), 'Employee updated.');
+        return $this->ok(new EmployeeResource($employee->fresh(['department', 'branch', 'salaryGrade', 'jobGrade', 'salaryStep', 'position', 'payrollGroup', 'category', 'salaryHistory'])), 'Employee updated.');
     }
 
     public function destroy(Employee $employee): JsonResponse
