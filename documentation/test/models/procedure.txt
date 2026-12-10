@@ -1,0 +1,23 @@
+-. create salary grade(grade and steps)
+-. create employee category(timesheet or no timesheet)
+-. create payroll group(grouping employee per payroll run)
+1. create and setup employee
+2. record timesheet
+3. create pay period
+4. create a payroll run sequence(desc,period,paygroup,type)
+
+
+basic salary calculation
+check if employee category uses timesheet
+  if yes
+    take monthly salary
+    take monthly hours
+    find the rate per hour
+    find the hours absent
+    deduct from monthly basic
+    return amount
+  if no
+    return the monthly basic
+
+calculate overtime
+
