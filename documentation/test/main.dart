@@ -25,7 +25,8 @@ void main() {
     employees: buildEmployees(),
     period: period,
     timesheets: conversion.timesheets,
-    deductions: buildDeductions(),
+    // deductions: buildDeductions(),
+    deductions: [],
   );
 
   _printRun(run);

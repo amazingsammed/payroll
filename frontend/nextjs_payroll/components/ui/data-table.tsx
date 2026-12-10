@@ -1,7 +1,8 @@
 "use client";
 
-import { ChevronDown, ChevronUp, ChevronsUpDown, Search } from "lucide-react";
+import { ChevronDown, ChevronUp, ChevronsUpDown, Columns3, Search } from "lucide-react";
 import { useMemo, useState, type ReactNode } from "react";
+import { DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator } from "@/components/ui/dropdown-menu";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { cn, input } from "@/lib/ui";
 
@@ -31,6 +32,7 @@ export function DataTable<T>({
   emptyMessage = "No records found.",
   rowClassName,
   initialSort,
+  enableColumnVisibility = false,
 }: {
   columns: DataTableColumn<T>[];
   data: T[];
@@ -46,10 +48,12 @@ export function DataTable<T>({
   emptyMessage?: string;
   rowClassName?: (row: T) => string | undefined;
   initialSort?: SortState;
+  enableColumnVisibility?: boolean;
 }) {
   const [query, setQuery] = useState("");
   const [sort, setSort] = useState<SortState>(initialSort ?? null);
   const [page, setPage] = useState(1);
+  const [hiddenColumns, setHiddenColumns] = useState<Set<string>>(new Set());
 
   const filtered = useMemo(() => {
     let rows = data;
@@ -77,7 +81,24 @@ export function DataTable<T>({
   const pageCount = Math.max(1, Math.ceil(filtered.length / pageSize));
   const currentPage = Math.min(page, pageCount);
   const visible = showPagination ? filtered.slice((currentPage - 1) * pageSize, currentPage * pageSize) : filtered;
-  const columnCount = columns.length + (actions ? 1 : 0);
+  const visibleColumns = columns.filter((column) => !hiddenColumns.has(column.key));
+  const columnCount = visibleColumns.length + (actions ? 1 : 0);
+
+  function toggleColumn(key: string) {
+    setHiddenColumns((current) => {
+      const next = new Set(current);
+      if (next.has(key)) {
+        next.delete(key);
+      } else {
+        next.add(key);
+      }
+      return next;
+    });
+  }
+
+  function columnLabel(column: DataTableColumn<T>) {
+    return typeof column.header === "string" ? column.header : column.key;
+  }
 
   function toggleSort(column: DataTableColumn<T>) {
     if (!column.sortValue) return;
@@ -96,7 +117,7 @@ export function DataTable<T>({
 
   return (
     <div>
-      {searchText || toolbar ? (
+      {searchText || toolbar || enableColumnVisibility ? (
         <div className="flex flex-wrap items-center gap-3 border-b border-slate-100 px-4 py-3">
           {searchText ? (
             <div className="relative min-w-[220px] flex-1">
@@ -113,7 +134,29 @@ export function DataTable<T>({
             </div>
           ) : null}
           {toolbar ? <div className="flex flex-wrap items-center gap-2">{toolbar}</div> : null}
-          <span className="ml-auto text-xs text-slate-400">{filtered.length} row(s)</span>
+          <span className={cn("text-xs text-slate-400", !searchText && !toolbar ? "mr-auto" : "ml-auto")}>{filtered.length} row(s)</span>
+          {enableColumnVisibility ? (
+            <DropdownMenu
+              align="end"
+              label="Toggle columns"
+              triggerClassName="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-600 shadow-sm transition hover:bg-slate-50"
+              trigger={<><Columns3 size={14} /> View</>}
+            >
+              <DropdownMenuLabel>Toggle columns</DropdownMenuLabel>
+              <DropdownMenuSeparator />
+              {columns.map((column) => (
+                <DropdownMenuCheckboxItem
+                  key={column.key}
+                  checked={!hiddenColumns.has(column.key)}
+                  onCheckedChange={() => toggleColumn(column.key)}
+                >
+                  {columnLabel(column)}
+                </DropdownMenuCheckboxItem>
+              ))}
+              <DropdownMenuSeparator />
+              <DropdownMenuItem onClick={() => setHiddenColumns(new Set())}>Reset columns</DropdownMenuItem>
+            </DropdownMenu>
+          ) : null}
         </div>
       ) : null}
 
@@ -121,7 +164,7 @@ export function DataTable<T>({
         <Table>
           <TableHeader>
             <TableRow>
-              {columns.map((column) => (
+              {visibleColumns.map((column) => (
                 <TableHead key={column.key} className={column.headerClassName}>
                   {column.sortValue ? (
                     <button type="button" className="inline-flex items-center gap-1.5 uppercase hover:text-slate-700" onClick={() => toggleSort(column)}>
@@ -145,7 +188,7 @@ export function DataTable<T>({
                 className={cn(onRowClick ? "cursor-pointer" : undefined, rowClassName?.(row))}
                 onClick={onRowClick ? () => onRowClick(row) : undefined}
               >
-                {columns.map((column) => (
+                {visibleColumns.map((column) => (
                   <TableCell key={column.key} className={column.className}>{column.cell(row)}</TableCell>
                 ))}
                 {actions ? <TableCell className="text-right" onClick={(event) => event.stopPropagation()}>{actions(row)}</TableCell> : null}

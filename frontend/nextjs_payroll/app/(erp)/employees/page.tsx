@@ -3,11 +3,12 @@
 import { useAuth } from "@/components/auth-context";
 import { ErrorBanner, PageHeader, Pagination, Panel, StatusBadge } from "@/components/ui";
 import { DataTable, type DataTableColumn } from "@/components/ui/data-table";
+import { DropdownMenu, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator } from "@/components/ui/dropdown-menu";
 import { api, apiData, queryString } from "@/lib/api";
 import { date, money, titleCase } from "@/lib/format";
 import type { Employee, Paginated } from "@/lib/types";
 import { buttonPrimary, input, label } from "@/lib/ui";
-import { Plus, Search } from "lucide-react";
+import { Archive, Copy, Eye, MoreVertical, Pencil, Plus, Search } from "lucide-react";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 
@@ -48,6 +49,27 @@ export default function EmployeesPage() {
     apiData<Meta>("/business/meta").then(setMeta).catch(() => undefined);
   }, []);
 
+  async function copyCode(code: string) {
+    try {
+      await navigator.clipboard.writeText(code);
+    } catch {
+      // Clipboard access can be blocked by the browser; the action is non-critical.
+    }
+  }
+
+  async function archive(employee: Employee) {
+    if (!window.confirm(`Archive ${employee.full_name} (${employee.employee_number})? The record is soft-deleted and can be restored from the database.`)) {
+      return;
+    }
+
+    try {
+      await api(`/employees/${employee.id}`, { method: "DELETE" });
+      load();
+    } catch (exception) {
+      setError((exception as Error).message);
+    }
+  }
+
   const columns: DataTableColumn<Employee>[] = [
     {
       key: "employee",
@@ -72,6 +94,8 @@ export default function EmployeesPage() {
     },
     { key: "department", header: "Department", cell: (employee) => employee.employment.department?.name ?? "—" },
     { key: "branch", header: "Branch", cell: (employee) => employee.employment.branch?.name ?? "—" },
+    { key: "section", header: "Section", cell: (employee) => employee.section ?? "—" },
+    { key: "union", header: "Trade union", cell: (employee) => employee.trade_union ?? "—" },
     { key: "status", header: "Status", cell: (employee) => <StatusBadge status={employee.employment.status} /> },
     {
       key: "salary",
@@ -105,7 +129,7 @@ export default function EmployeesPage() {
             <label className={label}>Search</label>
             <div className="relative">
               <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
-              <input className={`${input} pl-9`} placeholder="Employee number, name, TIN, SSNIT…" value={search} onChange={(event) => { setSearch(event.target.value); setPage(1); }} />
+              <input className={`${input} pl-9`} placeholder="Employee code, name, TIN, SSNIT…" value={search} onChange={(event) => { setSearch(event.target.value); setPage(1); }} />
             </div>
           </div>
           <div className="w-52">
@@ -134,6 +158,29 @@ export default function EmployeesPage() {
           getRowId={(employee) => employee.id}
           emptyMessage={loading ? "Loading employees…" : "No employees found. Adjust the filters or add your first employee."}
           showPagination={false}
+          enableColumnVisibility
+          actionsHeader="Actions"
+          actions={(employee) => (
+            <DropdownMenu
+              label={`Actions for ${employee.full_name}`}
+              align="end"
+              triggerClassName="rounded-md p-1.5 text-slate-500 transition hover:bg-slate-100 hover:text-slate-700"
+              trigger={<MoreVertical size={16} />}
+            >
+              <DropdownMenuLabel>{employee.employee_number}</DropdownMenuLabel>
+              <DropdownMenuItem href={`/employees/${employee.id}`} icon={<Eye size={14} />}>View profile</DropdownMenuItem>
+              {can("employee.update") ? (
+                <DropdownMenuItem href={`/employees/${employee.id}/edit`} icon={<Pencil size={14} />}>Edit employee</DropdownMenuItem>
+              ) : null}
+              <DropdownMenuItem onClick={() => copyCode(employee.employee_number)} icon={<Copy size={14} />}>Copy employee code</DropdownMenuItem>
+              {can("employee.delete") ? (
+                <>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem danger onClick={() => archive(employee)} icon={<Archive size={14} />}>Archive employee</DropdownMenuItem>
+                </>
+              ) : null}
+            </DropdownMenu>
+          )}
         />
         <Pagination page={page} lastPage={pagination.lastPage} total={pagination.total} onChange={setPage} />
       </Panel>

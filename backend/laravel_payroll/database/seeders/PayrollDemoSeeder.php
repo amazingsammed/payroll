@@ -2,7 +2,6 @@
 
 namespace Database\Seeders;
 
-use App\Models\Account;
 use App\Models\AccountingPeriod;
 use App\Models\AnalysisDimension;
 use App\Models\AnalysisDimensionValue;
@@ -36,7 +35,7 @@ use Illuminate\Database\Seeder;
 /**
  * Full payroll scenario used by the feature tests.
  *
- * Default seeding only provisions the business, permissions, roles and users.
+ * Default seeding provisions the business, lookups, chart of accounts and pay components.
  * This seeder adds the accounting setup, compensation data and a draft payroll
  * run that the payroll and API tests assert against.
  */
@@ -50,6 +49,8 @@ class PayrollDemoSeeder extends Seeder
             AnalysisCodeSeeder::class,
             SalaryGradeSeeder::class,
             ContributionTypeSeeder::class,
+            EarningTypeSeeder::class,
+            DeductionTypeSeeder::class,
             PayrollGroupSeeder::class,
             PermissionSeeder::class,
             RoleSeeder::class,
@@ -253,72 +254,8 @@ class PayrollDemoSeeder extends Seeder
             );
         }
 
-        $earningTypes = [
-            ['BASIC', 'Basic Salary', 'fixed', 0, null, true, true, true, true, false, false, '5100'],
-            ['HOUSING', 'Housing Allowance', 'percentage_basic', 0, 10, true, true, false, true, false, false, '5200'],
-            ['TRANSPORT', 'Transport Allowance', 'fixed', 300, null, true, false, false, true, false, false, '5300'],
-            ['MEDICAL', 'Medical Allowance', 'fixed', 150, null, true, false, false, true, false, false, '5700'],
-            ['RESPONSIBILITY', 'Responsibility Allowance', 'percentage_basic', 0, 8, true, true, false, true, false, false, '5200'],
-            ['OVERTIME', 'Overtime', 'hourly', 0, null, true, false, false, true, true, false, '5400'],
-            ['BONUS', 'Annual Bonus', 'manual', 0, null, true, false, false, true, false, true, '5500'],
-            ['COMMISSION', 'Sales Commission', 'manual', 0, null, true, false, false, true, false, false, '5200'],
-            ['PERFORMANCE', 'Performance Bonus', 'manual', 0, null, true, false, false, true, false, true, '5500'],
-            ['ARREARS', 'Salary Arrears', 'manual', 0, null, true, true, false, true, false, false, '5100'],
-        ];
-
-        $earningModels = [];
-        foreach ($earningTypes as [$code, $name, $method, $amount, $pct, $taxable, $pensionable, $basic, $gross, $overtime, $bonus, $accountCode]) {
-            $account = Account::query()->where('bus_id', $org->id)->where('code', $accountCode)->first();
-            $earningModels[$code] = EarningType::query()->updateOrCreate(
-                ['bus_id' => $org->id, 'code' => $code],
-                [
-                    'name' => $name,
-                    'calculation_method' => $method,
-                    'amount' => $amount,
-                    'percentage' => $pct,
-                    'frequency' => 'monthly',
-                    'is_taxable' => $taxable,
-                    'is_pensionable' => $pensionable,
-                    'is_basic' => $basic,
-                    'include_in_gross' => $gross,
-                    'is_overtime' => $overtime,
-                    'is_bonus' => $bonus,
-                    'is_active' => true,
-                    'debit_account_id' => $account?->id,
-                    'effective_from' => '2026-01-01',
-                ]
-            );
-        }
-
-        $deductionTypes = [
-            ['COOP', 'Cooperative Deduction', 'fixed', 100, null, null, null, 60, false, '2180'],
-            ['UNION', 'Union Dues', 'fixed', 50, null, null, null, 70, false, '2180'],
-            ['PROVIDENT', 'Provident Fund', 'percentage_basic', 0, 2, null, null, 30, false, '2180'],
-            ['STAFF-PURCHASE', 'Staff Purchases', 'fixed', 0, null, null, null, 80, false, '2180'],
-            ['COURT', 'Court Ordered Garnishment', 'fixed', 0, null, null, null, 25, false, '2180'],
-        ];
-
-        $deductionModels = [];
-        foreach ($deductionTypes as [$code, $name, $method, $amount, $pct, $max, $min, $priority, $statutory, $accountCode]) {
-            $account = Account::query()->where('bus_id', $org->id)->where('code', $accountCode)->first();
-            $deductionModels[$code] = DeductionType::query()->updateOrCreate(
-                ['bus_id' => $org->id, 'code' => $code],
-                [
-                    'name' => $name,
-                    'calculation_method' => $method,
-                    'amount' => $amount,
-                    'percentage' => $pct,
-                    'max_amount' => $max,
-                    'min_amount' => $min,
-                    'priority' => $priority,
-                    'is_statutory' => $statutory,
-                    'is_recurring' => true,
-                    'is_active' => true,
-                    'credit_account_id' => $account?->id,
-                    'effective_from' => '2026-01-01',
-                ]
-            );
-        }
+        $earningModels = EarningType::query()->where('bus_id', $org->id)->get()->keyBy('code');
+        $deductionModels = DeductionType::query()->where('bus_id', $org->id)->get()->keyBy('code');
 
         $employees = [
             ['EMP001', 'Ama', 'Akosua', 'Mensah', 'F', 'C1', 3, 'FIN-MGR', 0, 14500, 'senior', 'FIN', 0, 'MGMT'],

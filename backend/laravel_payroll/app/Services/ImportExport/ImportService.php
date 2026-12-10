@@ -672,8 +672,9 @@ class ImportService
     private function normaliseHeader(string $header): string
     {
         $header = strtolower(trim($header));
+        $header = str_replace([' ', '-', '.'], '_', $header);
 
-        return str_replace([' ', '-', '.'], '_', $header);
+        return $header === 'employee_code' ? 'employee_number' : $header;
     }
 
     private function associate(array $rows): array

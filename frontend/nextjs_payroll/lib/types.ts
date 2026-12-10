@@ -22,19 +22,32 @@ export type Paginated<T> = {
 export type Employee = {
   id: number;
   employee_number: string;
+  employee_code?: string;
   first_name: string;
   middle_name?: string;
   last_name: string;
   full_name: string;
+  date_of_birth?: string | null;
+  gender?: string | null;
+  marital_status?: string | null;
+  number_of_children?: number | null;
+  section?: string | null;
+  rank_class?: string | null;
+  trade_union?: string | null;
+  nationality?: string | null;
+  residential_address?: string | null;
   email?: string;
   phone?: string;
   employment: {
     date: string;
+    date_confirmed?: string | null;
+    date_terminated?: string | null;
     status: string;
     type: string;
+    contract_type?: string;
     job_title?: string;
-    department?: { id: number; name: string } | null;
-    branch?: { id: number; name: string } | null;
+    department?: { id: number; name: string; code?: string } | null;
+    branch?: { id: number; name: string; code?: string } | null;
     grade?: { id: number; name: string; code: string } | null;
     step?: { id: number; step_number: number } | null;
     position?: { id: number; title: string } | null;

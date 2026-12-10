@@ -34,6 +34,7 @@ class TimesheetImportService
     /** @var array<string, string> */
     private const HEADER_ALIASES = [
         'employee_number' => 'employee_number',
+        'employee_code' => 'employee_number',
         'employee_id' => 'employee_number',
         'employee_no' => 'employee_number',
         'employee' => 'employee_number',

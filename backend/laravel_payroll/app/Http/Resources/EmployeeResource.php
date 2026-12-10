@@ -17,6 +17,7 @@ class EmployeeResource extends JsonResource
         return [
             'id' => $this->id,
             'employee_number' => $this->employee_number,
+            'employee_code' => $this->employee_number,
             'first_name' => $this->first_name,
             'middle_name' => $this->middle_name,
             'last_name' => $this->last_name,
@@ -30,6 +31,7 @@ class EmployeeResource extends JsonResource
             'number_of_children' => $this->number_of_children,
             'section' => $this->section,
             'rank_class' => $this->rank_class,
+            'trade_union' => $this->trade_union,
             'residential_address' => $this->residential_address,
             'phone' => $this->phone,
             'email' => $this->email,

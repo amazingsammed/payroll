@@ -6,7 +6,7 @@ import { api, apiData, apiPage } from "@/lib/api";
 import { date, money, titleCase } from "@/lib/format";
 import type { Employee } from "@/lib/types";
 import { buttonPrimary, buttonSecondary, input, label } from "@/lib/ui";
-import { ArrowLeft, Plus } from "lucide-react";
+import { ArrowLeft, Pencil, Plus } from "lucide-react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -149,6 +149,15 @@ export default function EmployeeProfilePage() {
   if (!employee) return <Loading label="Loading employee record" />;
 
   const initials = employee.full_name.split(" ").map((part) => part[0]).slice(0, 2).join("");
+  const basicMonthly = employee.current_salary ? Number(employee.current_salary.basic_salary) : null;
+  const recurringEarnings = earnings.reduce((total, earning) => {
+    const amount = Number(earning.amount ?? 0);
+    const percentage = Number(earning.percentage ?? 0);
+    if (amount > 0) return total + amount;
+    if (percentage > 0 && basicMonthly) return total + (basicMonthly * percentage) / 100;
+    return total;
+  }, 0);
+  const estimatedGross = (basicMonthly ?? 0) + recurringEarnings;
 
   return (
     <div>
@@ -161,6 +170,7 @@ export default function EmployeeProfilePage() {
         actions={
           <div className="flex flex-wrap gap-2">
             <span className="inline-flex items-center rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-600"><StatusBadge status={employee.employment.status} /></span>
+            {can("employee.update") ? <Link href={`/employees/${employee.id}/edit`} className={buttonSecondary}><Pencil size={14} /> Edit</Link> : null}
             {can("employee.salary.update") ? <button className={buttonSecondary} onClick={() => setSalaryOpen(true)}>Salary change</button> : null}
             {can("employee.salary.update") ? <button className={buttonPrimary} onClick={() => setEarningOpen(true)}><Plus size={15} /> Assign earning</button> : null}
             {can("employee.salary.update") ? <button className={buttonSecondary} onClick={() => setDeductionOpen(true)}><Plus size={14} /> Assign deduction</button> : null}
@@ -192,10 +202,38 @@ export default function EmployeeProfilePage() {
       </div>
 
       {tab === "overview" ? (
-        <div className="grid gap-5 lg:grid-cols-2">
-          <Panel title="Employment information">
-            <dl className="divide-y divide-slate-100">
+        <div className="space-y-5">
+          <Panel title="Current basic salary" subtitle="Effective basic pay used by the payroll engine for this employee.">
+            <div className="grid gap-5 p-5 sm:grid-cols-2 lg:grid-cols-4">
+              <div className="sm:col-span-2">
+                <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-400">Current basic</p>
+                <p className="mt-1 text-3xl font-semibold tracking-tight text-slate-900 tabular-nums">
+                  {employee.current_salary ? money(employee.current_salary.basic_salary, employee.current_salary.currency) : "Restricted"}
+                </p>
+                <p className="mt-1 text-xs text-slate-500">
+                  {employee.current_salary ? `Effective from ${date(employee.current_salary.effective_from)}` : "Salary visibility is restricted for your role."}
+                </p>
+              </div>
+              <Detail label="Annual basic" value={basicMonthly !== null ? money(basicMonthly * 12, employee.current_salary?.currency) : "—"} />
+              <Detail
+                label="Grade / step"
+                value={`${employee.employment.grade?.name ?? "No grade"}${employee.employment.step ? ` · Step ${employee.employment.step.step_number}` : ""}`}
+              />
+              <Detail label="Recurring earnings" value={money(recurringEarnings, employee.current_salary?.currency)} />
+              <Detail label="Estimated gross" value={money(estimatedGross, employee.current_salary?.currency)} />
+              <Detail label="Payroll group" value={employee.employment.payroll_group?.name ?? "—"} />
+              <Detail label="Status" value={titleCase(employee.employment.status)} />
+            </div>
+          </Panel>
+
+          <div className="grid gap-5 lg:grid-cols-2">
+            <Panel title="Employment information">
+              <dl className="divide-y divide-slate-100">
               {[
+                ["Date of birth", employee.date_of_birth ? date(employee.date_of_birth) : null],
+                ["Section", employee.section],
+                ["Rank / class", employee.rank_class],
+                ["Trade union", employee.trade_union],
                 ["Position", employee.employment.position?.title],
                 ["Grade", employee.employment.grade?.name],
                 ["Step", employee.employment.step?.step_number ? String(employee.employment.step.step_number) : null],
@@ -231,6 +269,7 @@ export default function EmployeeProfilePage() {
               </Table>
             </div>
           </Panel>
+          </div>
         </div>
       ) : null}
 

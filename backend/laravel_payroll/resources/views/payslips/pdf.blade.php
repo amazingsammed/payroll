@@ -53,7 +53,7 @@
 <table class="grid">
     <tr>
         <td class="label">Employee</td><td class="value">{{ $employee->full_name }}</td>
-        <td class="label">Employee Number</td><td class="value">{{ $employee->employee_number }}</td>
+        <td class="label">Employee Code</td><td class="value">{{ $employee->employee_number }}</td>
     </tr>
     <tr>
         <td class="label">Department</td><td class="value">{{ $employee->department?->name ?? '—' }}</td>

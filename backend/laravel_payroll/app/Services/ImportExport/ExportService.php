@@ -95,7 +95,7 @@ class ExportService
             ->get();
 
         return [
-            'headers' => ['Employee Number', 'First Name', 'Last Name', 'Department', 'Branch', 'Basic', 'Gross', 'PAYE', 'Employee Pension', 'Total Deductions', 'Net Pay', 'Employer Cost'],
+            'headers' => ['Employee Code', 'First Name', 'Last Name', 'Department', 'Branch', 'Basic', 'Gross', 'PAYE', 'Employee Pension', 'Total Deductions', 'Net Pay', 'Employer Cost'],
             'rows' => $rows->map(fn ($r) => array_values((array) $r))->all(),
             'filename' => 'payroll-register-'.$run->run_number,
         ];
@@ -111,7 +111,7 @@ class ExportService
             ->orderBy('employees.employee_number')->get();
 
         return [
-            'headers' => ['Employee Number', 'TIN', 'First Name', 'Last Name', 'Taxable Earnings', 'Pension', 'PAYE', 'YTD PAYE'],
+            'headers' => ['Employee Code', 'TIN', 'First Name', 'Last Name', 'Taxable Earnings', 'Pension', 'PAYE', 'YTD PAYE'],
             'rows' => $rows->map(fn ($r) => array_values((array) $r))->all(),
             'filename' => 'gra-paye-schedule-'.$run->period?->code,
         ];
@@ -127,7 +127,7 @@ class ExportService
             ->orderBy('employees.employee_number')->get();
 
         return [
-            'headers' => ['SSNIT Number', 'Employee Number', 'First Name', 'Last Name', 'Pensionable Earnings', 'Tier 1 Employee', 'Tier 2 Employee', 'Tier 3 Employee', 'Tier 1 Employer'],
+            'headers' => ['SSNIT Number', 'Employee Code', 'First Name', 'Last Name', 'Pensionable Earnings', 'Tier 1 Employee', 'Tier 2 Employee', 'Tier 3 Employee', 'Tier 1 Employer'],
             'rows' => $rows->map(fn ($r) => array_values((array) $r))->all(),
             'filename' => 'ssnit-schedule-'.$run->period?->code,
         ];
@@ -140,7 +140,7 @@ class ExportService
             ->orderBy('employee_number')->get();
 
         return [
-            'headers' => ['Employee Number', 'First Name', 'Middle Name', 'Last Name', 'Gender', 'Employment Date', 'Status', 'Type', 'Job Title', 'Position', 'Grade', 'Department', 'Branch', 'Payroll Group', 'TIN', 'SSNIT Number', 'Phone', 'Email'],
+            'headers' => ['Employee Code', 'First Name', 'Middle Name', 'Last Name', 'Gender', 'Employment Date', 'Status', 'Type', 'Job Title', 'Position', 'Grade', 'Department', 'Branch', 'Payroll Group', 'TIN', 'SSNIT Number', 'Phone', 'Email'],
             'rows' => $rows->map(fn ($e) => [
                 $e->employee_number, $e->first_name, $e->middle_name, $e->last_name, $e->gender,
                 $e->employment_date?->toDateString(), $e->employment_status, $e->employment_type,
@@ -232,7 +232,7 @@ class ExportService
             ->get();
 
         return [
-            'headers' => ['Employee Number', 'First Name', 'Last Name', 'Loan Number', 'Principal', 'Balance', 'Installment'],
+            'headers' => ['Employee Code', 'First Name', 'Last Name', 'Loan Number', 'Principal', 'Balance', 'Installment'],
             'rows' => $rows->map(fn ($r) => array_values((array) $r))->all(),
             'filename' => 'employee-loan-balances',
         ];

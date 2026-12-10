@@ -3,6 +3,8 @@
 use App\Models\Account;
 use App\Models\AnalysisCode;
 use App\Models\Business;
+use App\Models\DeductionType;
+use App\Models\EarningType;
 use App\Models\Employee;
 use App\Models\PayrollGroup;
 use App\Models\Permission;
@@ -43,7 +45,17 @@ it('seeds businesses, permissions, roles and users by default', function () {
 
     expect($codes['marital_status']->dimensions_count)->toBeGreaterThan(0)
         ->and($codes['bank']->dimensions_count)->toBeGreaterThan(5)
+        ->and($codes['trade_union']->dimensions_count)->toBeGreaterThan(5)
         ->and(PayrollGroup::query()->where('code', 'MONTHLY')->exists())->toBeTrue();
+
+    expect(Employee::query()->count())->toBe(20)
+        ->and(Employee::query()->where('employee_number', 'EMP020')->exists())->toBeTrue()
+        ->and(Employee::query()->where('employee_number', 'EMP001')->firstOrFail()->trade_union)->toBe('UNICOF');
+
+    expect(EarningType::query()->where('code', 'BASIC')->exists())->toBeTrue()
+        ->and(EarningType::query()->count())->toBeGreaterThanOrEqual(16)
+        ->and(DeductionType::query()->where('code', 'UNION')->exists())->toBeTrue()
+        ->and(DeductionType::query()->count())->toBeGreaterThanOrEqual(11);
 
     $admin = User::query()->where('email', 'admin@samtech.com')->firstOrFail();
 
@@ -53,14 +65,17 @@ it('seeds businesses, permissions, roles and users by default', function () {
         ->and($admin->hasPermission('payroll.calculate', $org->id))->toBeTrue();
 });
 
-it('seeds the default data idempotently and without payroll demo records', function () {
+it('seeds the default data idempotently', function () {
     $this->seed(DatabaseSeeder::class);
 
     $counts = [
         'businesses' => Business::query()->count(),
         'accounts' => Account::query()->count(),
         'analysis_codes' => AnalysisCode::query()->count(),
+        'earning_types' => EarningType::query()->count(),
+        'deduction_types' => DeductionType::query()->count(),
         'payroll_groups' => PayrollGroup::query()->count(),
+        'employees' => Employee::query()->count(),
         'permissions' => Permission::query()->count(),
         'roles' => Role::query()->count(),
         'users' => User::query()->count(),
@@ -72,10 +87,13 @@ it('seeds the default data idempotently and without payroll demo records', funct
         'businesses' => Business::query()->count(),
         'accounts' => Account::query()->count(),
         'analysis_codes' => AnalysisCode::query()->count(),
+        'earning_types' => EarningType::query()->count(),
+        'deduction_types' => DeductionType::query()->count(),
         'payroll_groups' => PayrollGroup::query()->count(),
+        'employees' => Employee::query()->count(),
         'permissions' => Permission::query()->count(),
         'roles' => Role::query()->count(),
         'users' => User::query()->count(),
     ])->toBe($counts)
-        ->and(Employee::query()->count())->toBe(0);
+        ->and($counts['employees'])->toBe(20);
 });

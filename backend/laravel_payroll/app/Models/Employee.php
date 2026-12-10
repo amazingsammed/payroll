@@ -26,6 +26,7 @@ class Employee extends BaseModel
             'tax_relief_details' => 'array',
             'secondary_employment' => 'boolean',
             'tier3_monthly' => 'decimal:2',
+            'number_of_children' => 'integer',
         ];
     }
 

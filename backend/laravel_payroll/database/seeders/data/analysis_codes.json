@@ -80,8 +80,7 @@
     "description": "Employee gender options.",
     "dimensions": [
       { "code": "male", "name": "Male" },
-      { "code": "female", "name": "Female" },
-      { "code": "other", "name": "Other" }
+      { "code": "female", "name": "Female" }
     ]
   },
   {
@@ -111,10 +110,7 @@
     "dimensions": [
       { "code": "single", "name": "Single" },
       { "code": "married", "name": "Married" },
-      { "code": "divorced", "name": "Divorced" },
-      { "code": "widowed", "name": "Widowed" },
-      { "code": "separated", "name": "Separated" },
-      { "code": "cohabiting", "name": "Cohabiting" }
+      { "code": "divorced", "name": "Divorced" }
     ]
   },
   {
@@ -147,7 +143,29 @@
       { "code": "executive", "name": "Executive" },
       { "code": "senior_staff", "name": "Senior Staff" },
       { "code": "junior_staff", "name": "Junior Staff" },
+      { "code": "officer", "name": "Officer" },
+      { "code": "technician", "name": "Technician" },
       { "code": "director", "name": "Director" }
+    ]
+  },
+  {
+    "code": "trade_union",
+    "name": "Trade Union",
+    "description": "Trade union or staff association membership options.",
+    "dimensions": [
+      { "code": "none", "name": "None" },
+      { "code": "tuc", "name": "Trades Union Congress (TUC)" },
+      { "code": "icu", "name": "Industrial and Commercial Workers Union (ICU)" },
+      { "code": "unicof", "name": "Union of Industry, Commerce and Finance (UNICOF)" },
+      { "code": "pswu", "name": "Public Services Workers Union (PSWU)" },
+      { "code": "clogsag", "name": "CLOGSAG" },
+      { "code": "gawu", "name": "General Agricultural Workers Union (GAWU)" },
+      { "code": "hswu", "name": "Health Services Workers Union (HSWU)" },
+      { "code": "gnat", "name": "Ghana National Association of Teachers (GNAT)" },
+      { "code": "nagrat", "name": "NAGRAT" },
+      { "code": "cbwu", "name": "Construction and Building Workers Union (CBWU)" },
+      { "code": "mdu", "name": "Maritime and Dockworkers Union (MDU)" },
+      { "code": "gprtu", "name": "Ghana Private Road Transport Union (GPRTU)" }
     ]
   },
   {

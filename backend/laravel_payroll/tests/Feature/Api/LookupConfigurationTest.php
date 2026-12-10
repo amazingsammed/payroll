@@ -1,6 +1,11 @@
 <?php
 
+use App\Models\Branch;
 use App\Models\Business;
+use App\Models\Department;
+use App\Models\Employee;
+use App\Models\PayrollGroup;
+use App\Models\SalaryGrade;
 use Database\Seeders\PayrollDemoSeeder;
 use Database\Seeders\StatutorySeeder;
 
@@ -34,6 +39,7 @@ it('lists and manages analysis lookup codes and dimensions', function () {
         'marital_status',
         'section',
         'rank_class',
+        'trade_union',
         'bank',
     );
 
@@ -78,14 +84,14 @@ it('manages salary grades and derives employee basic salary from the grade step'
         ->and($grade['maximum_basic'])->toEqual(1250);
 
     $employee = $this->withHeaders($this->headers)
-        ->postJson('/api/v1/employees', [
+        ->postJson('/api/v1/employees', validEmployeePayload([
             'employee_number' => 'TST001',
             'first_name' => 'Test',
             'last_name' => 'Person',
             'employment_date' => '2026-01-01',
             'salary_grade_id' => $grade['id'],
             'salary_step' => 2,
-        ])
+        ]))
         ->assertCreated()
         ->json('data');
 
@@ -96,7 +102,7 @@ it('manages salary grades and derives employee basic salary from the grade step'
 
 it('stores the extended employee profile fields used by the register form', function () {
     $employee = $this->withHeaders($this->headers)
-        ->postJson('/api/v1/employees', [
+        ->postJson('/api/v1/employees', validEmployeePayload([
             'employee_number' => 'TST002',
             'first_name' => 'Extended',
             'last_name' => 'Profile',
@@ -107,13 +113,16 @@ it('stores the extended employee profile fields used by the register form', func
             'number_of_children' => 3,
             'section' => 'Finance',
             'rank_class' => 'Class II',
+            'trade_union' => 'UNICOF',
             'bank_name' => 'Ecobank Ghana',
             'bank_account_number' => '0123456789',
-        ])
+        ]))
         ->assertCreated()
         ->json('data');
 
-    expect($employee['marital_status'])->toBe('Married')
+    expect($employee['employee_code'])->toBe('TST002')
+        ->and($employee['trade_union'])->toBe('UNICOF')
+        ->and($employee['marital_status'])->toBe('Married')
         ->and($employee['number_of_children'])->toBe(3)
         ->and($employee['section'])->toBe('Finance')
         ->and($employee['rank_class'])->toBe('Class II')
@@ -122,3 +131,66 @@ it('stores the extended employee profile fields used by the register form', func
         ->and($employee['employment']['date_terminated'])->toBe('2027-01-31')
         ->and($employee['banking']['bank'])->toBe('Ecobank Ghana');
 });
+
+it('updates the employee profile fields used by the edit form', function () {
+    $employee = Employee::query()->where('employee_number', 'EMP001')->firstOrFail();
+
+    $updated = $this->withHeaders($this->headers)
+        ->putJson("/api/v1/employees/{$employee->id}", validEmployeePayload([
+            'employee_number' => 'EMP001',
+            'first_name' => 'Ama',
+            'last_name' => 'Mensah',
+            'date_of_birth' => '1988-05-14',
+            'gender' => 'female',
+            'marital_status' => 'Married',
+            'trade_union' => 'TUC',
+            'section' => 'Human Resources',
+            'bank_account_number' => '9999999999',
+        ]))
+        ->assertOk()
+        ->json('data');
+
+    expect($updated['trade_union'])->toBe('TUC')
+        ->and($updated['section'])->toBe('Human Resources')
+        ->and($updated['date_of_birth'])->toBe('1988-05-14')
+        ->and($updated['banking']['bank_account_number'])->toBe('9999999999');
+});
+
+function validEmployeePayload(array $overrides = []): array
+{
+    $org = Business::query()->firstOrFail();
+
+    return array_merge([
+        'employee_number' => 'TST000',
+        'first_name' => 'Test',
+        'last_name' => 'Employee',
+        'date_of_birth' => '1990-01-01',
+        'gender' => 'male',
+        'nationality' => 'Ghanaian',
+        'marital_status' => 'Single',
+        'number_of_children' => 0,
+        'section' => 'Finance',
+        'rank_class' => 'Officer',
+        'trade_union' => 'None',
+        'residential_address' => 'Accra, Ghana',
+        'phone' => '+233200000099',
+        'email' => 'test.employee@example.com',
+        'employment_date' => '2026-01-01',
+        'employment_status' => 'active',
+        'employment_type' => 'permanent',
+        'contract_type' => 'indefinite',
+        'job_title' => 'Accountant',
+        'department_id' => Department::query()->where('bus_id', $org->id)->value('id'),
+        'branch_id' => Branch::query()->where('bus_id', $org->id)->value('id'),
+        'payroll_group_id' => PayrollGroup::query()->where('bus_id', $org->id)->value('id'),
+        'employee_category' => 'junior',
+        'tin' => 'P000000099',
+        'ssnit_number' => 'SSNIT000099',
+        'bank_name' => 'Ecobank Ghana',
+        'bank_account_name' => 'Test Employee',
+        'bank_account_number' => '0123456799',
+        'payment_method' => 'bank',
+        'salary_grade_id' => SalaryGrade::query()->where('bus_id', $org->id)->value('id'),
+        'salary_step' => 1,
+    ], $overrides);
+}
